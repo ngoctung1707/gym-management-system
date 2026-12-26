@@ -1,9 +1,14 @@
 # Mobile
 
-Chưa có khung ứng dụng: máy phát triển chưa cài Flutter 3.50.x khi làm T0-01.
+Một ứng dụng Flutter cho Member và Trainer. Hiện chỉ có khung và màn tạm; chỉ hỗ trợ Android. Mã ứng dụng: `com.gym.mobile`.
 
-Cài Flutter xong, chạy trong thư mục này:
+Cần Flutter 3.50.x, Android SDK và JDK 21.
 
-```
-flutter create --platforms=android --org com.gym --project-name gym_mobile .
-```
+| Việc | Lệnh |
+|---|---|
+| Tải gói | `flutter pub get` |
+| Kiểm tra mã và kiểm thử | `flutter analyze && flutter test` |
+| Chạy trên điện thoại đang cắm | `flutter run` |
+| Đóng APK thử | `flutter build apk --debug` |
+
+Lần đóng đầu tiên phải tải Gradle và các thành phần Android nên lâu hơn. Tính năng đặt trong `lib/features/<tính_năng>/{data,domain,presentation}`.
