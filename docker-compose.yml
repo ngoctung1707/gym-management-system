@@ -63,7 +63,11 @@ services:
       retries: 30
 
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        # Next.js chuyển tiếp /api tới đây, giá trị được cố định lúc build.
+        BACKEND_URL: http://backend:8080
     restart: unless-stopped
     depends_on:
       backend:

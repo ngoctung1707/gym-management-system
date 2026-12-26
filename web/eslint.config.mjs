@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Mã do scripts/gen-api.sh sinh ra.
+    "src/lib/api/generated/**",
   ]),
 ]);
 

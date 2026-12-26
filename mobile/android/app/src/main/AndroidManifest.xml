@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- allowBackup=false: khóa của kho bảo mật không đi theo bản sao lưu, khôi phục về là không đọc được. -->
     <application
+        android:allowBackup="false"
         android:label="Phòng gym"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
