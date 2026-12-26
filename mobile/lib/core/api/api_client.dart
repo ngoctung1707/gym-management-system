@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import 'api_exception.dart';
 import 'generated/exports.dart';
+import 'page.dart';
 import 'refresh_token_store.dart';
 import 'session.dart';
 
@@ -31,6 +32,19 @@ List<T> Function(Object? json) listOf<T>(
   T Function(Map<String, Object?> json) fromJson,
 ) =>
     (json) => (json! as List<Object?>).map(objectOf(fromJson)).toList();
+
+/// Đọc JSON là một trang: `decode: pageOf(ExerciseSummary.fromJson)`.
+Page<T> Function(Object? json) pageOf<T>(
+  T Function(Map<String, Object?> json) fromJson,
+) => objectOf(
+  (json) => Page(
+    items: listOf(fromJson)(json['items']),
+    page: json['page']! as int,
+    size: json['size']! as int,
+    totalItems: json['totalItems']! as int,
+    totalPages: json['totalPages']! as int,
+  ),
+);
 
 /// Gọi API, tự làm mới phiên khi access token hết hạn.
 ///

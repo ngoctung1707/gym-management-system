@@ -87,7 +87,8 @@ class Session {
     }
     final token = _refreshToken ?? await _readStored();
     if (token == null) {
-      await end();
+      // Không xóa kho: có thể chỉ là đọc lỗi, lần mở sau đọc lại được.
+      _signOut();
       throw const ApiException.sessionExpired();
     }
     final AuthSession next;
@@ -108,22 +109,29 @@ class Session {
   /// Token mới cho đúng người đang đăng nhập.
   Future<void> replace(AuthSession session) => _set(session, newLogin: false);
 
+  /// Backend đã đóng phiên: đăng xuất hoặc `SESSION_EXPIRED`.
   Future<void> end() async {
+    _signOut();
+    // Xóa không được cũng không sao: backend đã thu hồi token đó.
+    await _tryStore(_store.clear);
+  }
+
+  void _signOut() {
     _accessToken = null;
     _refreshToken = null;
     _version++;
     _generation++;
     _state.value = const SignedOut();
-    // Xóa không được cũng không sao: backend đã thu hồi token đó.
-    await _tryStore(_store.clear);
   }
 
   /// Lưu xong mới đổi phiên trong bộ nhớ, nên không yêu cầu nào kịp dùng token mới khi token đó chưa nằm trong kho.
   Future<void> _set(AuthSession session, {required bool newLogin}) async {
     final refreshToken = session.refreshToken!;
-    if (!await _tryStore(() => _store.write(refreshToken))) {
-      // Token cũ còn trong kho đã bị xoay vòng, lần mở sau mà dùng lại thì backend coi là bị lấy trộm.
+    Future<void> write() => _store.write(refreshToken);
+    if (!await _tryStore(write)) {
+      // Xóa trước khi ghi lại: token cũ đã bị xoay vòng, lần mở sau mà dùng lại thì backend coi là bị lấy trộm.
       await _tryStore(_store.clear);
+      await _tryStore(write);
     }
     _accessToken = session.accessToken;
     _refreshToken = refreshToken;

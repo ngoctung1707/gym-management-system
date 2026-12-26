@@ -14,25 +14,23 @@ function problem(code: string, traceId = "abc123") {
 test("mọi mã trong x-error-codes đều có câu báo lỗi đúng như tài liệu", () => {
   expect(Object.keys(codes).length).toBeGreaterThan(0);
   for (const [code, { message }] of Object.entries(codes)) {
-    expect(describeError(problem(code)).message, code).toBe(message);
+    expect(describeError(problem(code)), code).toBe(message);
   }
 });
 
-test.each(["MA_CHUA_CO", "toString", "__proto__"])("mã lạ %s: câu chung kèm traceId", (code) => {
-  expect(describeError(problem(code))).toEqual({
-    message: "Có lỗi xảy ra, vui lòng thử lại",
-    traceId: "abc123",
-  });
+test.each(["MA_CHUA_CO", "toString", "__proto__"])("mã lạ %s: câu chung; traceId chỉ nằm trong đối tượng lỗi", (code) => {
+  const error = problem(code);
+  expect(describeError(error)).toBe("Có lỗi xảy ra, vui lòng thử lại");
+  expect(error.traceId).toBe("abc123");
 });
 
-test("phản hồi lỗi không theo mẫu Problem: câu chung, không có traceId", () => {
-  expect(describeError(ApiError.fromBody(400, "<html>Bad Request</html>"))).toEqual({
-    message: "Có lỗi xảy ra, vui lòng thử lại",
-    traceId: null,
-  });
+test("phản hồi lỗi không theo mẫu Problem: câu chung", () => {
+  expect(describeError(ApiError.fromBody(400, "<html>Bad Request</html>"))).toBe(
+    "Có lỗi xảy ra, vui lòng thử lại",
+  );
 });
 
 test("mất mạng và lỗi không phải của API", () => {
-  expect(describeError(ApiError.network()).message).toContain("Không kết nối được");
-  expect(describeError(new TypeError("x")).message).toBe("Có lỗi xảy ra, vui lòng thử lại");
+  expect(describeError(ApiError.network())).toContain("Không kết nối được");
+  expect(describeError(new TypeError("x"))).toBe("Có lỗi xảy ra, vui lòng thử lại");
 });

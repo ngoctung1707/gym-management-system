@@ -123,22 +123,38 @@ class FakeBackend implements HttpClientAdapter {
 class FakeStore implements RefreshTokenStore {
   String? token;
   bool broken = false;
+  bool readBroken = false;
+
+  /// Số lần ghi kế tiếp sẽ lỗi.
+  int failingWrites = 0;
+  Future<void>? readGate;
   Future<void>? writeGate;
+  final operations = <String>[];
+
+  void _run(String operation, {bool fails = false}) {
+    operations.add(operation);
+    if (broken || fails) throw PlatformException(code: 'hỏng');
+  }
 
   @override
-  Future<String?> read() async =>
-      broken ? throw PlatformException(code: 'hỏng') : token;
+  Future<String?> read() async {
+    _run('đọc', fails: readBroken);
+    await readGate;
+    return token;
+  }
 
   @override
   Future<void> write(String value) async {
-    if (broken) throw PlatformException(code: 'hỏng');
+    _run('ghi', fails: failingWrites-- > 0);
     await writeGate;
     token = value;
   }
 
   @override
-  Future<void> clear() async =>
-      broken ? throw PlatformException(code: 'hỏng') : token = null;
+  Future<void> clear() async {
+    _run('xóa');
+    token = null;
+  }
 }
 
 /// Đợi mọi việc bất đồng bộ đang có thể chạy tiếp chạy xong.
@@ -388,6 +404,94 @@ void main() {
       expect(state(), isA<SignedOut>());
     },
   );
+
+  test('đọc kho lỗi: coi như chưa đăng nhập, không xóa kho, lần mở sau vẫn còn phiên', () async {
+    store
+      ..token = 'da-luu'
+      ..readBroken = true;
+    expect(await api.restore(), isA<SignedOut>());
+    expect(store.operations, ['đọc']);
+    expect(backend.calls, isEmpty);
+
+    store.readBroken = false;
+    expect(await open().restore(), isA<SignedIn>());
+    expect(jsonDecode(backend.last('/auth/refresh').body), {
+      'refreshToken': 'da-luu',
+    });
+  });
+
+  test(
+    'đọc kho quá thời gian: coi như chưa đăng nhập, không xóa kho',
+    () async {
+      store
+        ..token = 'da-luu'
+        ..readGate = Completer<void>().future;
+      final session = Session(
+        store: store,
+        requestRefresh: (_) => throw UnimplementedError(),
+        storeTimeout: const Duration(milliseconds: 20),
+      );
+      expect(
+        await codeOf(session.renew(session.credential)),
+        'SESSION_EXPIRED',
+      );
+      expect(session.state.value, isA<SignedOut>());
+      expect(store.operations, ['đọc']);
+      expect(store.token, 'da-luu');
+    },
+  );
+
+  test('đăng nhập lại sau khi đọc kho lỗi: ghi đè token cũ', () async {
+    store
+      ..token = 'da-luu'
+      ..readBroken = true;
+    await api.restore();
+    await login();
+    expect(store.token, 'refresh-1');
+    expect(store.operations, ['đọc', 'ghi']);
+  });
+
+  test('ghi kho lỗi: xóa khóa rồi ghi lại đúng một lần', () async {
+    store
+      ..token = 'cu'
+      ..failingWrites = 1;
+    await login();
+    expect(store.operations, ['ghi', 'xóa', 'ghi']);
+    expect(store.token, 'refresh-1');
+
+    store
+      ..operations.clear()
+      ..failingWrites = 2;
+    expire();
+    expect(await codeOf(api.getMe()), 'OK');
+    expect(store.operations, ['ghi', 'xóa', 'ghi']);
+    expect(
+      store.token,
+      isNull,
+      reason: 'token cũ đã xoay vòng, không được giữ',
+    );
+    expect(state(), isA<SignedIn>());
+  });
+
+  test('chỉ xóa kho khi đăng xuất hoặc nhận SESSION_EXPIRED', () async {
+    await login();
+    expire();
+    for (final code in ['INTERNAL_ERROR', 'VALIDATION_FAILED']) {
+      backend.handlers['/auth/refresh'] = (_) => problem(500, code);
+      expect(await codeOf(api.getMe()), code);
+    }
+    expect(store.operations, isNot(contains('xóa')));
+
+    backend.handlers['/auth/refresh'] = (_) => problem(401, 'SESSION_EXPIRED');
+    expect(await codeOf(api.getMe()), 'SESSION_EXPIRED');
+    expect(store.operations.where((name) => name == 'xóa'), hasLength(1));
+
+    backend.handlers.clear();
+    await login();
+    await api.logout();
+    expect(store.operations.where((name) => name == 'xóa'), hasLength(2));
+    expect(store.token, isNull);
+  });
 
   test('kho treo không làm treo ứng dụng', () async {
     store.writeGate = Completer<void>().future;

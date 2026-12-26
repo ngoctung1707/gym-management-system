@@ -28,4 +28,4 @@ flutter run --dart-define=API_BASE_URL=http://localhost:8080/api
 
 ## Gọi API
 
-Mã nằm ở `lib/core/api`, dùng qua `api.dart`. Thư mục `generated/` do `./scripts/gen-api.sh` sinh ra từ `docs/04-api.yaml`, không sửa tay. Mốc thời gian sinh ra ở giờ UTC, gọi `toLocal()` trước khi hiển thị; ngày `YYYY-MM-DD` là chuỗi. Không gắn bộ ghi log vào `Dio`: header và nội dung có token, mật khẩu.
+Mã nằm ở `lib/core/api`, dùng qua `api.dart`. Thư mục `generated/` do `./scripts/gen-api.sh` sinh ra từ `docs/04-api.yaml`, không sửa tay. Mốc thời gian sinh ra ở giờ UTC, gọi `toLocal()` trước khi hiển thị; ngày `YYYY-MM-DD` là chuỗi. Danh sách phân trang đọc bằng `pageOf(...)`; thêm endpoint phân trang vào `04-api.yaml` thì thêm một dòng trong `test/core/api/page_test.dart`. Không gắn bộ ghi log vào `Dio`: header và nội dung có token, mật khẩu.

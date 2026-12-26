@@ -47,17 +47,16 @@ function isKnownCode(code: string): code is ErrorCode {
   return Object.hasOwn(errorMessages, code);
 }
 
-/** Câu hiện cho người dùng, chọn theo `code`. Mã lạ dùng câu chung; `traceId` để tra log. */
-export function describeError(error: unknown): { message: string; traceId: string | null } {
+/**
+ * Câu hiện cho người dùng, chọn theo `code`. Mã lạ dùng câu chung. Riêng màn Admin được hiện thêm `ApiError.traceId`
+ * (06 mục 2).
+ */
+export function describeError(error: unknown): string {
   if (!(error instanceof ApiError)) {
-    return { message: errorMessages.INTERNAL_ERROR, traceId: null };
+    return errorMessages.INTERNAL_ERROR;
   }
   if (error.status === null) {
-    return { message: "Không kết nối được tới máy chủ, hãy kiểm tra mạng rồi thử lại", traceId: null };
+    return "Không kết nối được tới máy chủ, hãy kiểm tra mạng rồi thử lại";
   }
-  const known = error.code !== null && isKnownCode(error.code);
-  return {
-    message: known ? errorMessages[error.code as ErrorCode] : errorMessages.INTERNAL_ERROR,
-    traceId: error.traceId,
-  };
+  return errorMessages[error.code !== null && isKnownCode(error.code) ? error.code : "INTERNAL_ERROR"];
 }

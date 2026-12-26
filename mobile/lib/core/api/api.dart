@@ -4,6 +4,7 @@ library;
 export 'api_client.dart';
 export 'api_exception.dart' show ApiException, describeError;
 export 'generated/exports.dart';
+export 'page.dart';
 export 'refresh_token_store.dart';
 export 'session.dart'
     show Session, SessionState, SessionUnknown, SignedIn, SignedOut;

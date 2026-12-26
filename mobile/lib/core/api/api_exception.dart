@@ -58,20 +58,14 @@ class ApiException implements Exception {
       : 'ApiException: $status ${code ?? 'không rõ mã lỗi'}';
 }
 
-/// Câu hiện cho người dùng, chọn theo `code`. Mã lạ dùng câu chung; `traceId` để tra log.
-({String message, String? traceId}) describeError(Object error) {
+/// Câu hiện cho người dùng, chọn theo `code`. Mã lạ dùng câu chung. Ứng dụng không hiện `traceId` (06 mục 2).
+String describeError(Object error) {
   final general = errorMessages['INTERNAL_ERROR']!;
   if (error is! ApiException) {
-    return (message: general, traceId: null);
+    return general;
   }
   if (error.status == null) {
-    return (
-      message: 'Không kết nối được tới máy chủ, hãy kiểm tra mạng rồi thử lại',
-      traceId: null,
-    );
+    return 'Không kết nối được tới máy chủ, hãy kiểm tra mạng rồi thử lại';
   }
-  return (
-    message: errorMessages[error.code] ?? general,
-    traceId: error.traceId,
-  );
+  return errorMessages[error.code] ?? general;
 }

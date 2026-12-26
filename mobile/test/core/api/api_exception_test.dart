@@ -28,46 +28,40 @@ void main() {
     final codes = codesInSpec();
     expect(codes, isNotEmpty);
     codes.forEach((code, line) {
-      final (:message, :traceId) = describeError(problem(code));
-      expect(line, contains(message), reason: code);
-      expect(traceId, 'abc123');
+      expect(line, contains(describeError(problem(code))), reason: code);
     });
     expect(
       codes.keys
           .where((code) => code != 'INTERNAL_ERROR')
-          .map((code) => describeError(problem(code)).message),
+          .map((code) => describeError(problem(code))),
       isNot(contains('Có lỗi xảy ra, vui lòng thử lại')),
     );
   });
 
-  test('mã lạ: câu chung kèm traceId', () {
-    expect(describeError(problem('MA_CHUA_CO')), (
-      message: 'Có lỗi xảy ra, vui lòng thử lại',
-      traceId: 'abc123',
-    ));
+  test('mã lạ: câu chung; traceId chỉ nằm trong đối tượng lỗi', () {
+    final error = problem('MA_CHUA_CO');
+    expect(describeError(error), 'Có lỗi xảy ra, vui lòng thử lại');
+    expect(error.traceId, 'abc123');
   });
 
-  test('phản hồi lỗi không theo mẫu Problem: câu chung, không có traceId', () {
+  test('phản hồi lỗi không theo mẫu Problem: câu chung', () {
     for (final body in [
       null,
       '<html>',
       <String, Object?>{'status': 400},
     ]) {
-      expect(describeError(ApiException.fromBody(400, body)), (
-        message: 'Có lỗi xảy ra, vui lòng thử lại',
-        traceId: null,
-      ));
+      expect(
+        describeError(ApiException.fromBody(400, body)),
+        'Có lỗi xảy ra, vui lòng thử lại',
+      );
     }
   });
 
   test('mất mạng và lỗi không phải của API', () {
     expect(
-      describeError(const ApiException.network()).message,
+      describeError(const ApiException.network()),
       contains('Không kết nối được'),
     );
-    expect(
-      describeError(StateError('x')).message,
-      'Có lỗi xảy ra, vui lòng thử lại',
-    );
+    expect(describeError(StateError('x')), 'Có lỗi xảy ra, vui lòng thử lại');
   });
 }
