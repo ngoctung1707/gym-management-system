@@ -7,7 +7,8 @@ RUN --mount=type=cache,target=/root/.m2 mvn -B -q package -Dmaven.test.skip=true
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app
-RUN useradd --system --no-create-home gym
+# Volume mới lấy quyền sở hữu của thư mục này, nên người dùng gym ghi được vào kho tệp.
+RUN useradd --system --no-create-home gym && mkdir -p /data/files && chown gym /data/files
 COPY --from=build /app/target/backend-*.jar app.jar
 USER gym
 EXPOSE 8080
