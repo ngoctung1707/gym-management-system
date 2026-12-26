@@ -40,11 +40,12 @@ Module: `config identity profile membership payment checkin body exercise appoin
 | Việc | Lệnh |
 |---|---|
 | Chạy tất cả | `docker compose up --build` |
-| Chạy kèm chế độ demo | `docker compose --env-file .env --profile demo up --build` |
+| Chạy kèm chế độ demo | Đặt `SPRING_PROFILES_ACTIVE=demo` trong `.env` rồi `docker compose up --build` |
 | Kiểm thử backend | `cd backend && ./mvnw verify` |
 | Chỉ thuật toán | `cd backend && ./mvnw test -Dgroups=algorithm` |
 | Web | `cd web && npm run lint && npm run typecheck && npm test` |
 | Mobile | `cd mobile && flutter analyze && flutter test` |
+| Face Service | `cd face-service && pip install -r requirements-dev.txt && python -m pytest` |
 | Sinh lại kiểu từ API | `./scripts/gen-api.sh` |
 
 Các lệnh này do việc T0-01, T0-05 tạo ra. Đổi lệnh thì sửa bảng này.
