@@ -35,6 +35,10 @@ class SystemTimeUser {
         return System.currentTimeMillis();
     }
 
+    Clock systemClock() {
+        return Clock.systemUTC();
+    }
+
     LocalDate allowedClock(Clock clock) {
         return LocalDate.now(clock);
     }

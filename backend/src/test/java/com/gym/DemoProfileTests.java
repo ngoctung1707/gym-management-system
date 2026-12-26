@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.gym.config.AuditService;
 import com.gym.config.GymCalendar;
 import com.jayway.jsonpath.JsonPath;
+import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -19,6 +20,7 @@ import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -63,6 +65,18 @@ class DemoProfileTests {
     @Autowired
     private ApplicationContext context;
 
+    @Autowired
+    private EntityManager entityManager;
+
+    private String admin;
+
+    @BeforeEach
+    void loginAsAdmin() throws Exception {
+        TestAccounts accounts = new TestAccounts(jdbc);
+        accounts.create("ADMIN", "admin@demo.test");
+        admin = accounts.bearer(mockMvc, "admin@demo.test");
+    }
+
     @AfterEach
     void backToRealTime() throws Exception {
         setClock("null").andExpect(status().isOk());
@@ -96,7 +110,7 @@ class DemoProfileTests {
                 .andExpect(jsonPath("$.overridden").value(true))
                 .andReturn().getResponse().getContentAsString();
         Thread.sleep(20);
-        String second = mockMvc.perform(get("/api/demo/clock"))
+        String second = mockMvc.perform(get("/api/demo/clock").header("Authorization", admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.overridden").value(true))
                 .andReturn().getResponse().getContentAsString();
@@ -131,7 +145,7 @@ class DemoProfileTests {
     void gioKhongHopLeTra400VaDongHoGiuNguyen(String now) throws Exception {
         assertRejected(now);
         assertThat(clock.instant()).isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
-        mockMvc.perform(get("/api/demo/clock"))
+        mockMvc.perform(get("/api/demo/clock").header("Authorization", admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.overridden").value(false));
 
@@ -140,7 +154,7 @@ class DemoProfileTests {
         assertRejected(now);
         assertThat(clock.instant())
                 .isCloseTo(OffsetDateTime.parse(SIMULATED).toInstant(), within(1, ChronoUnit.MINUTES));
-        mockMvc.perform(get("/api/demo/clock"))
+        mockMvc.perform(get("/api/demo/clock").header("Authorization", admin))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.overridden").value(true));
     }
@@ -172,6 +186,31 @@ class DemoProfileTests {
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("businessDate"));
     }
 
+    /** Phiên tính theo giờ thật: tua tới quá 30 ngày hay lùi về quá khứ thì Admin vẫn đăng nhập. */
+    @ParameterizedTest
+    @ValueSource(strings = {"2100-12-31T23:59:00+07:00", "2000-01-01T00:00:00+07:00"})
+    void tuaGioKhongLamMatPhien(String now) throws Exception {
+        String refreshToken = new TestAccounts(jdbc).login(mockMvc, "admin@demo.test").refreshToken();
+        setClock('"' + now + '"').andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/me").header("Authorization", admin)).andExpect(status().isOk());
+        String response = mockMvc.perform(post("/api/auth/refresh")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\": \"" + refreshToken + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        assertThat(OffsetDateTime.parse(JsonPath.read(response, "$.accessTokenExpiresAt")).toInstant())
+                .isCloseTo(Instant.now().plus(15, ChronoUnit.MINUTES), within(1, ChronoUnit.MINUTES));
+        mockMvc.perform(get("/api/me").header("Authorization", "Bearer " + JsonPath.read(response, "$.accessToken")))
+                .andExpect(status().isOk());
+
+        new TestAccounts(jdbc).login(mockMvc, "admin@demo.test");
+        entityManager.flush();
+        assertThat(jdbc.queryForObject(
+                        "SELECT last_login_at FROM app_user WHERE email = 'admin@demo.test'", OffsetDateTime.class).toInstant())
+                .isCloseTo(OffsetDateTime.parse(now).toInstant(), within(1, ChronoUnit.MINUTES));
+    }
+
     private void assertRejected(String now) throws Exception {
         setClock(now)
                 .andExpect(status().isBadRequest())
@@ -189,12 +228,12 @@ class DemoProfileTests {
     }
 
     private ResultActions putClock(String body) throws Exception {
-        return mockMvc.perform(put("/api/demo/clock")
+        return mockMvc.perform(put("/api/demo/clock").header("Authorization", admin)
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private ResultActions runJob(String jobName, String body) throws Exception {
-        return mockMvc.perform(post("/api/demo/jobs/{jobName}/run", jobName)
+        return mockMvc.perform(post("/api/demo/jobs/{jobName}/run", jobName).header("Authorization", admin)
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 }

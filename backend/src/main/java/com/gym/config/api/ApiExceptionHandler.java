@@ -13,6 +13,8 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.BindingResult;
 import org.springframework.validation.ObjectError;
 import org.springframework.validation.method.ParameterErrors;
@@ -40,6 +42,17 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<Object> handleBusiness(BusinessException ex, HttpServletRequest request) {
         return respond(ex.code(), ex.detail(), null, ex.meta(), ex, request);
+    }
+
+    /** Lỗi phân quyền phát sinh trong controller, service. Phần kiểm tra ở bộ lọc cũng đi qua lớp này. */
+    @ExceptionHandler(AccessDeniedException.class)
+    ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex, HttpServletRequest request) {
+        return respond(ErrorCode.FORBIDDEN, null, null, null, ex, request);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    ResponseEntity<Object> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
+        return respond(ErrorCode.UNAUTHENTICATED, null, null, null, ex, request);
     }
 
     @ExceptionHandler(Exception.class)

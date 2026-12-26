@@ -20,6 +20,13 @@ server:
   port: 8080
 
 gym:
+  security:
+    # Khóa ký access token, ít nhất 32 byte. Đổi khóa thì mọi access token đang dùng hết giá trị.
+    jwt-secret: ${JWT_SECRET:}
+  admin:
+    # Chỉ dùng khi chưa có Admin nào.
+    email: ${ADMIN_EMAIL:}
+    initial-password: ${ADMIN_INITIAL_PASSWORD:}
   storage:
     # Thư mục kho tệp, tính từ nơi chạy backend. docker-compose.yml ghi đè bằng GYM_STORAGE_DIR.
     dir: data/files

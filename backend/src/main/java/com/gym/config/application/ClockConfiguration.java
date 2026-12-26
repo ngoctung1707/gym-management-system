@@ -1,7 +1,7 @@
 package com.gym.config.application;
 
+import com.gym.config.RealTime;
 import java.time.Clock;
-import java.time.ZoneId;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -10,17 +10,15 @@ import org.springframework.context.annotation.Profile;
 @Configuration(proxyBeanMethods = false)
 class ClockConfiguration {
 
-    private static final Clock VIETNAM = Clock.system(ZoneId.of("Asia/Ho_Chi_Minh"));
-
     @Bean
     @Profile("!demo")
-    Clock clock() {
-        return VIETNAM;
+    Clock clock(RealTime realTime) {
+        return realTime.clock();
     }
 
     @Bean
     @Profile("demo")
-    DemoClock demoClock() {
-        return new DemoClock(VIETNAM);
+    DemoClock demoClock(RealTime realTime) {
+        return new DemoClock(realTime.clock());
     }
 }

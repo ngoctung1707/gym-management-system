@@ -6,7 +6,7 @@
 
 Cần Docker Desktop.
 
-1. Chép `.env.example` thành `.env` và đổi `POSTGRES_PASSWORD`.
+1. Chép `.env.example` thành `.env`, đổi `POSTGRES_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`. `JWT_SECRET` tạo bằng `openssl rand -base64 48`; ngắn hơn 32 byte thì backend không khởi động.
 2. Chạy `docker compose up --build`.
 
 | Dịch vụ | Địa chỉ |
@@ -19,6 +19,8 @@ Cần Docker Desktop.
 Cổng bị chiếm thì đổi `WEB_PORT`, `BACKEND_PORT`, `POSTGRES_PORT` trong `.env`.
 
 Bật chế độ demo: đặt `SPRING_PROFILES_ACTIVE=demo` trong `.env` rồi chạy lại lệnh trên.
+
+Admin đầu tiên được tạo khi CSDL chưa có Admin nào và phải đổi mật khẩu ở lần đăng nhập đầu. Đổi `ADMIN_*` sau đó không có tác dụng.
 
 PostgreSQL chỉ nhận mật khẩu ở lần khởi tạo đầu tiên. Đổi `POSTGRES_PASSWORD` sau đó thì phải đổi cả trong CSDL.
 

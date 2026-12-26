@@ -3,6 +3,7 @@ package com.gym.config.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.gym.TestcontainersConfiguration;
+import com.gym.config.EndpointPermission;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
@@ -92,6 +93,7 @@ class ServerErrorTests {
 
         /** Vi phạm ck_app_user_credentials: tài khoản đăng nhập được mà không có mật khẩu. */
         @GetMapping("/loi-csdl")
+        @EndpointPermission(EndpointPermission.PUBLIC)
         void violate() {
             jdbc.update("INSERT INTO app_user(role_id, full_name, status) VALUES (1, ?, 'ACTIVE')", SECRET);
         }

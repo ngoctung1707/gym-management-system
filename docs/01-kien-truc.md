@@ -429,13 +429,16 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 
 ## 10. Bảo mật và quyền riêng tư
 
-- **Phiên đăng nhập:** access token JWT 15 phút; refresh token 30 ngày, chỉ lưu bản băm, xoay vòng mỗi lần dùng. Token cũ bị dùng lại thì thu hồi cả chuỗi. Web giữ refresh token trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`; mobile dùng kho bảo mật của hệ điều hành.
+- **Phiên đăng nhập:** access token JWT 15 phút; refresh token 30 ngày, chỉ lưu bản băm, xoay vòng mỗi lần dùng. Web giữ refresh token trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/auth`; mobile dùng kho bảo mật của hệ điều hành. Access token chỉ chứa id người dùng và id chuỗi phiên; quyền, trạng thái tài khoản và phiên đọc lại từ CSDL ở mỗi yêu cầu, nên khóa tài khoản, đăng xuất, đổi mật khẩu có hiệu lực ngay.
+- **Dùng lại refresh token:** token đã xoay vòng mà bị dùng lại thì thu hồi cả chuỗi. Riêng trong 10 giây kể từ lúc xoay vòng, nếu chuỗi còn token hiệu lực thì cấp token mới trong cùng chuỗi, để hai thẻ trình duyệt làm mới cùng lúc không bị đăng xuất. Sau đăng xuất, đổi mật khẩu hoặc khóa tài khoản thì không áp dụng khoảng này. Phản hồi 401 của `refreshSession` không xóa cookie.
+- **Giờ của phiên:** hạn của access token, mọi cột của `refresh_token` và giới hạn đăng nhập tính theo giờ thật (`RealTime`), không theo `Clock`, để tua giờ demo không làm mất phiên. `last_login_at` vẫn theo `Clock`.
+- **Khóa Kiosk:** `/api/kiosk/**` chỉ nhận header `X-Kiosk-Key`, CSDL chỉ lưu bản băm. Quyền `kiosk:checkin` cấp cho thiết bị, không thuộc vai trò nào và không có trong bảng `permission`.
 - **Phân quyền hai lớp:** permission ở endpoint, rồi kiểm tra quyền sở hữu dữ liệu ở service (Member chỉ thấy dữ liệu của mình, Trainer chỉ thấy Member đang được phân công).
 - **Độ tuổi:** backend tính tuổi từ ngày sinh. Tài khoản `NO_LOGIN` không cấp token, không vào được luồng AI (BR-49, 50).
 - **Khuôn mặt:** phải có `ConsentRecord` loại `BIOMETRIC` trước khi lưu. Rút đồng ý thì xóa cứng `face_data` ngay trong transaction. Không API nào trả vector ra ngoài.
 - **IPN:** kiểm tra chữ ký HMAC-SHA512, mã giao dịch, số tiền trước khi đổi trạng thái.
 - **QR check-in:** mã = mã hội viên + khung thời gian 30 giây + HMAC bằng `qr_secret`. Điện thoại tự tính nên dùng được khi mất mạng; server chấp nhận lệch một khung *(S)*.
-- **Giới hạn tần suất:** đăng nhập, gửi OTP, sinh kế hoạch.
+- **Giới hạn tần suất:** đăng nhập, gửi OTP, sinh kế hoạch. Đăng nhập đếm theo tài khoản (email và SĐT chung một bộ đếm, định danh không tồn tại cũng bị đếm), không theo IP vì mọi yêu cầu từ web đều đi qua Next.js.
 - **Khóa bí mật** nằm trong `.env`, không đưa lên Git.
 
 Hội viên từ 16 tuổi, dữ liệu khuôn mặt và chỉ số cơ thể đều thuộc phạm vi Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực từ 01/01/2026. Nếu đưa vào vận hành thật, phòng gym cần người có chuyên môn pháp lý rà lại mẫu đồng ý; tài liệu này không thay thế tư vấn pháp lý.
