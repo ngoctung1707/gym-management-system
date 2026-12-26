@@ -1,6 +1,7 @@
 package com.gym.config.api;
 
 import com.gym.config.application.DemoClock;
+import jakarta.validation.Valid;
 import java.time.OffsetDateTime;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,12 +27,9 @@ class DemoClockController {
     }
 
     @PutMapping
-    DemoClockResponse setDemoClock(@RequestBody DemoClockRequest request) {
+    DemoClockResponse setDemoClock(@Valid @RequestBody DemoClockRequest request) {
         clock.set(request.now() == null ? null : request.now().toInstant());
         return getDemoClock();
-    }
-
-    record DemoClockRequest(OffsetDateTime now) {
     }
 
     record DemoClockResponse(OffsetDateTime now, boolean overridden) {

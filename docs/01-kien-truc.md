@@ -242,7 +242,7 @@ com.gym.<module>
 Quy tắc bắt buộc:
 
 1. Phụ thuộc đi một chiều: `api → application → domain ← infrastructure`.
-2. Module khác chỉ gọi qua `<Module>Api` và các lớp sự kiện; không dùng chung repository hay entity.
+2. Module khác chỉ gọi qua `<Module>Api` và các lớp sự kiện; không dùng chung repository hay entity. Ngoại lệ: `config` không có `ConfigApi`, module khác gọi thẳng `SettingService`, `GymCalendar`, `AuditService`, `FileStorage` ở gói gốc `com.gym.config`.
 3. Lớp thuật toán trong `domain` không có annotation Spring, không đọc giờ hệ thống, không truy vấn CSDL. Dữ liệu và ngày được truyền vào.
 4. Entity kiêm luôn mô hình miền và ánh xạ JPA. Đây là lựa chọn thực dụng để giảm số lớp phải viết; không trả entity ra ngoài API.
 5. Chuyển trạng thái chỉ qua phương thức của entity (VD: `membership.activate(today)`), không gán `status` trực tiếp.

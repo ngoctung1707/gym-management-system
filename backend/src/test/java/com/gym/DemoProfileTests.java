@@ -120,15 +120,37 @@ class DemoProfileTests {
         assertThat(clock.instant()).isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
     }
 
+    /** Đồng hồ giữ nguyên cả khi đang theo giờ thật lẫn khi đang giả lập. */
     @ParameterizedTest
-    @ValueSource(strings = {"\"2030-01-01T00:30:00\"", "\"2030-01-01\"", "\"mai\""})
-    void gioThieuMuiGioHoacSaiTra400VaKhongDoiGio(String now) throws Exception {
-        setClock(now)
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.fieldErrors[0].field").value("now"));
+    @ValueSource(strings = {
+        "\"2030-01-01T00:30:00\"", "\"2030-01-01\"", "\"mai\"",
+        "\"\"", "\" \"", "1893456000", "1893456000.5", "\"1893456000\"", "true", "[]",
+        "\"1999-12-31T23:59:59+07:00\"", "\"2101-01-01T00:00:00+07:00\"",
+        "\"+300000-01-01T00:00:00Z\"", "\"+999999999-12-31T23:59:59Z\""
+    })
+    void gioKhongHopLeTra400VaDongHoGiuNguyen(String now) throws Exception {
+        assertRejected(now);
+        assertThat(clock.instant()).isCloseTo(Instant.now(), within(1, ChronoUnit.MINUTES));
+        mockMvc.perform(get("/api/demo/clock"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.overridden").value(false));
 
-        mockMvc.perform(get("/api/demo/clock")).andExpect(jsonPath("$.overridden").value(false));
+        setClock('"' + SIMULATED + '"').andExpect(status().isOk());
+
+        assertRejected(now);
+        assertThat(clock.instant())
+                .isCloseTo(OffsetDateTime.parse(SIMULATED).toInstant(), within(1, ChronoUnit.MINUTES));
+        mockMvc.perform(get("/api/demo/clock"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.overridden").value(true));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2000-01-01T00:00:00+07:00", "2100-12-31T23:59:00+07:00"})
+    void nhanCaHaiDauCuaKhoangNam(String now) throws Exception {
+        setClock('"' + now + '"').andExpect(status().isOk());
+
+        assertThat(clock.instant()).isCloseTo(OffsetDateTime.parse(now).toInstant(), within(1, ChronoUnit.MINUTES));
     }
 
     /** T0-09 nối phần chạy thật; tới lúc đó tên hợp lệ không còn trả 404. */
@@ -148,6 +170,14 @@ class DemoProfileTests {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value("businessDate"));
+    }
+
+    private void assertRejected(String now) throws Exception {
+        setClock(now)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors.length()").value(1))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("now"));
     }
 
     private static OffsetDateTime nowOf(String response) {

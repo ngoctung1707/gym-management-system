@@ -16,7 +16,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -29,6 +31,9 @@ class SettingServiceTests {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private TransactionTemplate transaction;
 
     @Test
     void khoaTrongMaKhopCsdlCaTenVaKieu() {
@@ -64,11 +69,18 @@ class SettingServiceTests {
         assertThat(settings.getTime(SettingKey.GYM_OPEN_TIME)).isEqualTo(LocalTime.of(5, 30));
     }
 
+    /** Mỗi bước một transaction riêng: đọc trước để lộ ra nếu giá trị cũ bị lưu đệm. */
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void suaTrongCsdlCoHieuLucNgay() {
-        update("30");
+        assertThat(readInNewTransaction()).isEqualTo(120);
+        try {
+            transaction.executeWithoutResult(status -> update("30"));
 
-        assertThat(settings.getInt(SettingKey.CHECKIN_DEDUP_MINUTES)).isEqualTo(30);
+            assertThat(readInNewTransaction()).isEqualTo(30);
+        } finally {
+            transaction.executeWithoutResult(status -> update("120"));
+        }
     }
 
     @Test
@@ -89,6 +101,10 @@ class SettingServiceTests {
         assertThatIllegalStateException()
                 .isThrownBy(() -> settings.getInt(SettingKey.PLAN_CYCLE_WEEKS))
                 .withMessageContaining("plan.cycle_weeks");
+    }
+
+    private Integer readInNewTransaction() {
+        return transaction.execute(status -> settings.getInt(SettingKey.CHECKIN_DEDUP_MINUTES));
     }
 
     private void update(String value) {
