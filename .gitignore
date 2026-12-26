@@ -5,5 +5,8 @@ node_modules/
 build/
 .dart_tool/
 __pycache__/
+.pytest_cache/
+.venv/
+.idea/
 .claude/settings.local.json
 CLAUDE.local.md

@@ -44,7 +44,7 @@ Chọn nhánh còn được hỗ trợ tại thời điểm 12/2026. Khi khởi 
 | Backend | Java 21, **Spring Boot 4.1.x**, Spring Security, Spring Data JPA, Flyway, Maven | Không chọn 3.5 vì đã hết hỗ trợ mã nguồn mở từ 30/06/2026. Bản 4.2 mới ra 19/11/2026, thư viện ngoài có thể chưa theo kịp; 4.1 còn hỗ trợ đến 31/07/2027 |
 | Kiểm tra ranh giới module | Spring Modulith nhánh 2.x hoặc ArchUnit | Chọn bản tương thích Spring Boot 4.1 |
 | Tài liệu API | springdoc-openapi | Dùng bản hỗ trợ Spring Boot 4 |
-| CSDL | **PostgreSQL 16 trở lên**, pgvector 0.8, btree_gist | Ảnh Docker `pgvector/pgvector:pg16`. Lược đồ đã chạy thử trên bản 16 |
+| CSDL | **PostgreSQL 16 trở lên**, pgvector 0.8, btree_gist | Ảnh Docker `pgvector/pgvector:0.8.7-pg16`. Lược đồ đã chạy thử trên bản 16 |
 | Web | **Next.js 16.x** (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query | Next.js 15 đã hết hạn hỗ trợ theo chính sách |
 | Mobile | **Flutter 3.50.x**, Riverpod, go_router, dio, flutter_secure_storage, firebase_messaging | Bản trình diễn chạy Android. iOS cần máy Mac để đóng gói nên chưa kiểm thử (NFR-06) |
 | Face Service | Python 3.12, FastAPI, InsightFace `buffalo_l`, onnxruntime (CPU) | Vector 512 chiều. **Mô hình chỉ được phép dùng cho nghiên cứu phi thương mại**: hợp lệ cho đồ án, muốn kinh doanh thật phải mua giấy phép hoặc đổi mô hình |
