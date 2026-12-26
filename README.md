@@ -6,7 +6,7 @@
 
 Cần Docker Desktop.
 
-1. Chép `.env.example` thành `.env`, đổi `POSTGRES_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`. `JWT_SECRET` tạo bằng `openssl rand -base64 48`; ngắn hơn 32 byte thì backend không khởi động.
+1. Chép `.env.example` thành `.env`, đổi `POSTGRES_PASSWORD`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`. `JWT_SECRET` tạo bằng `openssl rand -base64 48`; ngắn hơn 32 byte thì backend không khởi động. `ADMIN_INITIAL_PASSWORD` phải từ 8 ký tự, giá trị mẫu cố ý không hợp lệ.
 2. Chạy `docker compose up --build`.
 
 | Dịch vụ | Địa chỉ |

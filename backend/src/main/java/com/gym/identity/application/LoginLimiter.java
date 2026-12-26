@@ -11,7 +11,8 @@ import java.util.Map;
 import org.springframework.stereotype.Component;
 
 /**
- * Sai 5 lần trong 15 phút thì tạm chặn. Đếm theo tài khoản, không theo IP: mọi yêu cầu từ web đều đi qua Next.js.
+ * Sai mật khẩu 5 lần trong 15 phút thì tạm chặn, tính chung đăng nhập và đổi mật khẩu. Đếm theo tài khoản, không
+ * theo IP: mọi yêu cầu từ web đều đi qua Next.js.
  *
  * <p>Nằm trong bộ nhớ, khởi động lại thì đếm lại từ đầu.
  */
@@ -42,6 +43,7 @@ class LoginLimiter {
      * thì gọi {@link #reset} hoặc {@link #release}.
      *
      * @param userId {@code null} nếu định danh không tồn tại
+     * @param identifier chỉ dùng khi {@code userId} là {@code null}
      * @return {@code false} nếu đang bị chặn
      */
     synchronized boolean tryAcquire(Long userId, String identifier) {
@@ -59,7 +61,7 @@ class LoginLimiter {
         return true;
     }
 
-    /** Đăng nhập thành công. */
+    /** Đăng nhập hoặc đổi mật khẩu thành công. */
     synchronized void reset(Long userId) {
         users.remove(userId);
     }

@@ -83,7 +83,9 @@ class FirstAdminCreatorTests {
     @CsvSource({
         "khong-phai-email, mat-khau-tam, ADMIN_EMAIL",
         "system@gym.local, mat-khau-tam, ADMIN_EMAIL",
-        "chu@gym.test, ngan, ADMIN_INITIAL_PASSWORD"
+        "chu@gym.test, ngan, ADMIN_INITIAL_PASSWORD",
+        // Giá trị mẫu trong .env.example.
+        "admin@example.com, doi-di, ADMIN_INITIAL_PASSWORD"
     })
     void bienSaiThiBaoRoVaKhongLoMatKhau(String email, String password, String variable) {
         assertThatThrownBy(() -> run(email, password))

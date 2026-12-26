@@ -225,11 +225,12 @@ class LoginTests extends AuthApiTests {
         refreshByBody(tokens.refreshToken());
         refreshByBody("token-la-khong-co-trong-csdl");
         changePassword(tokens.bearer(), "sai-hien-tai", "Mat-khau-moi-2");
-        changePassword(tokens.bearer(), PASSWORD, "Mat-khau-moi-2");
+        String renewed = read(mockMvc.perform(changePasswordRequest(tokens.bearer(), PASSWORD, "Mat-khau-moi-2")
+                .header("X-Client-Type", "mobile")).andExpect(status().isOk()), "$.refreshToken");
 
         assertThat(output).contains("INVALID_CREDENTIALS").doesNotContain(
                 PASSWORD, "sai-mat-khau", "sai-hien-tai", "Mat-khau-moi-2", "token-la-khong-co-trong-csdl",
-                tokens.accessToken(), tokens.refreshToken());
+                tokens.accessToken(), tokens.refreshToken(), renewed);
     }
 
     private static String bodyOf(ResultActions result) throws Exception {

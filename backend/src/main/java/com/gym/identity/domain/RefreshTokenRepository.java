@@ -16,6 +16,8 @@ public interface RefreshTokenRepository extends Repository<RefreshToken, Long> {
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+    Optional<RefreshToken> findFirstByFamilyIdOrderByIdDesc(UUID familyId);
+
     @Query("""
             select count(t) > 0 from RefreshToken t
             where t.familyId = :familyId and t.userId = :userId and t.revokedAt is null and t.expiresAt > :now""")
@@ -28,17 +30,4 @@ public interface RefreshTokenRepository extends Repository<RefreshToken, Long> {
     @Modifying(flushAutomatically = true)
     @Query("update RefreshToken t set t.revokedAt = :now where t.userId = :userId and t.revokedAt is null")
     void revokeAll(Long userId, Instant now);
-
-    @Modifying(flushAutomatically = true)
-    @Query("""
-            update RefreshToken t set t.revokedAt = :now
-            where t.userId = :userId and t.familyId <> :keptFamilyId and t.revokedAt is null""")
-    void revokeOtherFamilies(Long userId, UUID keptFamilyId, Instant now);
-
-    /** Token đã xoay vòng của chuỗi hết hạn ngay, không còn được dùng lại trong {@link RefreshToken#REUSE_GRACE}. */
-    @Modifying(flushAutomatically = true)
-    @Query("""
-            update RefreshToken t set t.expiresAt = :now
-            where t.familyId = :familyId and t.revokedAt is not null and t.expiresAt > :now""")
-    void endReuseGrace(UUID familyId, Instant now);
 }

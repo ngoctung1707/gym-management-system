@@ -76,8 +76,12 @@ abstract class AuthApiTests {
     }
 
     ResultActions changePassword(String bearer, String current, String next) throws Exception {
-        return mockMvc.perform(json(post("/api/auth/password/change"),
-                Map.of("currentPassword", current, "newPassword", next)).header("Authorization", bearer));
+        return mockMvc.perform(changePasswordRequest(bearer, current, next));
+    }
+
+    static MockHttpServletRequestBuilder changePasswordRequest(String bearer, String current, String next) {
+        return json(post("/api/auth/password/change"), Map.of("currentPassword", current, "newPassword", next))
+                .header("Authorization", bearer);
     }
 
     ResultActions me(String bearer) throws Exception {

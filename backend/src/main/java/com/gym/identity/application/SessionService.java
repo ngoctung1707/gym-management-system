@@ -94,12 +94,23 @@ public class SessionService {
         tokens.revokeFamily(current.sessionId(), realTime.now());
     }
 
-    /** Thiết bị khác phải đăng nhập lại; thiết bị đang dùng giữ phiên. Nơi gọi đã khóa dòng người dùng. */
+    /** Kiểm tra lại sau khi đã khóa dòng người dùng. */
     @Transactional(propagation = Propagation.MANDATORY)
-    void closeOthers(CurrentUser current) {
-        Instant now = realTime.now();
-        tokens.revokeOtherFamilies(current.userId(), current.sessionId(), now);
-        tokens.endReuseGrace(current.sessionId(), now);
+    boolean isActive(CurrentUser current, User user) {
+        return user.canLogin() && tokens.isFamilyActive(current.sessionId(), user.id(), realTime.now());
+    }
+
+    /**
+     * Thu hồi mọi chuỗi của tài khoản, cả chuỗi hiện tại vì nó có thể có nhánh do kẻ trộm token tạo ra trong
+     * {@link RefreshToken#REUSE_GRACE}, rồi mở chuỗi mới cho thiết bị đang dùng. Nơi gọi đã khóa dòng người dùng.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    Session replaceAll(User user, CurrentUser current) {
+        String deviceName = tokens.findFirstByFamilyIdOrderByIdDesc(current.sessionId())
+                .map(RefreshToken::deviceName)
+                .orElse(null);
+        tokens.revokeAll(user.id(), realTime.now());
+        return open(user, deviceName);
     }
 
     private Session issue(User user, UUID familyId, String deviceName, Instant now) {

@@ -89,7 +89,7 @@ UC-AUTH-06 là mức Should nhưng làm luôn ở đợt 1, vì tài khoản PT 
 | UC-AUTH-01 Đăng ký tài khoản | `registerMember`, `verifyRegistration` | Email hoặc SĐT trùng: 409. Chưa đủ 18 tuổi tính đến hôm nay: `UNDER_AGE_APP`, không tạo tài khoản. Thành công: tài khoản `PENDING_VERIFICATION`, email có mã 6 số |
 | UC-AUTH-02 Đăng nhập | `login` | Đăng nhập được bằng email và SĐT. Sai 5 lần trong 15 phút thì bị giới hạn. Tài khoản khóa, chưa xác thực, `NO_LOGIN` không nhận token |
 | UC-AUTH-03 Đăng xuất | `refreshSession`, `logout` | Đăng xuất xong, refresh token cũ không dùng được. Dùng lại token đã xoay vòng quá 10 giây thì cả chuỗi phiên bị thu hồi; hai yêu cầu làm mới cùng lúc đều còn phiên |
-| UC-AUTH-06 Đổi mật khẩu | `changePassword` | Tài khoản có mật khẩu tạm bị chặn mọi API khác đến khi đổi. Đổi xong, thiết bị khác phải đăng nhập lại |
+| UC-AUTH-06 Đổi mật khẩu | `changePassword` | Tài khoản có mật khẩu tạm bị chặn mọi API khác đến khi đổi. Đổi xong, mọi phiên cũ hết tác dụng ngay: thiết bị đang dùng nhận phiên mới, thiết bị khác phải đăng nhập lại. Sai mật khẩu hiện tại được đếm chung với đăng nhập, quá 5 lần trong 15 phút thì `RATE_LIMITED` |
 | UC-AUTH-07 Đăng ký dữ liệu khuôn mặt | `getFaceDataStatus`, `enrollFace` | Không tick đồng ý: từ chối. Ba ảnh không cùng người: từ chối. Thành công: 3 dòng `face_data`, 1 `ConsentRecord`; không có ảnh nào trên đĩa hay trong log |
 | UC-AUTH-09 Xác thực OTP | `verifyRegistration`, `resendOtp`, `resetPassword` | Mã hết hạn sau 5 phút, sai quá 5 lần phải gửi mã mới, gửi lại cách nhau 60 giây, mã chỉ dùng một lần |
 | UC-PKG-01 Xem danh sách gói tập | `listPackages`, `getPackage` | Chỉ hiện gói `ACTIVE`, đúng giá, đúng quyền lợi |

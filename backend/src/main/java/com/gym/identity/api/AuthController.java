@@ -45,7 +45,7 @@ class AuthController {
             @Valid @RequestBody LoginRequest request,
             @RequestHeader(name = CLIENT_TYPE, required = false) String clientType) {
         Session session = auth.login(request.identifier(), request.password(), request.deviceName());
-        return "mobile".equalsIgnoreCase(clientType) ? inBody(session) : inCookie(session);
+        return isMobile(clientType) ? inBody(session) : inCookie(session);
     }
 
     /** Trả token mới theo đúng đường token cũ đã đến, không xét {@value #CLIENT_TYPE}. Khi lỗi không đụng tới cookie. */
@@ -77,12 +77,20 @@ class AuthController {
                 .build();
     }
 
+    /** Có cookie phiên, kể cả rỗng, là web: header {@value #CLIENT_TYPE} do mã trên trang tự thêm không có tác dụng. */
     @PostMapping("/password/change")
     @EndpointPermission(value = EndpointPermission.AUTH, allowedWithTemporaryPassword = true)
-    ResponseEntity<Void> changePassword(
-            @AuthenticationPrincipal CurrentUser current, @Valid @RequestBody PasswordChangeRequest request) {
-        auth.changePassword(current, request.currentPassword(), request.newPassword());
-        return ResponseEntity.noContent().build();
+    ResponseEntity<AuthSessionResponse> changePassword(
+            @AuthenticationPrincipal CurrentUser current,
+            @Valid @RequestBody PasswordChangeRequest request,
+            @CookieValue(name = REFRESH_COOKIE, required = false) String cookie,
+            @RequestHeader(name = CLIENT_TYPE, required = false) String clientType) {
+        Session session = auth.changePassword(current, request.currentPassword(), request.newPassword());
+        return cookie == null && isMobile(clientType) ? inBody(session) : inCookie(session);
+    }
+
+    private static boolean isMobile(String clientType) {
+        return "mobile".equalsIgnoreCase(clientType);
     }
 
     private static ResponseEntity<AuthSessionResponse> inBody(Session session) {

@@ -162,25 +162,123 @@ class SessionTests extends AuthApiTests {
         String otherNext =
                 read(refreshByBody(otherDevice.refreshToken()).andExpect(status().isOk()), "$.refreshToken");
 
-        changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
+        Tokens renewed = changePasswordOnMobile();
 
         expectProblem(me(otherDevice.bearer()), 401, "UNAUTHENTICATED");
         expectSessionExpired(refreshByBody(otherDevice.refreshToken()));
         expectSessionExpired(refreshByBody(otherNext));
-        me(tokens.bearer()).andExpect(status().isOk());
-        refreshByBody(tokens.refreshToken()).andExpect(status().isOk());
+        expectProblem(me(tokens.bearer()), 401, "UNAUTHENTICATED");
+        expectSessionExpired(refreshByBody(tokens.refreshToken()));
+        me(renewed.bearer()).andExpect(status().isOk());
+        refreshByBody(renewed.refreshToken()).andExpect(status().isOk());
         expectProblem(login(EMAIL, PASSWORD), 401, "INVALID_CREDENTIALS");
         login(EMAIL, NEW_PASSWORD).andExpect(status().isOk());
     }
 
-    /** Token cũ của chính thiết bị này cũng hết khoảng 10 giây: dùng lại bị coi là token bị đánh cắp. */
+    /**
+     * Token bị lấy trộm và dùng trong 10 giây kể từ lúc xoay vòng tạo ra nhánh thứ hai trong cùng chuỗi: đổi mật khẩu
+     * phải cắt cả hai nhánh.
+     */
     @Test
-    void doiMatKhauThiKhongConKhoang10Giay() throws Exception {
-        String next = read(refreshByBody(tokens.refreshToken()).andExpect(status().isOk()), "$.refreshToken");
-        changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
+    void doiMatKhauThiCatCaHaiNhanhCuaChuoi() throws Exception {
+        ResultActions first = refreshByBody(tokens.refreshToken()).andExpect(status().isOk());
+        ResultActions second = refreshByBody(tokens.refreshToken()).andExpect(status().isOk());
 
+        Tokens renewed = changePasswordOnMobile();
+
+        // Vẫn trong 10 giây kể từ lúc xoay vòng.
+        for (ResultActions branch : new ResultActions[] {first, second}) {
+            expectProblem(me("Bearer " + read(branch, "$.accessToken")), 401, "UNAUTHENTICATED");
+            expectSessionExpired(refreshByBody(read(branch, "$.refreshToken")));
+        }
         expectSessionExpired(refreshByBody(tokens.refreshToken()));
-        expectSessionExpired(refreshByBody(next));
+        // Kẻ trộm dùng lại token cũ không làm thiết bị đang dùng mất phiên.
+        me(renewed.bearer()).andExpect(status().isOk());
+        realTime.advance(Duration.ofSeconds(11));
+        refreshByBody(renewed.refreshToken()).andExpect(status().isOk());
+    }
+
+    @Test
+    void doiMatKhauTaoChuoiMoiGiuTenThietBi() throws Exception {
+        String oldFamily = jdbc.queryForObject(
+                "SELECT family_id::text FROM refresh_token WHERE user_id = ?", String.class, userId);
+        jdbc.update("UPDATE refresh_token SET device_name = 'Máy của Hà' WHERE user_id = ?", userId);
+
+        changePasswordOnMobile();
+
+        assertThat(jdbc.queryForMap("SELECT family_id::text AS family, device_name FROM refresh_token"
+                        + " WHERE user_id = ? AND revoked_at IS NULL", userId))
+                .containsEntry("device_name", "Máy của Hà")
+                .doesNotContainEntry("family", oldFamily);
+    }
+
+    // Phiên mới sau khi đổi mật khẩu: refresh token chỉ vào nội dung khi có header của mobile và không có cookie phiên.
+
+    @Test
+    void doiMatKhauMacDinhTraTokenQuaCookie() throws Exception {
+        ResultActions result = changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD);
+
+        refreshByCookie(expectOnlyInCookie(result)).andExpect(status().isOk());
+    }
+
+    /** Mã độc trên trang web thêm header của mobile cũng không đọc được refresh token, kể cả khi che cookie bằng giá trị rỗng. */
+    @ParameterizedTest
+    @ValueSource(strings = {"", "token-khac"})
+    void doiMatKhauCoCookieThiChiTraQuaCookie(String cookie) throws Exception {
+        expectOnlyInCookie(mockMvc.perform(changePasswordRequest(tokens.bearer(), PASSWORD, NEW_PASSWORD)
+                .header("X-Client-Type", "mobile")
+                .cookie(refreshCookie(cookie))));
+    }
+
+    @Test
+    void doiMatKhauTrenMobileTraTokenTrongNoiDung() throws Exception {
+        mockMvc.perform(changePasswordRequest(tokens.bearer(), PASSWORD, NEW_PASSWORD)
+                        .header("X-Client-Type", "mobile"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.refreshToken").isNotEmpty())
+                .andExpect(jsonPath("$.user.userId").value(userId))
+                .andExpect(header().doesNotExist(HttpHeaders.SET_COOKIE));
+    }
+
+    // Giới hạn đoán mật khẩu hiện tại, chung bộ đếm với đăng nhập.
+
+    @Test
+    void doiMatKhauSaiNamLanThiBiChanKeCaKhiDung() throws Exception {
+        for (int i = 0; i < 5; i++) {
+            expectProblem(changePassword(tokens.bearer(), "sai-mat-khau", NEW_PASSWORD), 422, "CURRENT_PASSWORD_WRONG");
+        }
+
+        expectProblem(changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD), 429, "RATE_LIMITED");
+        me(tokens.bearer()).andExpect(status().isOk());
+        realTime.advance(Duration.ofMinutes(15).plusSeconds(1));
+        String bearer = "Bearer " + read(refreshByBody(tokens.refreshToken()), "$.accessToken");
+        changePassword(bearer, PASSWORD, NEW_PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    void doiMatKhauVaDangNhapDungChungBoDem() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            expectProblem(changePassword(tokens.bearer(), "sai-mat-khau", NEW_PASSWORD), 422, "CURRENT_PASSWORD_WRONG");
+        }
+        for (int i = 0; i < 2; i++) {
+            expectProblem(login(EMAIL, "sai-mat-khau"), 401, "INVALID_CREDENTIALS");
+        }
+
+        expectProblem(changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD), 429, "RATE_LIMITED");
+        expectProblem(login(EMAIL, PASSWORD), 429, "RATE_LIMITED");
+    }
+
+    @Test
+    void doiMatKhauDungThiXoaBoDem() throws Exception {
+        for (int i = 0; i < 4; i++) {
+            expectProblem(changePassword(tokens.bearer(), "sai-mat-khau", NEW_PASSWORD), 422, "CURRENT_PASSWORD_WRONG");
+        }
+        changePasswordOnMobile();
+
+        for (int i = 0; i < 4; i++) {
+            expectProblem(login(EMAIL, "sai-mat-khau"), 401, "INVALID_CREDENTIALS");
+        }
+        login(EMAIL, NEW_PASSWORD).andExpect(status().isOk());
     }
 
     @Test
@@ -188,13 +286,16 @@ class SessionTests extends AuthApiTests {
         jdbc.update("UPDATE app_user SET must_change_password = true WHERE id = ?", userId);
 
         expectProblem(me(tokens.bearer()), 403, "PASSWORD_CHANGE_REQUIRED");
-        changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD).andExpect(status().isNoContent());
-        me(tokens.bearer())
+        ResultActions changed = changePassword(tokens.bearer(), PASSWORD, NEW_PASSWORD)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.user.mustChangePassword").value(false));
+        String renewed = "Bearer " + read(changed, "$.accessToken");
+        me(renewed)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.mustChangePassword").value(false));
 
         jdbc.update("UPDATE app_user SET must_change_password = true WHERE id = ?", userId);
-        mockMvc.perform(post("/api/auth/logout").header("Authorization", tokens.bearer()))
+        mockMvc.perform(post("/api/auth/logout").header("Authorization", renewed))
                 .andExpect(status().isNoContent());
     }
 
@@ -203,7 +304,7 @@ class SessionTests extends AuthApiTests {
         expectNewPasswordRejected(PASSWORD, "a".repeat(73));
         // 25 ký tự nhưng 75 byte.
         expectNewPasswordRejected(PASSWORD, "ậ".repeat(25));
-        changePassword(tokens.bearer(), PASSWORD, "ậ".repeat(24)).andExpect(status().isNoContent());
+        changePassword(tokens.bearer(), PASSWORD, "ậ".repeat(24)).andExpect(status().isOk());
         login(EMAIL, "ậ".repeat(24)).andExpect(status().isOk());
     }
 
@@ -218,6 +319,26 @@ class SessionTests extends AuthApiTests {
     void matKhauHienTaiSaiTra422() throws Exception {
         expectProblem(changePassword(tokens.bearer(), "sai-mat-khau", NEW_PASSWORD), 422, "CURRENT_PASSWORD_WRONG");
         expectProblem(changePassword(tokens.bearer(), "a".repeat(73), NEW_PASSWORD), 422, "CURRENT_PASSWORD_WRONG");
+    }
+
+    private Tokens changePasswordOnMobile() throws Exception {
+        ResultActions result = mockMvc.perform(changePasswordRequest(tokens.bearer(), PASSWORD, NEW_PASSWORD)
+                .header("X-Client-Type", "mobile")).andExpect(status().isOk());
+        return new Tokens(read(result, "$.accessToken"), read(result, "$.refreshToken"));
+    }
+
+    /** Trả refresh token nằm trong cookie. */
+    private static String expectOnlyInCookie(ResultActions result) throws Exception {
+        result.andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.refreshToken").doesNotExist());
+        var response = result.andReturn().getResponse();
+        assertThat(response.getHeader(HttpHeaders.SET_COOKIE)).startsWith("refresh_token=")
+                .contains("; Path=/api/auth;", "; Max-Age=2592000;", "; Secure", "; HttpOnly", "; SameSite=Lax");
+        String token = response.getCookie("refresh_token").getValue();
+        assertThat(token).isNotEmpty();
+        assertThat(response.getContentAsString()).doesNotContain(token);
+        return token;
     }
 
     private void expectNewPasswordRejected(String current, String next) throws Exception {

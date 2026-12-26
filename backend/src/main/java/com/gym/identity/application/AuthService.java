@@ -58,15 +58,26 @@ public class AuthService {
         return sessions.open(user, deviceName);
     }
 
-    /** Dạng của mật khẩu mới đã được kiểm tra ở tầng api. */
+    /**
+     * Mọi phiên cũ hết giá trị, thiết bị đang gọi nhận phiên mới. Đoán sai mật khẩu hiện tại đếm chung với đăng nhập.
+     * Dạng của mật khẩu mới đã được kiểm tra ở tầng api.
+     */
     @Transactional
-    public void changePassword(CurrentUser current, String currentPassword, String newPassword) {
+    public Session changePassword(CurrentUser current, String currentPassword, String newPassword) {
         User user = users.lockById(current.userId()).orElseThrow();
+        // Phiên có thể vừa bị đóng trong lúc chờ khóa.
+        if (!sessions.isActive(current, user)) {
+            throw new BusinessException(ErrorCode.UNAUTHENTICATED);
+        }
+        if (!limiter.tryAcquire(user.id(), null)) {
+            throw new BusinessException(ErrorCode.RATE_LIMITED);
+        }
         if (!passwords.matches(currentPassword, user.passwordHash())) {
             throw new BusinessException(ErrorCode.CURRENT_PASSWORD_WRONG);
         }
+        limiter.reset(user.id());
         user.changePassword(passwords.hash(newPassword), clock.instant());
-        sessions.closeOthers(current);
+        return sessions.replaceAll(user, current);
     }
 
     @Transactional(readOnly = true)
