@@ -53,9 +53,9 @@ Các lệnh này do việc T0-01, T0-05 tạo ra. Đổi lệnh thì sửa bản
 ## Quy tắc bắt buộc
 
 **Kiến trúc**
-1. Phụ thuộc một chiều `api → application → domain ← infrastructure`. Module khác chỉ gọi qua `<Module>Api` hoặc sự kiện. Kiểm thử ranh giới module phải luôn xanh.
+1. Phụ thuộc một chiều `api → application → domain ← infrastructure`. Module khác chỉ gọi qua `<Module>Api` hoặc sự kiện. Ngoại lệ: `config` không có `ConfigApi`, module khác gọi thẳng `SettingService`, `GymCalendar`, `AuditService`, `FileStorage` ở gói gốc `com.gym.config`. Kiểm thử ranh giới module phải luôn xanh.
 2. Lớp thuật toán là Java thuần: không Spring, không `Instant.now()`, không repository.
-3. Lấy giờ qua bean `java.time.Clock` của module `config`. Cấm `LocalDate.now()`, `new Date()`, `now()` của SQL trong mã nghiệp vụ.
+3. Lấy giờ qua bean `java.time.Clock` của module `config`. Cấm `LocalDate.now()`, `new Date()`, `now()` của SQL trong mã nghiệp vụ. Mọi entity tự gán `created_at`, `updated_at` từ `Clock`, không dựa vào `DEFAULT now()` của CSDL: cột đó không theo giờ giả lập.
 4. Đổi trạng thái chỉ qua phương thức của entity, không gán `status` từ service.
 5. Không gọi Gemini, VNPay, FCM, SMTP, Face Service khi đang mở transaction.
 6. Không trả entity ra ngoài API.

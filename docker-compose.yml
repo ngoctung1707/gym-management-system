@@ -47,9 +47,12 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-gym}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-gym}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Chưa có POSTGRES_PASSWORD, hãy chép .env.example thành .env}
+      GYM_STORAGE_DIR: /data/files
       TZ: Asia/Ho_Chi_Minh
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - file-data:/data/files
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
       interval: 5s
@@ -74,3 +77,4 @@ services:
 
 volumes:
   postgres-data:
+  file-data:

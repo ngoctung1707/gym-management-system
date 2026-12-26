@@ -101,7 +101,7 @@ class TimeMappingTests {
     }
 
     @TestConfiguration(proxyBeanMethods = false)
-    @EntityScan(basePackageClasses = TimeSample.class)
+    @EntityScan(basePackageClasses = {GymApplication.class, TimeSample.class})
     static class SampleEntityConfiguration {
     }
 }
