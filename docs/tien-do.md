@@ -4,7 +4,7 @@ Cập nhật sau mỗi việc. Trạng thái: chưa làm, đang làm, xong, cầ
 
 | Việc | Trạng thái | Ngày | Đã kiểm tra | Còn lại / cần thử tay |
 |---|---|---|---|---|
-| T0-01 Tạo kho mã theo cấu trúc ở 01 mục 7 | đang làm | 26/12/2026 | Đạt: `docker compose up --build` chạy đủ postgres, backend, web, face-service, cả 4 `healthy`; cổng face-service không mở ra máy; backend 2, web 1, face-service 1 kiểm thử đạt; web qua lint, typecheck | Chưa đạt: khung `mobile/` (máy chưa có Flutter 3.50.x). `./mvnw verify` mới chạy trong container JDK 21, chưa chạy trên máy |
+| T0-01 Tạo kho mã theo cấu trúc ở 01 mục 7 | đang làm | 26/12/2026 | Đạt: `docker compose up --build` chạy đủ postgres, backend, web, face-service, cả 4 `healthy`; cổng face-service không mở ra máy; `./mvnw verify` trên máy bằng JDK 21: 2 kiểm thử đạt; web: 1 kiểm thử đạt, lint và typecheck sạch; face-service: 1 kiểm thử đạt | Tạo khung `mobile/` khi đã cài Flutter 3.50.x |
 | T0-02 Backend: khung 15 module, Flyway V1, V2, V3 | chưa làm | | | |
 | T0-03 `config`: `SettingService`, `GymCalendar`, `AuditService`, `FileStorag | chưa làm | | | |
 | T0-04 Spring Security: JWT, permission, khóa Kiosk | chưa làm | | | |
