@@ -1,0 +1,87 @@
+@startuml CLS_03_Exercise_Catalog
+title Lớp miền – Thư viện bài tập và danh mục kế hoạch
+hide empty members
+class Exercise {
+  name : String
+  nameVi : String
+  instructions : String
+  category : ExerciseCategory
+  mechanic : Mechanic
+  difficulty : Level
+  impactLevel : ImpactLevel
+  measurementType : MeasurementType
+  perSide : boolean
+  videoSource : VideoSource
+  videoUrl : String
+  status : ExerciseStatus
+  submittedAt : Instant
+  reviewedAt : Instant
+  reviewNote : String
+  --
+  submit()
+  approve(reviewer)
+  reject(reviewer, note)
+  archive()
+  primaryMuscles() : Set<MuscleGroup>
+}
+class ExerciseMuscleGroup { 
+  role : MuscleRole 
+}
+class ExerciseContraindication { 
+  bodyRegion : BodyRegion 
+}
+class MuscleGroup {
+  code : String
+  name : String
+}
+class Equipment {
+  name : String
+  deletedAt : Instant
+}
+class TrainingGoal {
+  code : String
+  requiresTrainer : boolean
+  kcalAdjustPercent : int
+  proteinGPerKg : BigDecimal
+  weeklyChangeMinPercent : BigDecimal
+  weeklyChangeMaxPercent : BigDecimal
+}
+class WorkoutSplit {
+  code : String
+  allowedSessionCounts : List<Integer>
+  minLevel : Level
+  maxLevel : Level
+  --
+  accepts(level) : boolean
+  sessionSequence(n) : List<SplitSessionTemplate>
+}
+class GoalSplit { 
+  priority : int 
+}
+class SplitSessionTemplate {
+  cycleOrder : int
+  code : String
+  name : String
+  category : ExerciseCategory
+  --
+  sharesMuscleWith(other) : boolean
+}
+class FoodGroup {
+  code : String
+  name : String
+  allergenTags : Set<String>
+  costLevel : BudgetLevel
+}
+class Member
+class FavoriteExercise <<Should>>
+Exercise "1" *-- "1..*" ExerciseMuscleGroup
+ExerciseMuscleGroup "*" --> "1" MuscleGroup
+Exercise "1" *-- "*" ExerciseContraindication
+Exercise "*" -- "*" Equipment : cần dùng
+TrainingGoal "1" *-- "*" GoalSplit
+GoalSplit "*" --> "1" WorkoutSplit
+WorkoutSplit "1" *-- "1..*" SplitSessionTemplate
+SplitSessionTemplate "*" -- "1..*" MuscleGroup : nhóm cơ chính
+Member "1" -- "*" FavoriteExercise
+FavoriteExercise "*" --> "1" Exercise
+@enduml

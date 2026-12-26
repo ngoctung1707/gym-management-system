@@ -1,0 +1,566 @@
+{
+ "goals": [
+  {
+   "FAT_LOSS": {
+    "kcalPercent": -15,
+    "proteinPerKg": 1.8,
+    "weeklyMin": -0.75,
+    "weeklyMax": -0.25
+   },
+   "MUSCLE_GAIN": {
+    "kcalPercent": 10,
+    "proteinPerKg": 1.8,
+    "weeklyMin": 0.25,
+    "weeklyMax": 0.5
+   },
+   "RECOMPOSITION": {
+    "kcalPercent": -10,
+    "proteinPerKg": 1.8,
+    "weeklyMin": -0.5,
+    "weeklyMax": 0
+   },
+   "STRENGTH": {
+    "kcalPercent": 0,
+    "proteinPerKg": 1.8,
+    "weeklyMin": -0.25,
+    "weeklyMax": 0.25
+   },
+   "ENDURANCE": {
+    "kcalPercent": 0,
+    "proteinPerKg": 1.6,
+    "weeklyMin": -0.25,
+    "weeklyMax": 0.25
+   },
+   "MOBILITY": {
+    "kcalPercent": 0,
+    "proteinPerKg": 1.4,
+    "weeklyMin": -0.25,
+    "weeklyMax": 0.25
+   },
+   "MAINTENANCE": {
+    "kcalPercent": 0,
+    "proteinPerKg": 1.6,
+    "weeklyMin": -0.25,
+    "weeklyMax": 0.25
+   },
+   "COMPETITION": {
+    "kcalPercent": 0,
+    "proteinPerKg": 1.8,
+    "weeklyMin": -0.25,
+    "weeklyMax": 0.25
+   }
+  }
+ ],
+ "foodRules": [
+  {
+   "goal": "FAT_LOSS",
+   "recommended": [
+    "LEAFY_GREENS",
+    "OTHER_VEGETABLES",
+    "LEAN_POULTRY",
+    "WHITE_FISH",
+    "TOFU_SOY",
+    "EGGS",
+    "WHOLE_GRAINS",
+    "TUBERS",
+    "FRUITS",
+    "LEGUMES"
+   ],
+   "limited": [
+    "SUGARY_DRINKS",
+    "SWEETS",
+    "FRIED_FOODS",
+    "ALCOHOL"
+   ]
+  },
+  {
+   "goal": "MUSCLE_GAIN",
+   "recommended": [
+    "LEAN_POULTRY",
+    "EGGS",
+    "LEAN_BEEF",
+    "OILY_FISH",
+    "WHITE_RICE_NOODLES",
+    "TUBERS",
+    "LOW_FAT_DAIRY",
+    "LEGUMES",
+    "LEAFY_GREENS",
+    "FRUITS"
+   ],
+   "limited": [
+    "ALCOHOL",
+    "SUGARY_DRINKS",
+    "PROCESSED_MEAT",
+    "FRIED_FOODS"
+   ]
+  },
+  {
+   "goal": "RECOMPOSITION",
+   "recommended": [
+    "LEAN_POULTRY",
+    "EGGS",
+    "WHITE_FISH",
+    "TOFU_SOY",
+    "WHOLE_GRAINS",
+    "LEAFY_GREENS",
+    "OTHER_VEGETABLES",
+    "FRUITS",
+    "LEGUMES",
+    "LOW_FAT_DAIRY"
+   ],
+   "limited": [
+    "SUGARY_DRINKS",
+    "SWEETS",
+    "ALCOHOL",
+    "FRIED_FOODS"
+   ]
+  },
+  {
+   "goal": "STRENGTH",
+   "recommended": [
+    "LEAN_POULTRY",
+    "LEAN_PORK",
+    "EGGS",
+    "WHITE_RICE_NOODLES",
+    "TUBERS",
+    "OILY_FISH",
+    "LEAFY_GREENS",
+    "FRUITS",
+    "LEGUMES",
+    "LOW_FAT_DAIRY"
+   ],
+   "limited": [
+    "ALCOHOL",
+    "SUGARY_DRINKS",
+    "PROCESSED_MEAT",
+    "FRIED_FOODS"
+   ]
+  },
+  {
+   "goal": "ENDURANCE",
+   "recommended": [
+    "WHOLE_GRAINS",
+    "TUBERS",
+    "FRUITS",
+    "WHITE_RICE_NOODLES",
+    "LEAN_POULTRY",
+    "OILY_FISH",
+    "LEAFY_GREENS",
+    "LEGUMES",
+    "EGGS",
+    "OTHER_VEGETABLES"
+   ],
+   "limited": [
+    "ALCOHOL",
+    "FRIED_FOODS",
+    "PROCESSED_MEAT",
+    "SUGARY_DRINKS"
+   ]
+  },
+  {
+   "goal": "MOBILITY",
+   "recommended": [
+    "LEAFY_GREENS",
+    "OTHER_VEGETABLES",
+    "FRUITS",
+    "OILY_FISH",
+    "TOFU_SOY",
+    "WHOLE_GRAINS",
+    "LEGUMES",
+    "EGGS",
+    "LEAN_POULTRY",
+    "HEALTHY_OILS"
+   ],
+   "limited": [
+    "PROCESSED_MEAT",
+    "ALCOHOL",
+    "SUGARY_DRINKS",
+    "SALTY_FOODS"
+   ]
+  },
+  {
+   "goal": "MAINTENANCE",
+   "recommended": [
+    "LEAFY_GREENS",
+    "OTHER_VEGETABLES",
+    "FRUITS",
+    "LEAN_POULTRY",
+    "WHITE_FISH",
+    "WHOLE_GRAINS",
+    "EGGS",
+    "LEGUMES",
+    "TOFU_SOY",
+    "LOW_FAT_DAIRY"
+   ],
+   "limited": [
+    "SUGARY_DRINKS",
+    "SWEETS",
+    "PROCESSED_MEAT",
+    "ALCOHOL"
+   ]
+  }
+ ],
+ "ruleSelectFoods": [
+  {
+   "ten": "Tăng cơ, ngân sách thấp",
+   "nguon": "BR-46, BR-47",
+   "dauVao": {
+    "goal": "MUSCLE_GAIN",
+    "allergies": [],
+    "budgetLevel": "LOW"
+   },
+   "ketQua": {
+    "recommended": [
+     "LEAN_POULTRY",
+     "EGGS",
+     "WHITE_RICE_NOODLES",
+     "TUBERS",
+     "LEGUMES",
+     "LEAFY_GREENS",
+     "FRUITS"
+    ],
+    "limited": [
+     "ALCOHOL",
+     "SUGARY_DRINKS",
+     "PROCESSED_MEAT",
+     "FRIED_FOODS"
+    ]
+   }
+  },
+  {
+   "ten": "Giảm mỡ, dị ứng hải sản và đậu nành",
+   "nguon": "BR-46, BR-47",
+   "dauVao": {
+    "goal": "FAT_LOSS",
+    "allergies": [
+     "SEAFOOD",
+     "SOY"
+    ],
+    "budgetLevel": "MEDIUM"
+   },
+   "ketQua": {
+    "recommended": [
+     "LEAFY_GREENS",
+     "OTHER_VEGETABLES",
+     "LEAN_POULTRY",
+     "EGGS",
+     "WHOLE_GRAINS",
+     "TUBERS",
+     "FRUITS"
+    ],
+    "limited": [
+     "SUGARY_DRINKS",
+     "SWEETS",
+     "FRIED_FOODS",
+     "ALCOHOL"
+    ]
+   }
+  },
+  {
+   "ten": "Tăng cơ, dị ứng trứng, ngân sách cao",
+   "nguon": "BR-46, BR-47",
+   "dauVao": {
+    "goal": "MUSCLE_GAIN",
+    "allergies": [
+     "EGG"
+    ],
+    "budgetLevel": "HIGH"
+   },
+   "ketQua": {
+    "recommended": [
+     "LEAN_POULTRY",
+     "LEAN_BEEF",
+     "OILY_FISH",
+     "WHITE_RICE_NOODLES",
+     "TUBERS",
+     "LOW_FAT_DAIRY",
+     "LEGUMES"
+    ],
+    "limited": [
+     "ALCOHOL",
+     "SUGARY_DRINKS",
+     "PROCESSED_MEAT",
+     "FRIED_FOODS"
+    ]
+   }
+  }
+ ],
+ "calculate": [
+  {
+   "ten": "Nam 80 kg giảm mỡ",
+   "nguon": "BR-47",
+   "dauVao": {
+    "gender": "MALE",
+    "age": 28,
+    "weightKg": 80,
+    "heightCm": 172,
+    "sessionsPerWeek": 3,
+    "goal": "FAT_LOSS",
+    "inbodyBmr": null
+   },
+   "ketQua": {
+    "bmrKcal": 1740,
+    "bmrSource": "FORMULA",
+    "tdeeKcal": 2697,
+    "floorKcal": 1740,
+    "targetKcal": 2292,
+    "proteinG": 144,
+    "fatG": 64,
+    "carbG": 286
+   }
+  },
+  {
+   "ten": "Nữ lớn tuổi, nhẹ cân: chạm sàn 1.200 kcal",
+   "nguon": "BR-47",
+   "dauVao": {
+    "gender": "FEMALE",
+    "age": 60,
+    "weightKg": 45,
+    "heightCm": 150,
+    "sessionsPerWeek": 2,
+    "goal": "FAT_LOSS",
+    "inbodyBmr": null
+   },
+   "ketQua": {
+    "bmrKcal": 927,
+    "bmrSource": "FORMULA",
+    "tdeeKcal": 1275,
+    "floorKcal": 1200,
+    "targetKcal": 1200,
+    "proteinG": 81,
+    "fatG": 33,
+    "carbG": 144
+   }
+  },
+  {
+   "ten": "Mức giảm bị chặn ở 500 kcal",
+   "nguon": "BR-47",
+   "dauVao": {
+    "gender": "MALE",
+    "age": 25,
+    "weightKg": 110,
+    "heightCm": 185,
+    "sessionsPerWeek": 6,
+    "goal": "FAT_LOSS",
+    "inbodyBmr": null
+   },
+   "ketQua": {
+    "bmrKcal": 2136,
+    "bmrSource": "FORMULA",
+    "tdeeKcal": 3685,
+    "floorKcal": 2136,
+    "targetKcal": 3185,
+    "proteinG": 154,
+    "fatG": 88,
+    "carbG": 443
+   }
+  },
+  {
+   "ten": "BMI ≥ 30: đạm theo cân nặng quy đổi",
+   "nguon": "BR-47",
+   "dauVao": {
+    "gender": "MALE",
+    "age": 35,
+    "weightKg": 100,
+    "heightCm": 170,
+    "sessionsPerWeek": 3,
+    "goal": "FAT_LOSS",
+    "inbodyBmr": null
+   },
+   "ketQua": {
+    "bmrKcal": 1893,
+    "bmrSource": "FORMULA",
+    "tdeeKcal": 2934,
+    "floorKcal": 1893,
+    "targetKcal": 2494,
+    "proteinG": 130,
+    "fatG": 69,
+    "carbG": 338
+   }
+  },
+  {
+   "ten": "Có BMR từ InBody",
+   "nguon": "BR-47",
+   "dauVao": {
+    "gender": "FEMALE",
+    "age": 26,
+    "weightKg": 58,
+    "heightCm": 162,
+    "sessionsPerWeek": 4,
+    "goal": "MUSCLE_GAIN",
+    "inbodyBmr": 1310
+   },
+   "ketQua": {
+    "bmrKcal": 1310,
+    "bmrSource": "INBODY",
+    "tdeeKcal": 2031,
+    "floorKcal": 1310,
+    "targetKcal": 2234,
+    "proteinG": 104,
+    "fatG": 62,
+    "carbG": 315
+   }
+  },
+  {
+   "ten": "Dẻo dai",
+   "nguon": "BR-47",
+   "dauVao": {
+    "gender": "FEMALE",
+    "age": 45,
+    "weightKg": 60,
+    "heightCm": 160,
+    "sessionsPerWeek": 1,
+    "goal": "MOBILITY",
+    "inbodyBmr": null
+   },
+   "ketQua": {
+    "bmrKcal": 1214,
+    "bmrSource": "FORMULA",
+    "tdeeKcal": 1669,
+    "floorKcal": 1214,
+    "targetKcal": 1669,
+    "proteinG": 84,
+    "fatG": 46,
+    "carbG": 229
+   }
+  }
+ ],
+ "weeklyChange": [
+  {
+   "ten": "Giảm 0,8 kg trong 14 ngày",
+   "nguon": "BR-48",
+   "dauVao": {
+    "logs": [
+     {
+      "date": "2026-12-12",
+      "kg": 62.4
+     },
+     {
+      "date": "2026-12-19",
+      "kg": 62.0
+     },
+     {
+      "date": "2026-12-26",
+      "kg": 61.6
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": -0.64
+  },
+  {
+   "ten": "Hai lần cân cách nhau 5 ngày: chưa đủ",
+   "nguon": "BR-48",
+   "dauVao": {
+    "logs": [
+     {
+      "date": "2026-12-21",
+      "kg": 62
+     },
+     {
+      "date": "2026-12-26",
+      "kg": 61
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": null
+  },
+  {
+   "ten": "Lần cân ngoài 14 ngày bị bỏ",
+   "nguon": "BR-48",
+   "dauVao": {
+    "logs": [
+     {
+      "date": "2026-12-06",
+      "kg": 65
+     },
+     {
+      "date": "2026-12-20",
+      "kg": 62
+     },
+     {
+      "date": "2026-12-26",
+      "kg": 61.7
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": -0.56
+  }
+ ],
+ "adjustTarget": [
+  {
+   "ten": "Giảm quá nhanh: tăng 150",
+   "nguon": "BR-48",
+   "dauVao": {
+    "currentKcal": 1650,
+    "changePercentPerWeek": -1.1,
+    "goal": "FAT_LOSS",
+    "floorKcal": 1290,
+    "tdeeKcal": 2000
+   },
+   "ketQua": 1800
+  },
+  {
+   "ten": "Trong khoảng: giữ",
+   "nguon": "BR-48",
+   "dauVao": {
+    "currentKcal": 1650,
+    "changePercentPerWeek": -0.5,
+    "goal": "FAT_LOSS",
+    "floorKcal": 1290,
+    "tdeeKcal": 2000
+   },
+   "ketQua": 1650
+  },
+  {
+   "ten": "Không giảm: bớt 150",
+   "nguon": "BR-48",
+   "dauVao": {
+    "currentKcal": 1650,
+    "changePercentPerWeek": 0.1,
+    "goal": "FAT_LOSS",
+    "floorKcal": 1290,
+    "tdeeKcal": 2000
+   },
+   "ketQua": 1500
+  },
+  {
+   "ten": "Bớt nhưng không dưới sàn",
+   "nguon": "BR-48",
+   "dauVao": {
+    "currentKcal": 1350,
+    "changePercentPerWeek": 0.1,
+    "goal": "FAT_LOSS",
+    "floorKcal": 1290,
+    "tdeeKcal": 2000
+   },
+   "ketQua": 1290
+  },
+  {
+   "ten": "Tăng nhưng không quá TDEE × 1,2",
+   "nguon": "BR-48",
+   "dauVao": {
+    "currentKcal": 2380,
+    "changePercentPerWeek": 0.0,
+    "goal": "MUSCLE_GAIN",
+    "floorKcal": 1310,
+    "tdeeKcal": 2030
+   },
+   "ketQua": 2436
+  },
+  {
+   "ten": "Chưa đủ dữ liệu",
+   "nguon": "BR-48",
+   "dauVao": {
+    "currentKcal": 1650,
+    "changePercentPerWeek": null,
+    "goal": "FAT_LOSS",
+    "floorKcal": 1290,
+    "tdeeKcal": 2000
+   },
+   "ketQua": 1650
+  }
+ ]
+}

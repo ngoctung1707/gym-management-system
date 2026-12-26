@@ -1,0 +1,75 @@
+@startuml CLS_05_Trainer_Chat_Noti
+title Lớp miền – Phân công PT, lịch hẹn, nhắn tin, thông báo
+hide empty members
+class Member
+class Trainer
+class Membership
+class User
+class PTSessionBalance
+class TrainerAssignment {
+  status : AssignmentStatus
+  startDate : LocalDate
+  endDate : LocalDate
+}
+class TrainerSchedule {
+  dayOfWeek : Integer
+  specificDate : LocalDate
+  startTime : LocalTime
+  endTime : LocalTime
+  isAvailable : boolean
+}
+class Appointment {
+  startsAt : Instant
+  endsAt : Instant
+  status : AppointmentStatus
+  memberNote : String
+  trainerNote : String
+  reason : String
+  closedBy : ClosedBy
+  --
+  confirm()
+  reject(reason)
+  cancel(user, now, limitHours)
+  complete(by)
+  markNoShow(by)
+}
+class Conversation { 
+  lastMessageAt : Instant 
+}
+class Message {
+  clientMessageId : UUID
+  type : MessageType
+  content : String
+  imagePath : String
+  sentAt : Instant
+  readAt : Instant
+}
+class Notification {
+  type : NotificationType
+  title : String
+  body : String
+  dedupKey : String
+  pushStatus : PushStatus
+  readAt : Instant
+}
+class NotificationTemplate <<Should>> {
+  type : NotificationType
+  absenceTier : Integer
+  title : String
+  body : String
+}
+TrainerAssignment "*" --> "1" Member
+TrainerAssignment "*" --> "1" Trainer
+TrainerAssignment "*" --> "1" Membership
+Trainer "1" *-- "*" TrainerSchedule
+Appointment "*" --> "1" Member
+Appointment "*" --> "1" Trainer
+Appointment "*" --> "1" PTSessionBalance
+Appointment "0..1" --> "0..1" Appointment : rescheduledFrom
+Conversation "*" --> "1" Member
+Conversation "*" --> "1" Trainer
+Conversation "1" *-- "*" Message
+Message "*" --> "1" User : sender
+Notification "*" --> "1" User : người nhận
+Notification "*" --> "0..1" User : sender
+@enduml

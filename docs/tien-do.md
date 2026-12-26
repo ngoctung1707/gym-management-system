@@ -1,0 +1,46 @@
+# Tiến độ
+
+Cập nhật sau mỗi việc. Trạng thái: chưa làm, đang làm, xong, cần thử tay.
+
+| Việc | Trạng thái | Ngày | Đã kiểm tra | Còn lại / cần thử tay |
+|---|---|---|---|---|
+| T0-01 Tạo kho mã theo cấu trúc ở 01 mục 7 | chưa làm | | | |
+| T0-02 Backend: khung 15 module, Flyway V1, V2, V3 | chưa làm | | | |
+| T0-03 `config`: `SettingService`, `GymCalendar`, `AuditService`, `FileStorag | chưa làm | | | |
+| T0-04 Spring Security: JWT, permission, khóa Kiosk | chưa làm | | | |
+| T0-05 Sinh kiểu dữ liệu từ `04-api.yaml` cho web (TypeScript) và mobile (Dar | chưa làm | | | |
+| T0-06 Web, mobile: bộ màu, chữ, thành phần cơ bản theo Figma | chưa làm | | | |
+| T0-07 Face Service: `/embed`, `/enroll-check`, `/health` | chưa làm | | | |
+| T0-08 Thử kết nối: tạo URL VNPay sandbox và nhận một IPN qua tunnel | chưa làm | | | |
+| T0-09 `JobRunner`, `job_run`, chạy bù ngày bị lỡ | chưa làm | | | |
+| T1-01 Đăng ký, OTP, đăng nhập, đăng xuất, đổi mật khẩu tạm | chưa làm | | | |
+| T1-02 Gói tập và vòng đời `Membership` | chưa làm | | | |
+| T1-03 Thanh toán VNPay, đối soát, thu tại quầy | chưa làm | | | |
+| T1-04 Quản lý PT, phân công PT | chưa làm | | | |
+| T1-05 Đăng ký khuôn mặt, Kiosk, nhật ký check-in | chưa làm | | | |
+| T1-06 Chỉ số cơ thể và đánh giá thể trạng | chưa làm | | | |
+| T1-07 Thư viện bài tập, đăng và duyệt bài | chưa làm | | | |
+| T1-08 Thuật toán kế hoạch (Java thuần): mục 3, 4, 6, 7, 8 của tài liệu 05 | chưa làm | | | |
+| T1-09 Hồ sơ tập, chọn kiểu lịch, sinh kế hoạch chạy nền, áp dụng | chưa làm | | | |
+| T1-10 PT duyệt kế hoạch trên web | chưa làm | | | |
+| T1-11 Lịch tuần, buổi tập, ghi hiệp, đổi bài | chưa làm | | | |
+| T1-12 Tác vụ cuối ngày và sinh lịch tuần | chưa làm | | | |
+| T2-01 Khung giờ PT, đặt, xác nhận, hủy, dời, hoàn thành, vắng | chưa làm | | | |
+| T2-02 Nhắn tin thời gian thực | chưa làm | | | |
+| T2-03 Hộp thư, đẩy thông báo, nhắc định kỳ | chưa làm | | | |
+| T2-04 Nhập CSV InBody | chưa làm | | | |
+| T2-05 Đăng ký tại quầy, hội viên 16–17 tuổi, quản lý hội viên | chưa làm | | | |
+| T2-06 Trainer Portal: theo dõi học viên, soạn kế hoạch | chưa làm | | | |
+| T2-07 Dinh dưỡng, cân nặng, chỉnh calo hằng tuần | chưa làm | | | |
+| T2-08 Đề xuất lịch, kế hoạch mới | chưa làm | | | |
+| T2-09 Gia hạn, lịch sử gói, thanh toán, check-in, tra cứu giao dịch | chưa làm | | | |
+| T2-10 Báo cáo doanh thu, hội viên, trang Tổng quan | chưa làm | | | |
+| T2-11 Trang giới thiệu | chưa làm | | | |
+| T2-12 Quên mật khẩu, hồ sơ cá nhân, xóa khuôn mặt | chưa làm | | | |
+| T2-13 Quản lý bài đã đăng, thiết bị, mục tiêu và kiểu lịch | chưa làm | | | |
+| T3-01 Hội viên vắng tập và tin động viên | chưa làm | | | |
+| T3-02 Chuỗi tuần tập | chưa làm | | | |
+| T3-03 Check-in QR và check-in thủ công | chưa làm | | | |
+| T3-04 Yêu cầu kế hoạch mới, checkpoint, bài yêu thích, ước lượng % mỡ | chưa làm | | | |
+| T3-05 Cài đặt hệ thống, ngày nghỉ lễ | chưa làm | | | |
+| T3-06 Khuyến mãi, thông báo chung, tư vấn, sửa trang giới thiệu, hai báo cáo | chưa làm | | | |

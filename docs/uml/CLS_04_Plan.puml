@@ -1,0 +1,151 @@
+@startuml CLS_04_Plan
+title Lớp miền – Kế hoạch tập luyện và dinh dưỡng
+hide empty members
+class Member
+class TrainingProfile {
+  level : Level
+  availableDays : Set<DayOfWeek>
+  maxSessionMinutes : int
+  injuredRegions : Set<BodyRegion>
+}
+class NutritionProfile {
+  budgetLevel : BudgetLevel
+  favoriteFoods : String
+  allergies : Set<String>
+}
+class WorkoutPlan {
+  level : Level
+  availableDays : Set<DayOfWeek>
+  maxSessionMinutes : int
+  status : PlanStatus
+  generatedBy : PlanSource
+  rejectReason : String
+  startDate : LocalDate
+  endDate : LocalDate
+  missedStreak : int
+  --
+  apply(hasTrainer, today)
+  approve(trainer)
+  reject(trainer, reason)
+  archive()
+}
+class WorkoutPlanSession {
+  sessionOrder : int
+  dayOfWeek : DayOfWeek
+  estimatedMinutes : int
+}
+class WorkoutPlanExercise {
+  orderInSession : int
+  sets : int
+  repMin : Integer
+  repMax : Integer
+  durationSeconds : Integer
+  restSeconds : int
+  overrideReason : String
+}
+class WorkoutSession {
+  weekStart : LocalDate
+  originalDate : LocalDate
+  scheduledDate : LocalDate
+  status : SessionStatus
+  statusReason : SessionStatusReason
+  sessionType : SessionType
+  startedAt : Instant
+  finishedAt : Instant
+  perceivedEffort : Effort
+  --
+  attachAppointment(appointment)
+  detachAppointment()
+  markAttended()
+  markMissed()
+  skip(reason)
+}
+class WorkoutSessionExercise {
+  isSwapped : boolean
+  swapReason : SwapReason
+  --
+  swapTo(exercise, reason)
+  restore()
+}
+class WorkoutLog {
+  setNo : int
+  weightKg : BigDecimal
+  reps : Integer
+  durationSeconds : Integer
+}
+class MealPlan {
+  status : MealPlanStatus
+  bmrKcal : int
+  bmrSource : BmrSource
+  tdeeKcal : int
+  targetKcal : int
+  proteinG : int
+  carbG : int
+  fatG : int
+  effectiveFrom : LocalDate
+}
+class MealPlanFoodGroup { 
+  advice : FoodAdvice 
+}
+class PlanGeneration {
+  type : GenerationType
+  status : GenerationStatus
+  model : String
+  attempts : int
+  errorCode : String
+}
+class PlanProposal {
+  type : ProposalType
+  status : ProposalStatus
+  payload : Map
+  expiresAt : Instant
+}
+class PlanCheckpoint <<Should>> {
+  type : CheckpointType
+  dueDate : LocalDate
+  status : CheckpointStatus
+}
+class WeeklyStreak <<Should>> {
+  weekStart : LocalDate
+  requiredCount : int
+  attendedCount : int
+  result : StreakResult
+  streakAfter : int
+}
+class Appointment
+class Exercise
+class BodyAssessment
+class FoodGroup
+class TrainingGoal
+class WorkoutSplit
+class SplitSessionTemplate
+class MuscleGroup
+Member "1" -- "0..1" TrainingProfile
+Member "1" -- "0..1" NutritionProfile
+TrainingProfile "*" --> "1" TrainingGoal
+TrainingProfile "*" --> "*" MuscleGroup : focusMuscleGroups
+Member "1" -- "*" WorkoutPlan
+WorkoutPlan "*" --> "1" WorkoutSplit
+WorkoutPlan "*" --> "1" TrainingGoal
+WorkoutPlan "*" --> "0..1" BodyAssessment
+WorkoutPlan "1" *-- "1..7" WorkoutPlanSession
+WorkoutPlanSession "*" --> "1" SplitSessionTemplate
+WorkoutPlanSession "1" *-- "1..*" WorkoutPlanExercise
+WorkoutPlanExercise "*" --> "1" Exercise
+WorkoutPlanSession "1" -- "*" WorkoutSession
+WorkoutSession "0..1" --> "0..1" WorkoutSession : rescheduledFrom
+WorkoutSession "0..1" --> "0..1" Appointment
+WorkoutSession "1" *-- "1..*" WorkoutSessionExercise
+WorkoutSessionExercise "*" --> "1" WorkoutPlanExercise : bài gốc
+WorkoutSessionExercise "*" --> "1" Exercise : bài thực tế
+WorkoutSessionExercise "1" *-- "*" WorkoutLog
+Member "1" -- "*" MealPlan
+MealPlan "1" *-- "*" MealPlanFoodGroup
+MealPlanFoodGroup "*" --> "1" FoodGroup
+Member "1" -- "*" PlanGeneration
+PlanGeneration "0..1" --> "0..1" WorkoutPlan
+PlanGeneration "0..1" --> "0..1" MealPlan
+Member "1" -- "*" PlanProposal
+WorkoutPlan "1" *-- "0..2" PlanCheckpoint
+Member "1" -- "*" WeeklyStreak
+@enduml

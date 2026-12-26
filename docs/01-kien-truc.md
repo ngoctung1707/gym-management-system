@@ -1,0 +1,493 @@
+# 01 – Kiến trúc hệ thống, công nghệ và phân lớp
+
+**Đề tài:** Xây dựng hệ thống quản lý phòng gym · **Căn cứ:** baseline v1.6 · **Ngày:** 26/12/2026
+
+---
+
+# PHẦN A – PHÂN TÍCH LÝ THUYẾT
+
+## 1. Các yếu tố quyết định kiến trúc
+
+| Yếu tố | Ảnh hưởng tới thiết kế |
+|---|---|
+| Một người phát triển, dưới 2 tuần | Ít thành phần triển khai nhất có thể; ưu tiên công nghệ đã quen |
+| Quy tắc nghiệp vụ dày (xếp lịch, lùi lịch, buổi PT) | Tách thuật toán thành lớp Java thuần, kiểm thử được mà không cần CSDL |
+| Nhiều quy tắc "mỗi Member tối đa một…" | Dùng ràng buộc của PostgreSQL làm lớp chặn cuối, không chỉ dựa vào mã nguồn |
+| Check-in không quá 2 giây (NFR-01) | Face Service nằm cùng máy, chỉ trả vector; so khớp trong CSDL |
+| AI chậm và không chắc chắn | Sinh kế hoạch chạy nền, có bộ quy tắc dự phòng (BR-46) |
+| Quy mô nhỏ: vài trăm hội viên, một phòng gym | Một máy chủ, một tiến trình backend; không cần Redis hay hàng đợi thông điệp |
+| Phải trình diễn được các luồng theo thời gian | Mọi nơi đọc giờ qua một `Clock` chung, đổi được ngày ở môi trường demo |
+
+## 2. Quyết định kiến trúc
+
+| # | Quyết định | Phương án bị loại | Lý do | Cái giá phải trả |
+|---|---|---|---|---|
+| KT-01 | Backend **nguyên khối chia module** | Microservices | Kích hoạt gói, trừ buổi PT, gắn buổi tập cần chung một transaction; chỉ có một người làm | Không mở rộng riêng từng phần; ranh giới module phải giữ bằng kiểm thử |
+| KT-02 | **PostgreSQL + pgvector** cho cả nghiệp vụ và vector khuôn mặt | CSDL vector riêng | Ít hơn 2.000 vector, quét tuần tự là đủ: thử với 1.500 vector 512 chiều hết khoảng 4 ms | Nếu lên hàng trăm nghìn khuôn mặt thì phải thêm chỉ mục gần đúng |
+| KT-03 | **Face Service tách riêng**, không trạng thái, không truy cập CSDL | Nhúng mô hình vào Java | Thư viện InsightFace viết bằng Python; dễ thay mô hình | Thêm một container |
+| KT-04 | **Sự kiện trong tiến trình**, xử lý ngay trong transaction; push gửi sau từ bảng `notification` | RabbitMQ, Kafka | Không mất thông báo khi tiến trình dừng giữa chừng, không cần thêm hạ tầng | Không dùng được khi tách service |
+| KT-05 | Sinh kế hoạch **chạy nền**, ứng dụng hỏi trạng thái mỗi 2 giây | Gọi đồng bộ | Gemini có thể mất hàng chục giây khi phải sinh lại; tránh giữ kết nối và transaction | Thêm bảng `plan_generation` |
+| KT-06 | AI nằm sau giao diện **`AiPlanPort`** | Gọi thẳng SDK trong service | Đổi nhà cung cấp hoặc chuyển sang bộ quy tắc mà không sửa nghiệp vụ | Thêm một lớp trung gian |
+| KT-07 | Kho tệp là **thư mục trên máy**, sau giao diện `FileStorage` | MinIO, S3 | Chỉ có ảnh đại diện, ảnh chat, ảnh và video bài tập | Khi lên nhiều máy chủ phải đổi sang kho đối tượng |
+| KT-08 | Một ứng dụng Flutter và một ứng dụng Next.js, chia theo vai trò | Mỗi vai trò một ứng dụng | Dùng chung đăng nhập, thành phần giao diện, lớp gọi API | Phải kiểm soát điều hướng theo vai trò; quyền thật vẫn kiểm tra ở backend |
+
+---
+
+# PHẦN B – ĐẦU RA KỸ THUẬT
+
+## 3. Công nghệ và phiên bản
+
+Chọn nhánh còn được hỗ trợ tại thời điểm 12/2026. Khi khởi tạo dự án, lấy bản vá mới nhất trong nhánh ghi ở bảng.
+
+| Thành phần | Công nghệ | Ghi chú |
+|---|---|---|
+| Backend | Java 21, **Spring Boot 4.1.x**, Spring Security, Spring Data JPA, Flyway, Maven | Không chọn 3.5 vì đã hết hỗ trợ mã nguồn mở từ 30/06/2026. Bản 4.2 mới ra 19/11/2026, thư viện ngoài có thể chưa theo kịp; 4.1 còn hỗ trợ đến 31/07/2027 |
+| Kiểm tra ranh giới module | Spring Modulith nhánh 2.x hoặc ArchUnit | Chọn bản tương thích Spring Boot 4.1 |
+| Tài liệu API | springdoc-openapi | Dùng bản hỗ trợ Spring Boot 4 |
+| CSDL | **PostgreSQL 16 trở lên**, pgvector 0.8, btree_gist | Ảnh Docker `pgvector/pgvector:pg16`. Lược đồ đã chạy thử trên bản 16 |
+| Web | **Next.js 16.x** (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query | Next.js 15 đã hết hạn hỗ trợ theo chính sách |
+| Mobile | **Flutter 3.50.x**, Riverpod, go_router, dio, flutter_secure_storage, firebase_messaging | Bản trình diễn chạy Android. iOS cần máy Mac để đóng gói nên chưa kiểm thử (NFR-06) |
+| Face Service | Python 3.12, FastAPI, InsightFace `buffalo_l`, onnxruntime (CPU) | Vector 512 chiều. **Mô hình chỉ được phép dùng cho nghiên cứu phi thương mại**: hợp lệ cho đồ án, muốn kinh doanh thật phải mua giấy phép hoặc đổi mô hình |
+| AI | Gemini API, đầu ra JSON theo schema | Tên mô hình để trong cấu hình `GEMINI_MODEL`, không ghi cứng. Đến 10/2026 tài liệu Google khuyên dùng `gemini-3.8-flash` hoặc `gemini-3.5-flash-lite` cho dự án mới; các bản 2.5 đã có lịch dừng |
+| Thời gian thực | WebSocket + STOMP, broker trong tiến trình | Chat, nhật ký check-in |
+| Đóng gói | Docker Compose, công cụ tunnel (cloudflared hoặc ngrok) | |
+
+Nơi kiểm tra lại phiên bản trước khi khởi tạo: spring.io/projects/spring-boot, nextjs.org/support-policy, docs.flutter.dev/release, ai.google.dev/gemini-api/docs/models. Giấy phép mô hình khuôn mặt: github.com/deepinsight/insightface.
+
+## 4. Sơ đồ container
+
+```plantuml
+@startuml ARC_01_Container
+left to right direction
+title Kiến trúc tổng thể – sơ đồ container
+actor "Member (từ 18 tuổi)\nTrainer" as U
+actor "Admin, Trainer\nGuest" as W
+actor "Hội viên tại quầy\n(gồm 16–17 tuổi)" as K
+rectangle "Laptop chạy Docker Compose" {
+  component "Web App\nNext.js" as WEB
+  component "Backend\nSpring Boot (nguyên khối chia module)" as BE
+  component "Face Service\nPython FastAPI, InsightFace" as FACE
+  database "PostgreSQL\n+ pgvector" as DB
+  folder "Kho tệp\n(volume)" as FS
+}
+component "Mobile App\nFlutter" as APP
+cloud "Dịch vụ ngoài" {
+  component "VNPay sandbox" as VNP
+  component "Gemini API" as AI
+  component "Firebase Cloud\nMessaging" as FCM
+  component "SMTP" as MAIL
+}
+U --> APP
+W --> WEB : Landing, Trainer Portal, Admin
+K --> WEB : Kiosk (webcam)
+APP --> BE : REST, WebSocket\nqua tunnel HTTPS
+WEB --> BE : REST, WebSocket
+BE --> FACE : HTTP nội bộ\n(ảnh vào, vector ra)
+BE --> DB : JDBC
+BE --> FS
+BE --> VNP : URL thanh toán, truy vấn
+VNP ..> BE : IPN qua tunnel
+BE --> AI : Chọn bài, nhóm thực phẩm
+BE --> FCM
+BE --> MAIL : OTP, mật khẩu tạm
+@enduml
+```
+
+- **Face Service không mở cổng ra ngoài** mạng nội bộ của Docker.
+- Web gọi backend qua cùng tên miền (Next.js chuyển tiếp `/api`), nên cookie phiên không phải đi qua tên miền khác.
+
+## 5. Module backend
+
+```plantuml
+@startuml ARC_02_Modules
+title Phụ thuộc giữa các module backend (mũi tên: module gọi → module được gọi)
+skinparam componentStyle rectangle
+together {
+  [job] 
+  [report]
+  [notification]
+}
+together {
+  [plan]
+  [chat]
+  [landing]
+}
+together {
+  [appointment]
+  [checkin]
+  [payment]
+  [body]
+}
+together {
+  [membership]
+  [exercise]
+}
+[profile]
+[identity]
+[config]
+[job] --> [plan]
+[job] --> [appointment]
+[job] --> [payment]
+[job] --> [membership]
+[report] --> [plan]
+[report] --> [checkin]
+[report] --> [payment]
+[report] --> [appointment]
+[notification] ..> [plan] : lắng nghe\nsự kiện
+[notification] ..> [appointment] : sự kiện
+[notification] ..> [payment] : sự kiện
+[notification] ..> [chat] : sự kiện
+[plan] --> [appointment]
+[plan] --> [checkin]
+[plan] --> [body]
+[plan] --> [exercise]
+[plan] --> [membership]
+[chat] --> [appointment]
+[landing] --> [membership]
+[appointment] --> [membership]
+[checkin] --> [membership]
+[payment] --> [membership]
+[body] --> [profile]
+[membership] --> [profile]
+[exercise] --> [identity]
+[profile] --> [identity]
+[identity] --> [config]
+@enduml
+```
+
+Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng `config`, `identity`, `profile` ; `notification` còn nghe sự kiện của `membership` và `exercise` (không vẽ hết để dễ đọc).
+
+| Module | Mã phân tích | Trách nhiệm | Dịch vụ chính |
+|---|---|---|---|
+| `config` | ADM | Tham số, ngày nghỉ lễ, nhật ký thao tác, `Clock`, kho tệp, lỗi chung | `SettingService`, `GymCalendar`, `AuditService` |
+| `identity` | AUTH | Đăng nhập, token, OTP, vai trò và quyền | `AuthService`, `OtpService`, `TokenService` |
+| `profile` | AUTH, ADM | Hồ sơ Member, Trainer, người giám hộ, đồng ý, khuôn mặt | `MemberService`, `TrainerService`, `FaceEnrollmentService` |
+| `membership` | PKG | Gói tập, vòng đời `Membership`, số buổi PT | `MembershipService`, `PackageService` |
+| `payment` | PAY | VNPay, thu tại quầy, đối soát | `PaymentService`, `VnpayGateway` |
+| `checkin` | CHK | Kiosk, QR, thủ công, chống quét lặp | `CheckInService` |
+| `body` | BODY | CSV InBody, chỉ số, đánh giá thể trạng | `BodyMetricService`, `InBodyImportService`, `BodyAssessmentService` |
+| `exercise` | EXE | Bài tập, thiết bị, quy trình duyệt | `ExerciseService`, `EquipmentService` |
+| `appointment` | APPT, ADM | Phân công PT, khung giờ, lịch hẹn | `TrainerAssignmentService`, `AppointmentService` |
+| `plan` | PLAN | Hồ sơ tập, danh mục mục tiêu và kiểu lịch, kế hoạch, buổi tập, chuyên cần, dinh dưỡng | `WorkoutPlanService`, `WorkoutSessionService`, `AttendanceService`, `NutritionService`, `CatalogService` |
+| `chat` | CHAT | Hội thoại, tin nhắn | `ChatService` |
+| `notification` | NOTI | Hộp thư, gửi push, tin động viên | `NotificationService`, `PushDispatcher` |
+| `report` | RPT, CHK-07 | Truy vấn tổng hợp, danh sách vắng tập; chỉ đọc | `ReportQueryService`, `AbsentMemberQuery` |
+| `landing` | LAND | Dữ liệu công khai, yêu cầu tư vấn | `LandingService` |
+| `job` | Scheduler (A7) | Gọi các tác vụ theo lịch, ghi `job_run` | `JobRunner` |
+
+**Hai chỗ đảo chiều phụ thuộc:**
+
+- Kiosk cần hiện "buổi tập hôm nay", nhưng `checkin` không được phụ thuộc `plan`. Vì vậy `checkin` khai báo giao diện `TodaySessionProvider`, `plan` cài đặt.
+- `appointment` không biết tới `plan`. Khi lịch hẹn đổi trạng thái, nó phát sự kiện; `plan` lắng nghe và cập nhật buổi tập trong cùng transaction (BR-39).
+
+**Sự kiện giữa các module**
+
+| Sự kiện | Phát từ | Người nghe |
+|---|---|---|
+| `MembershipActivated`, `MembershipEnded` | membership | plan (BR-42), appointment (kết thúc phân công), notification |
+| `PaymentSucceeded`, `RefundRequired` | payment | notification |
+| `CheckInRecorded`, `CheckInRejected` | checkin | nhật ký Admin (WebSocket) |
+| `AppointmentRequested` | appointment | notification |
+| `AppointmentConfirmed` / `Cancelled` / `Completed` / `NoShow` | appointment | plan, notification |
+| `BodyAssessed` | body | plan (đề xuất khi `maxImpactLevel` đổi, BR-31) |
+| `PlanPendingReview`, `PlanReviewed`, `WeekRescheduled`, `ProposalCreated` | plan | notification |
+| `ExerciseSubmitted`, `ExerciseReviewed` | exercise | notification |
+| `MessageSent` | chat | notification |
+
+## 6. Phân lớp trong một module
+
+```plantuml
+@startuml ARC_03_Layers
+title Phân lớp bên trong một module
+skinparam packageStyle rectangle
+package "api" {
+  [Controller]
+  [Request / Response DTO]
+}
+package "application" {
+  [Service (ca sử dụng, transaction)]
+  [Event listener]
+}
+package "domain" {
+  [Entity, Enum]
+  [Thuật toán, quy tắc (Java thuần)]
+  [Repository (interface)]
+  [Port (interface)]
+}
+package "infrastructure" {
+  [Spring Data JPA]
+  [Adapter: Gemini, VNPay, FCM, Face]
+}
+[Controller] --> [Service (ca sử dụng, transaction)]
+[Controller] --> [Request / Response DTO]
+[Event listener] --> [Service (ca sử dụng, transaction)]
+[Service (ca sử dụng, transaction)] --> [Entity, Enum]
+[Service (ca sử dụng, transaction)] --> [Thuật toán, quy tắc (Java thuần)]
+[Service (ca sử dụng, transaction)] --> [Repository (interface)]
+[Service (ca sử dụng, transaction)] --> [Port (interface)]
+[Spring Data JPA] ..|> [Repository (interface)]
+[Adapter: Gemini, VNPay, FCM, Face] ..|> [Port (interface)]
+@enduml
+```
+
+```
+com.gym.<module>
+├── api              Controller, DTO, kiểm tra dữ liệu vào
+├── application      Service (ranh giới transaction), listener sự kiện
+├── domain           Entity, enum, thuật toán thuần, interface repository và port
+├── infrastructure   Cài đặt JPA, adapter gọi hệ thống ngoài
+└── <Module>Api.java Giao diện công khai duy nhất cho module khác
+```
+
+Quy tắc bắt buộc:
+
+1. Phụ thuộc đi một chiều: `api → application → domain ← infrastructure`.
+2. Module khác chỉ gọi qua `<Module>Api` và các lớp sự kiện; không dùng chung repository hay entity.
+3. Lớp thuật toán trong `domain` không có annotation Spring, không đọc giờ hệ thống, không truy vấn CSDL. Dữ liệu và ngày được truyền vào.
+4. Entity kiêm luôn mô hình miền và ánh xạ JPA. Đây là lựa chọn thực dụng để giảm số lớp phải viết; không trả entity ra ngoài API.
+5. Chuyển trạng thái chỉ qua phương thức của entity (VD: `membership.activate(today)`), không gán `status` trực tiếp.
+
+## 7. Cấu trúc kho mã và ứng dụng phía người dùng
+
+```
+gym-system/
+├── CLAUDE.md
+├── docs/            Bộ tài liệu thiết kế này
+├── backend/         Spring Boot
+├── web/             Next.js
+├── mobile/          Flutter
+├── face-service/    FastAPI
+└── docker-compose.yml, .env.example
+```
+
+| Khu vực web | Đường dẫn | Ai dùng |
+|---|---|---|
+| Landing | `/` | Guest, dựng sẵn phía server |
+| Đăng nhập | `/login` | Trainer, Admin |
+| Trainer Portal | `/trainer/**` | Trainer |
+| Web Admin | `/admin/**` | Admin |
+| Kiosk | `/kiosk` | Thiết bị quầy, dùng khóa kiosk, không có phiên Admin |
+
+Mobile chia theo tính năng: `lib/features/<tính_năng>/{data,domain,presentation}`; sau đăng nhập, `go_router` tách hai nhánh `/member/**` và `/trainer/**` theo vai trò.
+
+**Face Service** có ba endpoint: `POST /embed` (một ảnh → số khuôn mặt, vector, chất lượng, điểm giả mạo), `POST /enroll-check` (kiểm tra 3 ảnh cùng một người), `GET /health`. Không ghi ảnh ra đĩa hay log.
+
+## 8. Các luồng chính
+
+### 8.1. Check-in khuôn mặt
+
+```plantuml
+@startuml SEQ_01_CheckIn
+title UC-CHK-01 Check-in bằng khuôn mặt (mức thiết kế)
+autonumber
+boundary "Kiosk\n(Next.js)" as K
+control "KioskCheckIn\nController" as C
+control "CheckInService" as S
+participant "Face Service" as F
+control "MembershipService" as M
+database "PostgreSQL" as DB
+K -> K : Phát hiện đúng một khuôn mặt,\nchụp khung hình (JPEG, cạnh dài 640 px)
+K -> C : POST /api/kiosk/check-ins/face\n(X-Kiosk-Key, ảnh)
+C -> S : checkInByFace(image, kioskId)
+S -> F : POST /embed (ảnh)
+F --> S : embedding[512], số khuôn mặt,\nchất lượng, điểm giả mạo
+S -> DB : Tìm FaceData gần nhất\n(khoảng cách cosine)
+alt Không đạt ngưỡng hoặc nghi giả mạo
+  S -> DB : INSERT check_in_rejection
+  S --> K : 422 NOT_RECOGNIZED / SPOOF_SUSPECTED
+else Nhận ra Member
+  S -> M : requireActiveMembership(memberId)
+  alt Không có gói ACTIVE hoặc tài khoản bị khóa
+    S -> DB : INSERT check_in_rejection
+    S --> K : 422 kèm mã lý do
+  else Hợp lệ
+    S -> DB : Khóa dòng member, tìm check-in\ntrong khoảng chống lặp (BR-07)
+    alt Đã check-in gần đây
+      S --> K : 200 alreadyCheckedIn = true
+    else
+      S -> DB : INSERT check_in
+      S --> K : 200 tên, hạn gói, buổi tập hôm nay
+      S -> S : Phát sự kiện CheckInRecorded\n→ cập nhật nhật ký Admin (WebSocket)
+    end
+  end
+end
+@enduml
+```
+
+Phân bổ 2 giây của NFR-01 (mục tiêu thiết kế, phải đo lại trên máy demo): chụp và gửi ảnh 300 ms, tính vector 1.000 ms, so khớp và ghi CSDL 200 ms, hiển thị 200 ms, còn dư 300 ms.
+
+### 8.2. Tạo kế hoạch tập
+
+```plantuml
+@startuml SEQ_02_PlanGeneration
+title UC-PLAN-03 Tạo kế hoạch tập (mức thiết kế, chạy nền)
+autonumber
+boundary "Mobile App" as A
+control "WorkoutPlan\nController" as C
+control "WorkoutPlanService" as S
+control "SplitScheduling\nService" as SS
+control "PlanGeneration\nWorker" as W
+control "AiPlanPort\n(Gemini)" as G
+control "RuleBased\nExerciseSelector" as R
+control "PlanValidator" as V
+database "PostgreSQL" as DB
+A -> C : GET /me/workout-plans/split-options
+C -> SS : determineSplitOptions(profile)
+SS --> A : Danh sách kiểu lịch đạt N*
+A -> C : POST /me/workout-plans/generations {splitId}
+C -> S : requestGeneration(memberId, splitId)
+S -> DB : INSERT plan_generation (QUEUED)
+S --> A : 202 {generationId}
+S ->> W : Sau khi commit
+activate W
+W -> SS : arrangeSessions(split, availableDays)
+W -> DB : Đọc BodyAssessment, lọc bài ứng viên\n(BR-11, 16, 28)
+note over W, G : Không mở transaction trong lúc gọi Gemini
+loop Tối đa plan.ai_max_retries lần
+  W -> G : selectExercises(buổi, bài ứng viên)
+  G --> W : JSON theo schema
+  W -> V : validate(kết quả)
+end
+opt Gemini lỗi hoặc không đạt (BR-46)
+  W -> R : select(buổi, bài ứng viên)
+  W -> V : validate(kết quả)
+end
+W -> DB : Một transaction: lưu WorkoutPlan (DRAFT),\nplan_generation = SUCCEEDED
+deactivate W
+loop Mỗi 2 giây
+  A -> C : GET /me/plan-generations/{id}
+end
+A -> C : POST /me/workout-plans/{id}/apply
+C -> S : apply(planId)
+S --> A : ACTIVE hoặc PENDING_REVIEW (có PT)
+@enduml
+```
+
+- Mỗi lần gọi Gemini chờ tối đa 20 giây, tổng cả lượt sinh tối đa 45 giây, sau đó chuyển sang bộ quy tắc.
+- Khi backend khởi động lại, các yêu cầu còn `RUNNING` chuyển `FAILED` để Member thử lại được.
+- Dữ liệu gửi đi chỉ gồm mục tiêu, trình độ, nhóm cơ và mã bài tập. Không có định danh, chỉ số cơ thể hay chấn thương.
+
+### 8.3. Lịch hẹn PT
+
+```plantuml
+@startuml SEQ_03_Appointment
+title Lịch hẹn PT và buổi tập (BR-38, BR-39, BR-44)
+autonumber
+actor Member as M
+actor Trainer as T
+control "AppointmentService" as AS
+control "PTSessionBalance" as B
+control "WorkoutSessionService" as WS
+control "NotificationService" as N
+M -> AS : book(slot)
+AS -> B : reserve() – khóa lạc quan
+AS -> AS : Lưu Appointment (REQUESTED)\nCSDL chặn trùng giờ
+AS ->> N : AppointmentRequested
+T -> AS : confirm(appointmentId)
+AS -> WS : AppointmentConfirmed (cùng transaction)
+WS -> WS : Có buổi SELF PLANNED trong ngày?\nCó: chuyển WITH_TRAINER, gắn appointmentId
+AS ->> N : Báo Member
+alt Trainer xác nhận hoàn thành trong 24 giờ
+  T -> AS : complete(appointmentId, note)
+  AS -> B : consume() (reserved − 1, used + 1)
+  AS -> WS : AppointmentCompleted → buổi ATTENDED
+else Trainer ghi vắng mặt
+  T -> AS : markNoShow(appointmentId)
+  AS -> B : consume()
+  AS -> WS : AppointmentNoShow → buổi MISSED
+else Quá 24 giờ không ai xác nhận
+  AS -> AS : Tác vụ định kỳ kết luận theo CheckIn
+  AS -> B : consume()
+end
+@enduml
+```
+
+### 8.4. Tác vụ định kỳ
+
+| Giờ (Việt Nam) | Tác vụ, theo đúng thứ tự | Quy tắc |
+|---|---|---|
+| Mỗi phút | Hủy gói quá hạn thanh toán; đối soát VNPay với giao dịch `PENDING` quá 5 phút | BR-02, UC-PAY-01 E1 |
+| Mỗi 5 giây | Gửi push từ `notification` (tối đa 3 lần thử) | FR-NOTI |
+| Mỗi 15 phút | Lịch hẹn: hết hạn chờ xác nhận, tự kết luận sau 24 giờ, nhắc trước giờ hẹn | BR-38 |
+| 00:05 hằng ngày | Chuyển trạng thái gói → phân công PT → nhắc gói sắp hết hạn | FR-PKG-07 |
+| 00:15 thứ Hai | Chốt streak tuần trước *(S)* → sinh lịch tuần (BR-51) → xử lý ngày lễ → đánh giá BR-08 → điều chỉnh calo | BR-08, 13, 15, 45, 48 |
+| 23:00 hằng ngày | Chốt chuyên cần: `AttendanceService.closeDay(date)` | UC-PLAN-12 |
+
+Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.yaml`. Mỗi tác vụ theo ngày ghi `job_run (job_name, business_date)`. Khi khởi động, `JobRunner` chạy bù những ngày bị lỡ do máy tắt, theo đúng thứ tự ngày. Ở môi trường demo có endpoint cho Admin đổi ngày hệ thống và chạy tác vụ của ngày bất kỳ; endpoint này không tồn tại ở cấu hình thường.
+
+## 9. Transaction và xử lý đồng thời
+
+| Tình huống | Cách xử lý |
+|---|---|
+| VNPay gửi IPN trùng hoặc gửi cùng lúc với đối soát | Khóa dòng `payment` (`SELECT … FOR UPDATE`), xét trạng thái rồi mới đổi; chỉ mục `ux_payment_success` chặn lần cuối |
+| Hai người đặt cùng một giờ PT | Ràng buộc `ex_appointment_trainer`; backend đổi lỗi CSDL thành mã `SLOT_TAKEN` |
+| Member đặt nhiều lịch cùng lúc khi chỉ còn một buổi | Khóa lạc quan ở `pt_session_balance.version` và `CHECK used + reserved <= total` |
+| Quét mặt hai lần liên tiếp | Khóa dòng `member` khi kiểm tra BR-07 |
+| Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
+| Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |
+| Gọi dịch vụ ngoài | Không gọi Gemini, FCM, SMTP bên trong transaction |
+
+## 10. Bảo mật và quyền riêng tư
+
+- **Phiên đăng nhập:** access token JWT 15 phút; refresh token 30 ngày, chỉ lưu bản băm, xoay vòng mỗi lần dùng. Token cũ bị dùng lại thì thu hồi cả chuỗi. Web giữ refresh token trong cookie `HttpOnly`, `Secure`, `SameSite=Lax`; mobile dùng kho bảo mật của hệ điều hành.
+- **Phân quyền hai lớp:** permission ở endpoint, rồi kiểm tra quyền sở hữu dữ liệu ở service (Member chỉ thấy dữ liệu của mình, Trainer chỉ thấy Member đang được phân công).
+- **Độ tuổi:** backend tính tuổi từ ngày sinh. Tài khoản `NO_LOGIN` không cấp token, không vào được luồng AI (BR-49, 50).
+- **Khuôn mặt:** phải có `ConsentRecord` loại `BIOMETRIC` trước khi lưu. Rút đồng ý thì xóa cứng `face_data` ngay trong transaction. Không API nào trả vector ra ngoài.
+- **IPN:** kiểm tra chữ ký HMAC-SHA512, mã giao dịch, số tiền trước khi đổi trạng thái.
+- **QR check-in:** mã = mã hội viên + khung thời gian 30 giây + HMAC bằng `qr_secret`. Điện thoại tự tính nên dùng được khi mất mạng; server chấp nhận lệch một khung *(S)*.
+- **Giới hạn tần suất:** đăng nhập, gửi OTP, sinh kế hoạch.
+- **Khóa bí mật** nằm trong `.env`, không đưa lên Git.
+
+Hội viên từ 16 tuổi, dữ liệu khuôn mặt và chỉ số cơ thể đều thuộc phạm vi Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, hiệu lực từ 01/01/2026. Nếu đưa vào vận hành thật, phòng gym cần người có chuyên môn pháp lý rà lại mẫu đồng ý; tài liệu này không thay thế tư vấn pháp lý.
+
+## 11. Triển khai
+
+```plantuml
+@startuml ARC_04_Deployment
+title Triển khai khi bảo vệ
+node "Laptop" {
+  node "Docker Compose" {
+    artifact "web :3000" as W
+    artifact "backend :8080" as B
+    artifact "face-service :8000\n(chỉ mạng nội bộ)" as F
+    database "postgres :5432" as D
+    artifact "tunnel\n(HTTPS công khai)" as T
+  }
+  component "Trình duyệt Kiosk\nlocalhost:3000/kiosk" as K
+  component "Webcam" as C
+}
+node "Điện thoại Android" {
+  artifact "Mobile App" as M
+}
+cloud "Internet" {
+  component "VNPay sandbox" as V
+}
+C -- K
+K --> W
+W --> B
+B --> F
+B --> D
+T --> B
+M --> T : HTTPS
+V --> T : IPN
+@enduml
+```
+
+- Webcam chỉ hoạt động trên `localhost` hoặc HTTPS, nên Kiosk mở tại chính laptop.
+- Địa chỉ tunnel miễn phí thường đổi sau mỗi lần chạy, phải cập nhật lại URL IPN ở VNPay. Phương án dự phòng: backend tự truy vấn kết quả giao dịch sau 5 phút, hoặc ngay khi ứng dụng quay về từ trang thanh toán.
+- Chuẩn bị sẵn điểm phát Wi-Fi từ điện thoại phòng khi mạng hội trường chặn tunnel.
+
+## 12. Xử lý lỗi và theo dõi
+
+- Lỗi API theo chuẩn Problem Details (RFC 9457), thêm trường `code` để ứng dụng chọn câu chữ tiếng Việt.
+- Mỗi yêu cầu có `traceId` ghi trong log và trả về khi lỗi. Không ghi mật khẩu, token, vector, nội dung chat.
+- `/actuator/health` gồm trạng thái CSDL và Face Service. Face Service hỏng thì Kiosk chuyển sang hướng dẫn check-in thủ công, phần còn lại vẫn chạy.
+
+## 13. Khi hệ thống lớn lên
+
+| Dấu hiệu | Thay đổi |
+|---|---|
+| Nhiều phòng gym | Thêm thực thể chi nhánh vào `membership`, `check_in`, `equipment` |
+| Chạy từ hai backend trở lên | Broker ngoài cho WebSocket, khóa phân tán cho tác vụ định kỳ, kho đối tượng cho tệp |
+| Hàng trăm nghìn vector khuôn mặt | Chỉ mục HNSW của pgvector |
+| Có vai trò lễ tân | Thêm role `STAFF` và gán permission, không đổi kiến trúc |

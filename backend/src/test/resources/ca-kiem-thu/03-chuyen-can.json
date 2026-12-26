@@ -1,0 +1,389 @@
+{
+ "daysAbsent": [
+  {
+   "ten": "Tập lần cuối thứ Hai, xét đến Chủ nhật",
+   "nguon": "BR-36",
+   "dauVao": {
+    "lastCheckIn": "2026-12-21",
+    "membershipStart": "2026-11-20",
+    "asOf": "2026-12-27",
+    "closures": []
+   },
+   "ketQua": 6
+  },
+  {
+   "ten": "Vừa tập hôm nay",
+   "nguon": "BR-36",
+   "dauVao": {
+    "lastCheckIn": "2026-12-27",
+    "membershipStart": "2026-11-20",
+    "asOf": "2026-12-27",
+    "closures": []
+   },
+   "ketQua": 0
+  },
+  {
+   "ten": "Trừ hai ngày nghỉ lễ",
+   "nguon": "BR-36",
+   "dauVao": {
+    "lastCheckIn": "2026-12-21",
+    "membershipStart": "2026-11-20",
+    "asOf": "2026-12-30",
+    "closures": [
+     "2026-12-24",
+     "2026-12-25"
+    ]
+   },
+   "ketQua": 7
+  },
+  {
+   "ten": "Gói mới bắt đầu sau lần tập cuối: tính từ ngày gói mới",
+   "nguon": "BR-36",
+   "dauVao": {
+    "lastCheckIn": "2026-11-10",
+    "membershipStart": "2026-12-21",
+    "asOf": "2026-12-25",
+    "closures": []
+   },
+   "ketQua": 4
+  },
+  {
+   "ten": "Chưa từng check-in",
+   "nguon": "BR-36",
+   "dauVao": {
+    "lastCheckIn": null,
+    "membershipStart": "2026-12-21",
+    "asOf": "2027-01-04",
+    "closures": []
+   },
+   "ketQua": 14
+  }
+ ],
+ "missedStreak": [
+  {
+   "ten": "Hai lần lỡ sau một buổi đi tập",
+   "nguon": "BR-09",
+   "dauVao": {
+    "history": [
+     {
+      "status": "ATTENDED",
+      "statusReason": null
+     },
+     {
+      "status": "RESCHEDULED",
+      "statusReason": "MISSED_SHIFT"
+     },
+     {
+      "status": "SKIPPED",
+      "statusReason": "MISSED_SHIFT"
+     },
+     {
+      "status": "MISSED",
+      "statusReason": null
+     }
+    ]
+   },
+   "ketQua": 2
+  },
+  {
+   "ten": "Nghỉ lễ không tính là lỡ",
+   "nguon": "BR-09",
+   "dauVao": {
+    "history": [
+     {
+      "status": "MISSED",
+      "statusReason": null
+     },
+     {
+      "status": "RESCHEDULED",
+      "statusReason": "HOLIDAY"
+     },
+     {
+      "status": "SKIPPED",
+      "statusReason": "HOLIDAY"
+     }
+    ]
+   },
+   "ketQua": 1
+  },
+  {
+   "ten": "Đi tập lại thì về 0",
+   "nguon": "BR-09",
+   "dauVao": {
+    "history": [
+     {
+      "status": "MISSED",
+      "statusReason": null
+     },
+     {
+      "status": "MISSED",
+      "statusReason": null
+     },
+     {
+      "status": "ATTENDED",
+      "statusReason": null
+     }
+    ]
+   },
+   "ketQua": 0
+  }
+ ],
+ "reminderLevel": [
+  {
+   "ten": "Lỡ buổi đầu",
+   "nguon": "BR-09",
+   "dauVao": {
+    "missedStreak": 1,
+    "level2SentThisWeek": false
+   },
+   "ketQua": 1
+  },
+  {
+   "ten": "Lỡ hai buổi liên tiếp",
+   "nguon": "BR-09",
+   "dauVao": {
+    "missedStreak": 2,
+    "level2SentThisWeek": false
+   },
+   "ketQua": 2
+  },
+  {
+   "ten": "Đã nhắc mức 2 trong tuần",
+   "nguon": "BR-09",
+   "dauVao": {
+    "missedStreak": 3,
+    "level2SentThisWeek": true
+   },
+   "ketQua": null
+  },
+  {
+   "ten": "Không lỡ",
+   "nguon": "BR-09",
+   "dauVao": {
+    "missedStreak": 0,
+    "level2SentThisWeek": false
+   },
+   "ketQua": null
+  }
+ ],
+ "weekTally": [
+  {
+   "ten": "Lỡ một buổi rồi tập bù ở ngày kế: 3 buổi gốc, tập 2",
+   "nguon": "BR-45, BR-08",
+   "dauVao": {
+    "sessions": [
+     {
+      "id": "1",
+      "status": "ATTENDED",
+      "reason": null,
+      "from": null
+     },
+     {
+      "id": "2",
+      "status": "RESCHEDULED",
+      "reason": "MISSED_SHIFT",
+      "from": null
+     },
+     {
+      "id": "3",
+      "status": "SKIPPED",
+      "reason": "MISSED_SHIFT",
+      "from": null
+     },
+     {
+      "id": "2'",
+      "status": "ATTENDED",
+      "reason": null,
+      "from": "2"
+     }
+    ]
+   },
+   "ketQua": {
+    "counted": 3,
+    "attended": 2
+   }
+  },
+  {
+   "ten": "Mất một buổi do nghỉ lễ: chỉ tính 2 buổi",
+   "nguon": "BR-45, BR-08",
+   "dauVao": {
+    "sessions": [
+     {
+      "id": "1",
+      "status": "ATTENDED",
+      "reason": null,
+      "from": null
+     },
+     {
+      "id": "2",
+      "status": "RESCHEDULED",
+      "reason": "HOLIDAY",
+      "from": null
+     },
+     {
+      "id": "3",
+      "status": "SKIPPED",
+      "reason": "HOLIDAY",
+      "from": null
+     },
+     {
+      "id": "2'",
+      "status": "ATTENDED",
+      "reason": null,
+      "from": "2"
+     }
+    ]
+   },
+   "ketQua": {
+    "counted": 2,
+    "attended": 2
+   }
+  },
+  {
+   "ten": "Cả tuần nghỉ lễ",
+   "nguon": "BR-45, BR-08",
+   "dauVao": {
+    "sessions": [
+     {
+      "id": "1",
+      "status": "SKIPPED",
+      "reason": "HOLIDAY",
+      "from": null
+     }
+    ]
+   },
+   "ketQua": {
+    "counted": 0,
+    "attended": 0
+   }
+  }
+ ],
+ "weeklyStreak": [
+  {
+   "ten": "Đủ buổi trừ một",
+   "nguon": "BR-45",
+   "dauVao": {
+    "counted": 3,
+    "attended": 2,
+    "streakBefore": 4
+   },
+   "ketQua": {
+    "required": 2,
+    "result": "ACHIEVED",
+    "streakAfter": 5
+   }
+  },
+  {
+   "ten": "Thiếu hai buổi",
+   "nguon": "BR-45",
+   "dauVao": {
+    "counted": 3,
+    "attended": 1,
+    "streakBefore": 4
+   },
+   "ketQua": {
+    "required": 2,
+    "result": "BROKEN",
+    "streakAfter": 0
+   }
+  },
+  {
+   "ten": "Lịch 1 buổi/tuần vẫn phải tập 1",
+   "nguon": "BR-45",
+   "dauVao": {
+    "counted": 1,
+    "attended": 0,
+    "streakBefore": 2
+   },
+   "ketQua": {
+    "required": 1,
+    "result": "BROKEN",
+    "streakAfter": 0
+   }
+  },
+  {
+   "ten": "Tuần trung tính",
+   "nguon": "BR-45",
+   "dauVao": {
+    "counted": 0,
+    "attended": 0,
+    "streakBefore": 4
+   },
+   "ketQua": {
+    "required": 0,
+    "result": "NEUTRAL",
+    "streakAfter": 4
+   }
+  }
+ ],
+ "evaluateLowAttendance": [
+  {
+   "ten": "Tập 3/8 buổi: đề xuất 2 buổi/tuần",
+   "nguon": "BR-08",
+   "dauVao": {
+    "weeks": [
+     {
+      "counted": 4,
+      "attended": 2
+     },
+     {
+      "counted": 4,
+      "attended": 1
+     }
+    ],
+    "lowRatio": 0.6
+   },
+   "ketQua": 2
+  },
+  {
+   "ten": "Đúng ngưỡng 60 %: giữ nguyên",
+   "nguon": "BR-08",
+   "dauVao": {
+    "weeks": [
+     {
+      "counted": 5,
+      "attended": 3
+     },
+     {
+      "counted": 5,
+      "attended": 3
+     }
+    ],
+    "lowRatio": 0.6
+   },
+   "ketQua": null
+  },
+  {
+   "ten": "Không tập buổi nào: đề xuất 1 buổi",
+   "nguon": "BR-08",
+   "dauVao": {
+    "weeks": [
+     {
+      "counted": 3,
+      "attended": 0
+     },
+     {
+      "counted": 3,
+      "attended": 0
+     }
+    ],
+    "lowRatio": 0.6
+   },
+   "ketQua": 1
+  },
+  {
+   "ten": "Mới có một tuần dữ liệu: chưa xét",
+   "nguon": "BR-08",
+   "dauVao": {
+    "weeks": [
+     {
+      "counted": 4,
+      "attended": 0
+     }
+    ],
+    "lowRatio": 0.6
+   },
+   "ketQua": null
+  }
+ ]
+}

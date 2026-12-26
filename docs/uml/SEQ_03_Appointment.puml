@@ -1,0 +1,30 @@
+@startuml SEQ_03_Appointment
+title Lịch hẹn PT và buổi tập (BR-38, BR-39, BR-44)
+autonumber
+actor Member as M
+actor Trainer as T
+control "AppointmentService" as AS
+control "PTSessionBalance" as B
+control "WorkoutSessionService" as WS
+control "NotificationService" as N
+M -> AS : book(slot)
+AS -> B : reserve() – khóa lạc quan
+AS -> AS : Lưu Appointment (REQUESTED)\nCSDL chặn trùng giờ
+AS ->> N : AppointmentRequested
+T -> AS : confirm(appointmentId)
+AS -> WS : AppointmentConfirmed (cùng transaction)
+WS -> WS : Có buổi SELF PLANNED trong ngày?\nCó: chuyển WITH_TRAINER, gắn appointmentId
+AS ->> N : Báo Member
+alt Trainer xác nhận hoàn thành trong 24 giờ
+  T -> AS : complete(appointmentId, note)
+  AS -> B : consume() (reserved − 1, used + 1)
+  AS -> WS : AppointmentCompleted → buổi ATTENDED
+else Trainer ghi vắng mặt
+  T -> AS : markNoShow(appointmentId)
+  AS -> B : consume()
+  AS -> WS : AppointmentNoShow → buổi MISSED
+else Quá 24 giờ không ai xác nhận
+  AS -> AS : Tác vụ định kỳ kết luận theo CheckIn
+  AS -> B : consume()
+end
+@enduml

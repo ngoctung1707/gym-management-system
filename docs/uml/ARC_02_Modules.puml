@@ -1,0 +1,54 @@
+@startuml ARC_02_Modules
+title Phụ thuộc giữa các module backend (mũi tên: module gọi → module được gọi)
+skinparam componentStyle rectangle
+together {
+  [job] 
+  [report]
+  [notification]
+}
+together {
+  [plan]
+  [chat]
+  [landing]
+}
+together {
+  [appointment]
+  [checkin]
+  [payment]
+  [body]
+}
+together {
+  [membership]
+  [exercise]
+}
+[profile]
+[identity]
+[config]
+[job] --> [plan]
+[job] --> [appointment]
+[job] --> [payment]
+[job] --> [membership]
+[report] --> [plan]
+[report] --> [checkin]
+[report] --> [payment]
+[report] --> [appointment]
+[notification] ..> [plan] : lắng nghe\nsự kiện
+[notification] ..> [appointment] : sự kiện
+[notification] ..> [payment] : sự kiện
+[notification] ..> [chat] : sự kiện
+[plan] --> [appointment]
+[plan] --> [checkin]
+[plan] --> [body]
+[plan] --> [exercise]
+[plan] --> [membership]
+[chat] --> [appointment]
+[landing] --> [membership]
+[appointment] --> [membership]
+[checkin] --> [membership]
+[payment] --> [membership]
+[body] --> [profile]
+[membership] --> [profile]
+[exercise] --> [identity]
+[profile] --> [identity]
+[identity] --> [config]
+@enduml

@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw *)",
+      "Bash(npm run *)",
+      "Bash(npm test *)",
+      "Bash(flutter analyze *)",
+      "Bash(flutter test *)",
+      "Bash(docker compose ps *)",
+      "Bash(docker compose logs *)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Edit(/backend/src/main/resources/db/migration/V1__schema_must.sql)",
+      "Edit(/backend/src/main/resources/db/migration/V2__schema_should.sql)",
+      "Edit(/backend/src/main/resources/db/migration/V3__seed_catalog.sql)",
+      "Edit(/docs/04-api.yaml)"
+    ],
+    "deny": [
+      "Read(.env)",
+      "Edit(.env)",
+      "Read(/docs/goc/**)",
+      "Edit(/backend/src/test/resources/ca-kiem-thu/**)"
+    ]
+  }
+}

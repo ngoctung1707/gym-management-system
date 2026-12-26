@@ -1,0 +1,1465 @@
+{
+ "estimateMinutes": [
+  {
+   "ten": "Buổi Thân dưới trong Figma",
+   "nguon": "BR-41, MB-11",
+   "dauVao": {
+    "items": [
+     {
+      "exerciseId": 1,
+      "sets": 4,
+      "repMax": 10,
+      "restSeconds": 90,
+      "perSide": false
+     },
+     {
+      "exerciseId": 2,
+      "sets": 3,
+      "repMax": 10,
+      "restSeconds": 90,
+      "perSide": false
+     },
+     {
+      "exerciseId": 3,
+      "sets": 3,
+      "repMax": 10,
+      "restSeconds": 90,
+      "perSide": true
+     },
+     {
+      "exerciseId": 4,
+      "sets": 3,
+      "repMax": 12,
+      "restSeconds": 60,
+      "perSide": false
+     },
+     {
+      "exerciseId": 5,
+      "sets": 3,
+      "repMax": 15,
+      "restSeconds": 60,
+      "perSide": false
+     }
+    ]
+   },
+   "ketQua": 45
+  }
+ ],
+ "validate": [
+  {
+   "ten": "Hợp lệ",
+   "nguon": "BR-18",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": []
+  },
+  {
+   "ten": "Bài chống chỉ định gối",
+   "nguon": "BR-16, BR-18",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Leg Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "EXERCISE_NOT_ALLOWED"
+   ]
+  },
+  {
+   "ten": "Mã bài không tồn tại",
+   "nguon": "BR-18",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": 99999,
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "EXERCISE_NOT_ALLOWED"
+   ]
+  },
+  {
+   "ten": "Bài thân trên đặt ở buổi thân dưới",
+   "nguon": "BR-53",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "EXERCISE_NOT_ALLOWED"
+   ]
+  },
+  {
+   "ten": "Trùng bài trong buổi",
+   "nguon": "BR-18",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "DUPLICATE_EXERCISE"
+   ]
+  },
+  {
+   "ten": "Thiếu một buổi",
+   "nguon": "BR-18",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "SESSION_COUNT_MISMATCH"
+   ]
+  },
+  {
+   "ten": "Chỉ có hai bài",
+   "nguon": "BR-53",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "EXERCISE_COUNT"
+   ]
+  },
+  {
+   "ten": "Bài tính giờ nhưng AI trả số lần",
+   "nguon": "T-03",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Plank",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "INVALID_TARGET"
+   ]
+  },
+  {
+   "ten": "Vượt thời lượng",
+   "nguon": "FR-PLAN-20",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 10,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 180
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "DURATION_EXCEEDED"
+   ]
+  },
+  {
+   "ten": "Thiếu nhóm cơ cần cải thiện",
+   "nguon": "BR-30",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [
+     "CALVES"
+    ],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": [
+    "FOCUS_NOT_COVERED"
+   ]
+  },
+  {
+   "ten": "Nhóm cơ không có bài ứng viên thì bỏ qua",
+   "nguon": "BR-30",
+   "dauVao": {
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "level": "BEGINNER",
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [
+     "QUADS"
+    ],
+    "maxSessionMinutes": 45,
+    "selection": [
+     [
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Glute Bridge",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 3,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ]
+   },
+   "ketQua": []
+  }
+ ],
+ "ruleSelect": [
+  {
+   "ten": "Giảm mỡ, mới bắt đầu, ưu tiên mông",
+   "nguon": "BR-46",
+   "dauVao": {
+    "goal": "FAT_LOSS",
+    "level": "BEGINNER",
+    "split": "FULL_BODY",
+    "sessionCount": 3,
+    "injuredRegions": [],
+    "maxImpactLevel": "MODERATE",
+    "focusMuscles": [
+     "GLUTES"
+    ],
+    "favorites": [],
+    "maxSessionMinutes": 45
+   },
+   "ketQua": {
+    "error": null,
+    "sessions": [
+     [
+      {
+       "exercise": "Goblet Squat",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Seated Dumbbell Shoulder Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Farmer Carry",
+       "sets": 3,
+       "durationSeconds": 20,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Close-grip Bench Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dumbbell Biceps Curl",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 60
+      }
+     ],
+     [
+      {
+       "exercise": "Leg Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Romanian Deadlift",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Seated Cable Row",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Machine Chest Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Machine Shoulder Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Plank",
+       "sets": 3,
+       "durationSeconds": 20,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Triceps Pushdown",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 60
+      },
+      {
+       "exercise": "Hammer Curl",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 60
+      }
+     ],
+     [
+      {
+       "exercise": "Dumbbell Step-up",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Kettlebell Swing",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "One-arm Dumbbell Row",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Push-up",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Overhead Barbell Press",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dead Bug",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 60
+      },
+      {
+       "exercise": "Overhead Dumbbell Triceps Extension",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 60
+      }
+     ]
+    ],
+    "estimatedMinutes": [
+     45,
+     45,
+     44
+    ]
+   }
+  },
+  {
+   "ten": "Tăng cơ, trung cấp, đau vai",
+   "nguon": "BR-46",
+   "dauVao": {
+    "goal": "MUSCLE_GAIN",
+    "level": "INTERMEDIATE",
+    "split": "PPL",
+    "sessionCount": 3,
+    "injuredRegions": [
+     "SHOULDER"
+    ],
+    "maxImpactLevel": "HIGH",
+    "focusMuscles": [],
+    "favorites": [
+     "Barbell Hip Thrust"
+    ],
+    "maxSessionMinutes": 60
+   },
+   "ketQua": {
+    "error": null,
+    "sessions": [
+     [
+      {
+       "exercise": "Machine Chest Press",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "Cable Face Pull",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Skull Crusher",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Rear Delt Fly",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Triceps Pushdown",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Band External Rotation",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Bent-over Barbell Row",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "Seated Cable Row",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "One-arm Dumbbell Row",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "Barbell Curl",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      },
+      {
+       "exercise": "Dumbbell Biceps Curl",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ],
+     [
+      {
+       "exercise": "Barbell Back Squat",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "Romanian Deadlift",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "Farmer Carry",
+       "sets": 3,
+       "durationSeconds": 40,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Dumbbell Walking Lunge",
+       "sets": 4,
+       "repMin": 6,
+       "repMax": 10,
+       "restSeconds": 120
+      },
+      {
+       "exercise": "Wall Sit",
+       "sets": 3,
+       "durationSeconds": 40,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Standing Calf Raise",
+       "sets": 3,
+       "repMin": 10,
+       "repMax": 12,
+       "restSeconds": 75
+      }
+     ]
+    ],
+    "estimatedMinutes": [
+     55,
+     57,
+     60
+    ]
+   }
+  },
+  {
+   "ten": "Sức bền: xen kẽ kháng lực và tim mạch",
+   "nguon": "BR-46",
+   "dauVao": {
+    "goal": "ENDURANCE",
+    "level": "BEGINNER",
+    "split": "HYBRID",
+    "sessionCount": 2,
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "favorites": [],
+    "maxSessionMinutes": 30
+   },
+   "ketQua": {
+    "error": null,
+    "sessions": [
+     [
+      {
+       "exercise": "Lat Pulldown",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Dumbbell Bench Press",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Dumbbell Romanian Deadlift",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Seated Dumbbell Shoulder Press",
+       "sets": 2,
+       "repMin": 12,
+       "repMax": 15,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Farmer Carry",
+       "sets": 3,
+       "durationSeconds": 20,
+       "restSeconds": 45
+      }
+     ],
+     [
+      {
+       "exercise": "Battle Rope Wave",
+       "sets": 3,
+       "durationSeconds": 20,
+       "restSeconds": 45
+      },
+      {
+       "exercise": "Rowing Machine",
+       "sets": 1,
+       "durationSeconds": 360,
+       "restSeconds": 60
+      },
+      {
+       "exercise": "Incline Treadmill Walk",
+       "sets": 1,
+       "durationSeconds": 360,
+       "restSeconds": 60
+      }
+     ]
+    ],
+    "estimatedMinutes": [
+     27,
+     25
+    ]
+   }
+  },
+  {
+   "ten": "Dẻo dai một buổi",
+   "nguon": "BR-46",
+   "dauVao": {
+    "goal": "MOBILITY",
+    "level": "BEGINNER",
+    "split": "MOBILITY",
+    "sessionCount": 1,
+    "injuredRegions": [],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "favorites": [],
+    "maxSessionMinutes": 30
+   },
+   "ketQua": {
+    "error": null,
+    "sessions": [
+     [
+      {
+       "exercise": "Hip Flexor Stretch",
+       "sets": 2,
+       "durationSeconds": 30,
+       "restSeconds": 15
+      },
+      {
+       "exercise": "Cat-Cow Stretch",
+       "sets": 2,
+       "repMin": 8,
+       "repMax": 10,
+       "restSeconds": 30
+      },
+      {
+       "exercise": "Chest Doorway Stretch",
+       "sets": 2,
+       "durationSeconds": 30,
+       "restSeconds": 15
+      },
+      {
+       "exercise": "Supine Hamstring Stretch",
+       "sets": 2,
+       "durationSeconds": 30,
+       "restSeconds": 15
+      },
+      {
+       "exercise": "Figure-four Stretch",
+       "sets": 2,
+       "durationSeconds": 30,
+       "restSeconds": 15
+      },
+      {
+       "exercise": "Cross-body Shoulder Stretch",
+       "sets": 2,
+       "durationSeconds": 30,
+       "restSeconds": 15
+      },
+      {
+       "exercise": "Triceps Overhead Stretch",
+       "sets": 2,
+       "durationSeconds": 30,
+       "restSeconds": 15
+      }
+     ]
+    ],
+    "estimatedMinutes": [
+     28
+    ]
+   }
+  },
+  {
+   "ten": "20 phút không đủ cho buổi đẩy nặng",
+   "nguon": "BR-46",
+   "dauVao": {
+    "goal": "STRENGTH",
+    "level": "ADVANCED",
+    "split": "UPPER_LOWER",
+    "sessionCount": 2,
+    "injuredRegions": [
+     "SHOULDER",
+     "WRIST"
+    ],
+    "maxImpactLevel": "LOW",
+    "focusMuscles": [],
+    "favorites": [],
+    "maxSessionMinutes": 20
+   },
+   "ketQua": {
+    "error": "CANNOT_FIT_DURATION",
+    "sessions": null,
+    "estimatedMinutes": null
+   }
+  }
+ ],
+ "substitutes": [
+  {
+   "ten": "Khu tạ đòn bận",
+   "nguon": "BR-17",
+   "dauVao": {
+    "original": "Romanian Deadlift",
+    "inSession": [
+     "Barbell Back Squat",
+     "Bulgarian Split Squat",
+     "Barbell Hip Thrust"
+    ],
+    "injuredRegions": [],
+    "maxImpactLevel": "HIGH",
+    "level": "INTERMEDIATE",
+    "favorites": [],
+    "trainedBefore": [
+     "Lying Leg Curl"
+    ]
+   },
+   "ketQua": [
+    "Dumbbell Walking Lunge",
+    "Dumbbell Romanian Deadlift",
+    "Conventional Deadlift",
+    "Good Morning",
+    "Leg Press",
+    "Dumbbell Step-up",
+    "Goblet Squat",
+    "Lying Leg Curl",
+    "Kettlebell Swing",
+    "Stability Ball Leg Curl",
+    "Box Jump",
+    "Glute Bridge",
+    "Cable Kickback"
+   ]
+  },
+  {
+   "ten": "Đau gối, mức va đập thấp",
+   "nguon": "BR-17",
+   "dauVao": {
+    "original": "Glute Bridge",
+    "inSession": [
+     "Dead Bug"
+    ],
+    "injuredRegions": [
+     "KNEE"
+    ],
+    "maxImpactLevel": "LOW",
+    "level": "BEGINNER",
+    "favorites": [
+     "Barbell Hip Thrust"
+    ],
+    "trainedBefore": []
+   },
+   "ketQua": [
+    "Cable Kickback",
+    "Barbell Hip Thrust",
+    "Dumbbell Romanian Deadlift",
+    "Kettlebell Swing",
+    "Romanian Deadlift"
+   ]
+  },
+  {
+   "ten": "Bài tính giờ chỉ đổi sang bài tính giờ",
+   "nguon": "BR-20",
+   "dauVao": {
+    "original": "Plank",
+    "inSession": [],
+    "injuredRegions": [
+     "SHOULDER"
+    ],
+    "maxImpactLevel": "HIGH",
+    "level": "BEGINNER",
+    "favorites": [],
+    "trainedBefore": []
+   },
+   "ketQua": [
+    "Farmer Carry",
+    "Diaphragmatic Breathing"
+   ]
+  },
+  {
+   "ten": "Không có bài thay thế",
+   "nguon": "UC-PLAN-10, 2a",
+   "dauVao": {
+    "original": "Standing Calf Raise",
+    "inSession": [
+     "Seated Calf Raise"
+    ],
+    "injuredRegions": [],
+    "maxImpactLevel": "HIGH",
+    "level": "BEGINNER",
+    "favorites": [],
+    "trainedBefore": []
+   },
+   "ketQua": []
+  }
+ ],
+ "suggestWeight": [
+  {
+   "ten": "Kế hoạch 8–10, thực tế 11",
+   "nguon": "FR-PLAN-10",
+   "dauVao": {
+    "sets": [
+     {
+      "weightKg": 40,
+      "reps": 11
+     },
+     {
+      "weightKg": 40,
+      "reps": 10
+     },
+     {
+      "weightKg": 40,
+      "reps": 10
+     }
+    ],
+    "repMax": 10
+   },
+   "ketQua": 42.5
+  },
+  {
+   "ten": "Chưa hiệp nào vượt trần",
+   "nguon": "FR-PLAN-10",
+   "dauVao": {
+    "sets": [
+     {
+      "weightKg": 40,
+      "reps": 10
+     },
+     {
+      "weightKg": 40,
+      "reps": 10
+     }
+    ],
+    "repMax": 10
+   },
+   "ketQua": null
+  },
+  {
+   "ten": "Hiệp cuối hụt",
+   "nguon": "FR-PLAN-10",
+   "dauVao": {
+    "sets": [
+     {
+      "weightKg": 40,
+      "reps": 12
+     },
+     {
+      "weightKg": 40,
+      "reps": 8
+     }
+    ],
+    "repMax": 10
+   },
+   "ketQua": null
+  },
+  {
+   "ten": "Chỉ xét mức tạ cao nhất",
+   "nguon": "FR-PLAN-10",
+   "dauVao": {
+    "sets": [
+     {
+      "weightKg": 30,
+      "reps": 15
+     },
+     {
+      "weightKg": 60,
+      "reps": 11
+     },
+     {
+      "weightKg": 60,
+      "reps": 10
+     }
+    ],
+    "repMax": 10
+   },
+   "ketQua": 62.5
+  },
+  {
+   "ten": "Bài không dùng tạ",
+   "nguon": "FR-PLAN-10",
+   "dauVao": {
+    "sets": [
+     {
+      "weightKg": null,
+      "reps": 20
+     }
+    ],
+    "repMax": 15
+   },
+   "ketQua": null
+  }
+ ]
+}

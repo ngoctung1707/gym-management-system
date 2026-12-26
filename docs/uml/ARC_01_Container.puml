@@ -1,0 +1,34 @@
+@startuml ARC_01_Container
+left to right direction
+title Kiến trúc tổng thể – sơ đồ container
+actor "Member (từ 18 tuổi)\nTrainer" as U
+actor "Admin, Trainer\nGuest" as W
+actor "Hội viên tại quầy\n(gồm 16–17 tuổi)" as K
+rectangle "Laptop chạy Docker Compose" {
+  component "Web App\nNext.js" as WEB
+  component "Backend\nSpring Boot (nguyên khối chia module)" as BE
+  component "Face Service\nPython FastAPI, InsightFace" as FACE
+  database "PostgreSQL\n+ pgvector" as DB
+  folder "Kho tệp\n(volume)" as FS
+}
+component "Mobile App\nFlutter" as APP
+cloud "Dịch vụ ngoài" {
+  component "VNPay sandbox" as VNP
+  component "Gemini API" as AI
+  component "Firebase Cloud\nMessaging" as FCM
+  component "SMTP" as MAIL
+}
+U --> APP
+W --> WEB : Landing, Trainer Portal, Admin
+K --> WEB : Kiosk (webcam)
+APP --> BE : REST, WebSocket\nqua tunnel HTTPS
+WEB --> BE : REST, WebSocket
+BE --> FACE : HTTP nội bộ\n(ảnh vào, vector ra)
+BE --> DB : JDBC
+BE --> FS
+BE --> VNP : URL thanh toán, truy vấn
+VNP ..> BE : IPN qua tunnel
+BE --> AI : Chọn bài, nhóm thực phẩm
+BE --> FCM
+BE --> MAIL : OTP, mật khẩu tạm
+@enduml

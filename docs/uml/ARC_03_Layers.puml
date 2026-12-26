@@ -1,0 +1,31 @@
+@startuml ARC_03_Layers
+title Phân lớp bên trong một module
+skinparam packageStyle rectangle
+package "api" {
+  [Controller]
+  [Request / Response DTO]
+}
+package "application" {
+  [Service (ca sử dụng, transaction)]
+  [Event listener]
+}
+package "domain" {
+  [Entity, Enum]
+  [Thuật toán, quy tắc (Java thuần)]
+  [Repository (interface)]
+  [Port (interface)]
+}
+package "infrastructure" {
+  [Spring Data JPA]
+  [Adapter: Gemini, VNPay, FCM, Face]
+}
+[Controller] --> [Service (ca sử dụng, transaction)]
+[Controller] --> [Request / Response DTO]
+[Event listener] --> [Service (ca sử dụng, transaction)]
+[Service (ca sử dụng, transaction)] --> [Entity, Enum]
+[Service (ca sử dụng, transaction)] --> [Thuật toán, quy tắc (Java thuần)]
+[Service (ca sử dụng, transaction)] --> [Repository (interface)]
+[Service (ca sử dụng, transaction)] --> [Port (interface)]
+[Spring Data JPA] ..|> [Repository (interface)]
+[Adapter: Gemini, VNPay, FCM, Face] ..|> [Port (interface)]
+@enduml

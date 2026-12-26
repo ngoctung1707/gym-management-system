@@ -1,0 +1,473 @@
+{
+ "membershipDates": [
+  {
+   "ten": "Mua lần đầu",
+   "nguon": "BR-01",
+   "dauVao": {
+    "today": "2026-12-26",
+    "currentEndDate": null,
+    "durationDays": 90
+   },
+   "ketQua": {
+    "startDate": "2026-12-26",
+    "endDate": "2027-03-25",
+    "status": "ACTIVE"
+   }
+  },
+  {
+   "ten": "Gia hạn khi còn 5 ngày",
+   "nguon": "BR-01",
+   "dauVao": {
+    "today": "2026-12-26",
+    "currentEndDate": "2026-12-31",
+    "durationDays": 90
+   },
+   "ketQua": {
+    "startDate": "2027-01-01",
+    "endDate": "2027-03-31",
+    "status": "UPCOMING"
+   }
+  },
+  {
+   "ten": "Gói cũ hết hạn hôm nay vẫn còn hiệu lực",
+   "nguon": "BR-01",
+   "dauVao": {
+    "today": "2026-12-26",
+    "currentEndDate": "2026-12-26",
+    "durationDays": 30
+   },
+   "ketQua": {
+    "startDate": "2026-12-27",
+    "endDate": "2027-01-25",
+    "status": "UPCOMING"
+   }
+  },
+  {
+   "ten": "Gói cũ đã hết hạn hôm qua",
+   "nguon": "BR-01",
+   "dauVao": {
+    "today": "2026-12-26",
+    "currentEndDate": "2026-12-25",
+    "durationDays": 30
+   },
+   "ketQua": {
+    "startDate": "2026-12-26",
+    "endDate": "2027-01-24",
+    "status": "ACTIVE"
+   }
+  }
+ ],
+ "freeSlots": [
+  {
+   "ten": "Ba khung trống",
+   "nguon": "FR-APPT-02",
+   "dauVao": {
+    "day": "2026-12-24",
+    "weekly": [
+     {
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ],
+    "exceptions": [],
+    "booked": [],
+    "closed": false,
+    "slotMinutes": 60,
+    "now": "2026-12-24T08:00"
+   },
+   "ketQua": [
+    "2026-12-24T17:00",
+    "2026-12-24T18:00",
+    "2026-12-24T19:00"
+   ]
+  },
+  {
+   "ten": "Một khung đã đặt",
+   "nguon": "FR-APPT-02",
+   "dauVao": {
+    "day": "2026-12-24",
+    "weekly": [
+     {
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ],
+    "exceptions": [],
+    "booked": [
+     {
+      "start": "2026-12-24T18:00",
+      "end": "2026-12-24T19:00"
+     }
+    ],
+    "closed": false,
+    "slotMinutes": 60,
+    "now": "2026-12-24T08:00"
+   },
+   "ketQua": [
+    "2026-12-24T17:00",
+    "2026-12-24T19:00"
+   ]
+  },
+  {
+   "ten": "Ngoại lệ bận 17:30–18:30",
+   "nguon": "FR-APPT-02",
+   "dauVao": {
+    "day": "2026-12-24",
+    "weekly": [
+     {
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ],
+    "exceptions": [
+     {
+      "start": "17:30",
+      "end": "18:30",
+      "available": false
+     }
+    ],
+    "booked": [],
+    "closed": false,
+    "slotMinutes": 60,
+    "now": "2026-12-24T08:00"
+   },
+   "ketQua": [
+    "2026-12-24T19:00"
+   ]
+  },
+  {
+   "ten": "Thêm giờ buổi sáng",
+   "nguon": "FR-APPT-02",
+   "dauVao": {
+    "day": "2026-12-24",
+    "weekly": [
+     {
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ],
+    "exceptions": [
+     {
+      "start": "06:00",
+      "end": "07:00",
+      "available": true
+     }
+    ],
+    "booked": [],
+    "closed": false,
+    "slotMinutes": 60,
+    "now": "2026-12-24T05:00"
+   },
+   "ketQua": [
+    "2026-12-24T06:00",
+    "2026-12-24T17:00",
+    "2026-12-24T18:00",
+    "2026-12-24T19:00"
+   ]
+  },
+  {
+   "ten": "Phòng nghỉ",
+   "nguon": "FR-APPT-02",
+   "dauVao": {
+    "day": "2026-12-24",
+    "weekly": [
+     {
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ],
+    "exceptions": [],
+    "booked": [],
+    "closed": true,
+    "slotMinutes": 60,
+    "now": "2026-12-24T08:00"
+   },
+   "ketQua": []
+  },
+  {
+   "ten": "Khung đã qua giờ",
+   "nguon": "FR-APPT-02",
+   "dauVao": {
+    "day": "2026-12-24",
+    "weekly": [
+     {
+      "start": "17:00",
+      "end": "20:00"
+     }
+    ],
+    "exceptions": [],
+    "booked": [],
+    "closed": false,
+    "slotMinutes": 60,
+    "now": "2026-12-24T18:00"
+   },
+   "ketQua": [
+    "2026-12-24T19:00"
+   ]
+  }
+ ],
+ "cancel": [
+  {
+   "ten": "Member hủy trước 13 giờ",
+   "nguon": "BR-04",
+   "dauVao": {
+    "startsAt": "2026-12-24T18:00",
+    "now": "2026-12-24T05:00",
+    "by": "MEMBER",
+    "limitHours": 12
+   },
+   "ketQua": "CANCELLED"
+  },
+  {
+   "ten": "Đúng 12 giờ",
+   "nguon": "BR-04",
+   "dauVao": {
+    "startsAt": "2026-12-24T18:00",
+    "now": "2026-12-24T06:00",
+    "by": "MEMBER",
+    "limitHours": 12
+   },
+   "ketQua": "CANCELLED"
+  },
+  {
+   "ten": "Trước 11 giờ 59 phút",
+   "nguon": "BR-04",
+   "dauVao": {
+    "startsAt": "2026-12-24T18:00",
+    "now": "2026-12-24T06:01",
+    "by": "MEMBER",
+    "limitHours": 12
+   },
+   "ketQua": "LATE_CANCELLED"
+  },
+  {
+   "ten": "Trainer hủy sát giờ",
+   "nguon": "BR-04",
+   "dauVao": {
+    "startsAt": "2026-12-24T18:00",
+    "now": "2026-12-24T17:00",
+    "by": "TRAINER",
+    "limitHours": 12
+   },
+   "ketQua": "CANCELLED"
+  },
+  {
+   "ten": "Đã bắt đầu",
+   "nguon": "BR-04",
+   "dauVao": {
+    "startsAt": "2026-12-24T18:00",
+    "now": "2026-12-24T18:00",
+    "by": "MEMBER",
+    "limitHours": 12
+   },
+   "ketQua": "NOT_ALLOWED"
+  }
+ ],
+ "vnpaySign": [
+  {
+   "ten": "Chữ ký với khóa giả",
+   "nguon": "FR-PAY-08",
+   "dauVao": {
+    "params": {
+     "vnp_Version": "2.1.0",
+     "vnp_Command": "pay",
+     "vnp_TmnCode": "DEMOTMN1",
+     "vnp_Amount": 150000000,
+     "vnp_CurrCode": "VND",
+     "vnp_TxnRef": "GD-20261226-0001",
+     "vnp_OrderInfo": "Goi 3 thang HV0001",
+     "vnp_OrderType": "other",
+     "vnp_Locale": "vn",
+     "vnp_ReturnUrl": "https://demo.example.com/payment/return",
+     "vnp_IpAddr": "127.0.0.1",
+     "vnp_CreateDate": "20261226180000",
+     "vnp_ExpireDate": "20261226181500"
+    },
+    "secret": "KHOA-GIA-CHI-DE-KIEM-THU"
+   },
+   "ketQua": {
+    "hashData": "vnp_Amount=150000000&vnp_Command=pay&vnp_CreateDate=20261226180000&vnp_CurrCode=VND&vnp_ExpireDate=20261226181500&vnp_IpAddr=127.0.0.1&vnp_Locale=vn&vnp_OrderInfo=Goi+3+thang+HV0001&vnp_OrderType=other&vnp_ReturnUrl=https%3A%2F%2Fdemo.example.com%2Fpayment%2Freturn&vnp_TmnCode=DEMOTMN1&vnp_TxnRef=GD-20261226-0001&vnp_Version=2.1.0",
+    "secureHash": "a45445ce2835ce8c55be31ae6449bca24937fe72b7692e066914d4e0e6abccfbd642ba72de8d5ae38274dc9021cbd2a2e2fec44ba9e632297897843d777c8bec"
+   }
+  }
+ ],
+ "ipnDecision": [
+  {
+   "ten": "Sai chữ ký",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": false,
+    "payment": {
+     "status": "PENDING",
+     "amount": 1500000
+    },
+    "vnpAmount": 150000000,
+    "gatewaySuccess": true,
+    "membershipStatus": "PENDING_PAYMENT"
+   },
+   "ketQua": {
+    "rspCode": "97",
+    "action": "NONE"
+   }
+  },
+  {
+   "ten": "Không có giao dịch",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": true,
+    "payment": null,
+    "vnpAmount": 150000000,
+    "gatewaySuccess": true,
+    "membershipStatus": null
+   },
+   "ketQua": {
+    "rspCode": "01",
+    "action": "NONE"
+   }
+  },
+  {
+   "ten": "Sai số tiền",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": true,
+    "payment": {
+     "status": "PENDING",
+     "amount": 1500000
+    },
+    "vnpAmount": 1500000,
+    "gatewaySuccess": true,
+    "membershipStatus": "PENDING_PAYMENT"
+   },
+   "ketQua": {
+    "rspCode": "04",
+    "action": "NONE"
+   }
+  },
+  {
+   "ten": "Thành công",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": true,
+    "payment": {
+     "status": "PENDING",
+     "amount": 1500000
+    },
+    "vnpAmount": 150000000,
+    "gatewaySuccess": true,
+    "membershipStatus": "PENDING_PAYMENT"
+   },
+   "ketQua": {
+    "rspCode": "00",
+    "action": "MARK_SUCCESS_AND_ACTIVATE"
+   }
+  },
+  {
+   "ten": "IPN lặp",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": true,
+    "payment": {
+     "status": "SUCCESS",
+     "amount": 1500000
+    },
+    "vnpAmount": 150000000,
+    "gatewaySuccess": true,
+    "membershipStatus": "ACTIVE"
+   },
+   "ketQua": {
+    "rspCode": "02",
+    "action": "NONE"
+   }
+  },
+  {
+   "ten": "Member hủy trên cổng",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": true,
+    "payment": {
+     "status": "PENDING",
+     "amount": 1500000
+    },
+    "vnpAmount": 150000000,
+    "gatewaySuccess": false,
+    "membershipStatus": "PENDING_PAYMENT"
+   },
+   "ketQua": {
+    "rspCode": "00",
+    "action": "MARK_FAILED"
+   }
+  },
+  {
+   "ten": "Tiền về sau khi gói đã hủy",
+   "nguon": "UC-PAY-01",
+   "dauVao": {
+    "signatureValid": true,
+    "payment": {
+     "status": "FAILED",
+     "amount": 1500000
+    },
+    "vnpAmount": 150000000,
+    "gatewaySuccess": true,
+    "membershipStatus": "CANCELLED"
+   },
+   "ketQua": {
+    "rspCode": "00",
+    "action": "MARK_SUCCESS_REFUND_REQUIRED"
+   }
+  }
+ ],
+ "qrToken": [
+  {
+   "ten": "Tạo mã",
+   "nguon": "FR-CHK-02",
+   "dauVao": {
+    "memberCode": "HV0001",
+    "secret": "bi-mat-gia",
+    "epochSeconds": 1798282800
+   },
+   "ketQua": "GYM1.HV0001.59942760.0856b01e6ff7a072"
+  }
+ ],
+ "qrValid": [
+  {
+   "ten": "Trong cùng khung 30 giây",
+   "nguon": "FR-CHK-02",
+   "dauVao": {
+    "token": "GYM1.HV0001.59942760.0856b01e6ff7a072",
+    "secret": "bi-mat-gia",
+    "epochSeconds": 1798282829
+   },
+   "ketQua": true
+  },
+  {
+   "ten": "Lệch một khung",
+   "nguon": "FR-CHK-02",
+   "dauVao": {
+    "token": "GYM1.HV0001.59942760.0856b01e6ff7a072",
+    "secret": "bi-mat-gia",
+    "epochSeconds": 1798282859
+   },
+   "ketQua": true
+  },
+  {
+   "ten": "Quá hạn",
+   "nguon": "FR-CHK-02",
+   "dauVao": {
+    "token": "GYM1.HV0001.59942760.0856b01e6ff7a072",
+    "secret": "bi-mat-gia",
+    "epochSeconds": 1798282860
+   },
+   "ketQua": false
+  },
+  {
+   "ten": "Bị sửa mã hội viên",
+   "nguon": "FR-CHK-02",
+   "dauVao": {
+    "token": "GYM1.HV0002.59942760.0856b01e6ff7a072",
+    "secret": "bi-mat-gia",
+    "epochSeconds": 1798282800
+   },
+   "ketQua": false
+  }
+ ]
+}

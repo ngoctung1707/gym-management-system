@@ -1,0 +1,72 @@
+@startuml CLS_06_Plan_Services
+title Lớp dịch vụ – module plan
+hide empty members
+class WorkoutPlanService <<Service>> {
+  requestGeneration(memberId, splitId) : PlanGeneration
+  apply(memberId, planId)
+  approve(trainerId, planId)
+  reject(trainerId, planId, reason)
+}
+class PlanGenerationWorker <<Service>> {
+  run(generationId)
+}
+class WorkoutSessionService <<Service>> {
+  generateWeek(planId, weekStart)
+  swapExercise(memberId, sessionExerciseId, exerciseId, reason)
+  logSet(memberId, sessionExerciseId, set)
+}
+class AttendanceService <<Service>> {
+  closeDay(date)
+  daysAbsent(memberId, asOf) : int
+}
+class NutritionService <<Service>> {
+  createMealPlan(memberId)
+  adjustWeekly(memberId, weekStart)
+}
+class SplitSchedulingService <<Domain>> {
+  determineSplitOptions(profile, catalog, cap) : List<SplitOption>
+  arrangeSessions(split, n, availableDays) : List<PlacedSession>
+}
+class WeekShiftCalculator <<Domain>> {
+  shift(week, missedSession, openDays) : ShiftResult
+}
+class CandidateFilter <<Domain>> {
+  filter(exercises, profile, maxImpact) : List<Exercise>
+}
+class PlanValidator <<Domain>> {
+  validate(selection, candidates, profile) : ValidationResult
+}
+class SessionDurationEstimator <<Domain>> {
+  estimateMinutes(exercises) : int
+}
+class SubstituteFinder <<Domain>> {
+  rank(original, candidates, history) : List<Exercise>
+}
+class NutritionCalculator <<Domain>> {
+  calculate(input) : NutritionTarget
+}
+interface AiPlanPort <<Port>> {
+  selectExercises(request) : ExerciseSelection
+  selectFoodGroups(request) : FoodSelection
+}
+class GeminiAiPlanAdapter <<Adapter>>
+class RuleBasedExerciseSelector <<Domain>> {
+  select(request) : ExerciseSelection
+}
+WorkoutPlanService ..> PlanGenerationWorker : sau commit
+WorkoutPlanService --> SplitSchedulingService
+WorkoutPlanService --> WorkoutSessionService
+PlanGenerationWorker --> SplitSchedulingService
+PlanGenerationWorker --> CandidateFilter
+PlanGenerationWorker --> AiPlanPort
+PlanGenerationWorker --> RuleBasedExerciseSelector
+PlanGenerationWorker --> PlanValidator
+PlanValidator --> SessionDurationEstimator
+AttendanceService --> WeekShiftCalculator
+AttendanceService --> WorkoutSessionService
+WorkoutSessionService --> SubstituteFinder
+SubstituteFinder --> CandidateFilter
+NutritionService --> NutritionCalculator
+NutritionService --> AiPlanPort
+GeminiAiPlanAdapter ..|> AiPlanPort
+@enduml

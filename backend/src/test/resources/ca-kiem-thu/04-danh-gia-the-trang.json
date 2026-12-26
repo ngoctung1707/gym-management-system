@@ -1,0 +1,349 @@
+{
+ "config": [
+  {
+   "bmiModerate": 25,
+   "bmiHigh": 30,
+   "fatHighMale": 25,
+   "fatHighFemale": 32,
+   "visceralHigh": 10,
+   "smmLow": 90,
+   "validDays": 90
+  }
+ ],
+ "assess": [
+  {
+   "ten": "Nam 80 kg, 172 cm, InBody 29 % mỡ",
+   "nguon": "Phụ lục I.8, ví dụ 1 (đã bỏ phần phân đoạn)",
+   "dauVao": {
+    "gender": "MALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-21",
+      "weightKg": 80,
+      "heightCm": 172,
+      "bodyFat": 29,
+      "method": "INBODY",
+      "visceralFat": 8,
+      "smmPercent": 98
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 27.0,
+    "maxImpactLevel": "MODERATE",
+    "findings": [
+     {
+      "type": "HIGH_BODY_FAT",
+      "measuredValue": 29.0,
+      "thresholdValue": 25,
+      "basis": "MEASURED",
+      "measuredOn": "2026-12-21"
+     }
+    ],
+    "suggestedGoals": [
+     "FAT_LOSS",
+     "RECOMPOSITION"
+    ],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "Nữ 61 kg, 155 cm, ước lượng 35 %",
+   "nguon": "Phụ lục I.8, ví dụ 2",
+   "dauVao": {
+    "gender": "FEMALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 35,
+      "method": "VISUAL_ESTIMATE"
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 25.4,
+    "maxImpactLevel": "MODERATE",
+    "findings": [
+     {
+      "type": "HIGH_BODY_FAT",
+      "measuredValue": 35.0,
+      "thresholdValue": 32,
+      "basis": "ESTIMATED",
+      "measuredOn": "2026-12-25"
+     }
+    ],
+    "suggestedGoals": [
+     "FAT_LOSS",
+     "RECOMPOSITION"
+    ],
+    "suggestMeasure": true
+   }
+  },
+  {
+   "ten": "Tuần sau đo InBody 30 %: hết hạn chế",
+   "nguon": "Phụ lục I.8, ví dụ 2",
+   "dauVao": {
+    "gender": "FEMALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-18",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 35,
+      "method": "VISUAL_ESTIMATE"
+     },
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 30,
+      "method": "INBODY"
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 25.4,
+    "maxImpactLevel": "HIGH",
+    "findings": [],
+    "suggestedGoals": [],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "InBody cũ hơn vẫn thắng số ước lượng mới",
+   "nguon": "BR-33(1)",
+   "dauVao": {
+    "gender": "FEMALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-11-26",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 30,
+      "method": "INBODY"
+     },
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 35,
+      "method": "VISUAL_ESTIMATE"
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 25.4,
+    "maxImpactLevel": "HIGH",
+    "findings": [],
+    "suggestedGoals": [],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "InBody đã quá 90 ngày: dùng số mới nhất",
+   "nguon": "BR-33(3)",
+   "dauVao": {
+    "gender": "FEMALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-09-26",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 30,
+      "method": "INBODY"
+     },
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 61,
+      "heightCm": 155,
+      "bodyFat": 35,
+      "method": "VISUAL_ESTIMATE"
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 25.4,
+    "maxImpactLevel": "MODERATE",
+    "findings": [
+     {
+      "type": "HIGH_BODY_FAT",
+      "measuredValue": 35.0,
+      "thresholdValue": 32,
+      "basis": "ESTIMATED",
+      "measuredOn": "2026-12-25"
+     }
+    ],
+    "suggestedGoals": [
+     "FAT_LOSS",
+     "RECOMPOSITION"
+    ],
+    "suggestMeasure": true
+   }
+  },
+  {
+   "ten": "Chỉ có cân nặng, chiều cao, BMI ≥ 30",
+   "nguon": "Phụ lục I.1, mức 3",
+   "dauVao": {
+    "gender": "MALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 95,
+      "heightCm": 175
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 31.0,
+    "maxImpactLevel": "LOW",
+    "findings": [
+     {
+      "type": "HIGH_BMI",
+      "measuredValue": 31.0,
+      "thresholdValue": 30,
+      "basis": "MEASURED",
+      "measuredOn": "2026-12-25"
+     }
+    ],
+    "suggestedGoals": [
+     "FAT_LOSS"
+    ],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "Nhiều cơ: BMI 27, mỡ 14 %",
+   "nguon": "Phụ lục I.2",
+   "dauVao": {
+    "gender": "MALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 85,
+      "heightCm": 177,
+      "bodyFat": 14,
+      "method": "INBODY"
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 27.1,
+    "maxImpactLevel": "HIGH",
+    "findings": [],
+    "suggestedGoals": [],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "Mỡ cao nhưng nhẹ cân",
+   "nguon": "Phụ lục I.2",
+   "dauVao": {
+    "gender": "FEMALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 52,
+      "heightCm": 160,
+      "bodyFat": 33,
+      "method": "DEVICE"
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 20.3,
+    "maxImpactLevel": "HIGH",
+    "findings": [
+     {
+      "type": "HIGH_BODY_FAT",
+      "measuredValue": 33.0,
+      "thresholdValue": 32,
+      "basis": "MEASURED",
+      "measuredOn": "2026-12-25"
+     }
+    ],
+    "suggestedGoals": [
+     "RECOMPOSITION"
+    ],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "Mỡ nội tạng cao và ít cơ",
+   "nguon": "Phụ lục I.2",
+   "dauVao": {
+    "gender": "MALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-12-25",
+      "weightKg": 68,
+      "heightCm": 172,
+      "bodyFat": 20,
+      "method": "INBODY",
+      "visceralFat": 10,
+      "smmPercent": 88
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 23.0,
+    "maxImpactLevel": "HIGH",
+    "findings": [
+     {
+      "type": "HIGH_VISCERAL_FAT",
+      "measuredValue": 10.0,
+      "thresholdValue": 10,
+      "basis": "MEASURED",
+      "measuredOn": "2026-12-25"
+     },
+     {
+      "type": "LOW_MUSCLE_MASS",
+      "measuredValue": 88.0,
+      "thresholdValue": 90,
+      "basis": "MEASURED",
+      "measuredOn": "2026-12-25"
+     }
+    ],
+    "suggestedGoals": [
+     "ENDURANCE",
+     "FAT_LOSS",
+     "MUSCLE_GAIN",
+     "RECOMPOSITION"
+    ],
+    "suggestMeasure": false
+   }
+  },
+  {
+   "ten": "Chỉ số cũ 120 ngày: vẫn dùng, gợi ý đo lại",
+   "nguon": "BR-27",
+   "dauVao": {
+    "gender": "MALE",
+    "metrics": [
+     {
+      "measuredOn": "2026-08-28",
+      "weightKg": 70,
+      "heightCm": 175
+     }
+    ],
+    "today": "2026-12-26"
+   },
+   "ketQua": {
+    "bmi": 22.9,
+    "maxImpactLevel": "HIGH",
+    "findings": [],
+    "suggestedGoals": [],
+    "suggestMeasure": true
+   }
+  }
+ ]
+}

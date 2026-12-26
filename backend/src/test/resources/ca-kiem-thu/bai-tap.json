@@ -1,0 +1,1924 @@
+[
+{
+"id": 1,
+"name": "Barbell Back Squat",
+"nameVi": "Gánh tạ đòn sau vai",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS",
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS",
+"CORE"
+],
+"contra": [
+"KNEE",
+"LOWER_BACK",
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 2,
+"name": "Front Squat",
+"nameVi": "Gánh tạ đòn trước vai",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "ADVANCED",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS"
+],
+"secondary": [
+"GLUTES",
+"CORE"
+],
+"contra": [
+"KNEE",
+"WRIST",
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 3,
+"name": "Goblet Squat",
+"nameVi": "Ngồi xổm ôm tạ trước ngực",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS",
+"GLUTES"
+],
+"secondary": [
+"CORE"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 4,
+"name": "Leg Press",
+"nameVi": "Đạp chân trên máy",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS",
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 5,
+"name": "Dumbbell Walking Lunge",
+"nameVi": "Bước chùng chân với tạ đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"QUADS",
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS",
+"CORE"
+],
+"contra": [
+"KNEE",
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 6,
+"name": "Bulgarian Split Squat",
+"nameVi": "Chùng chân một bên, chân sau gác ghế",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"QUADS",
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS"
+],
+"contra": [
+"KNEE",
+"HIP",
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 7,
+"name": "Leg Extension",
+"nameVi": "Đá đùi trước trên máy",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS"
+],
+"secondary": [],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 8,
+"name": "Wall Sit",
+"nameVi": "Ngồi tựa tường",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"QUADS"
+],
+"secondary": [
+"GLUTES"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 9,
+"name": "Romanian Deadlift",
+"nameVi": "Gập hông với tạ đòn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"HAMSTRINGS",
+"GLUTES"
+],
+"secondary": [
+"BACK"
+],
+"contra": [
+"LOWER_BACK",
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 10,
+"name": "Dumbbell Romanian Deadlift",
+"nameVi": "Gập hông với tạ đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"HAMSTRINGS",
+"GLUTES"
+],
+"secondary": [
+"BACK"
+],
+"contra": [
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 11,
+"name": "Conventional Deadlift",
+"nameVi": "Kéo tạ đòn từ sàn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "ADVANCED",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"HAMSTRINGS",
+"GLUTES",
+"BACK"
+],
+"secondary": [
+"QUADS",
+"CORE"
+],
+"contra": [
+"LOWER_BACK",
+"HIP",
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 12,
+"name": "Lying Leg Curl",
+"nameVi": "Nằm sấp móc đùi sau",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"HAMSTRINGS"
+],
+"secondary": [
+"CALVES"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 13,
+"name": "Stability Ball Leg Curl",
+"nameVi": "Nằm ngửa cuộn bóng",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"HAMSTRINGS"
+],
+"secondary": [
+"GLUTES",
+"CORE"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 14,
+"name": "Good Morning",
+"nameVi": "Gập người với tạ đòn nhẹ",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "ADVANCED",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"HAMSTRINGS"
+],
+"secondary": [
+"GLUTES",
+"BACK"
+],
+"contra": [
+"LOWER_BACK",
+"NECK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 15,
+"name": "Barbell Hip Thrust",
+"nameVi": "Đẩy hông tựa ghế",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS"
+],
+"contra": [
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 16,
+"name": "Glute Bridge",
+"nameVi": "Nằm ngửa nâng hông",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS",
+"CORE"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 17,
+"name": "Cable Kickback",
+"nameVi": "Đá chân ra sau với cáp",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"GLUTES"
+],
+"secondary": [
+"HAMSTRINGS"
+],
+"contra": [
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 18,
+"name": "Dumbbell Step-up",
+"nameVi": "Bước lên bục với tạ đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"GLUTES",
+"QUADS"
+],
+"secondary": [
+"HAMSTRINGS"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 19,
+"name": "Standing Calf Raise",
+"nameVi": "Đứng nhón gót",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CALVES"
+],
+"secondary": [],
+"contra": [
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 20,
+"name": "Seated Calf Raise",
+"nameVi": "Ngồi nhón gót",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CALVES"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 21,
+"name": "Barbell Bench Press",
+"nameVi": "Đẩy ngực với tạ đòn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"TRICEPS",
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER",
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 22,
+"name": "Dumbbell Bench Press",
+"nameVi": "Đẩy ngực với tạ đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"TRICEPS",
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 23,
+"name": "Incline Dumbbell Press",
+"nameVi": "Đẩy ngực dốc lên với tạ đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"SHOULDERS",
+"TRICEPS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 24,
+"name": "Machine Chest Press",
+"nameVi": "Đẩy ngực trên máy",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"TRICEPS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 25,
+"name": "Push-up",
+"nameVi": "Chống đẩy",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"TRICEPS",
+"CORE"
+],
+"contra": [
+"WRIST",
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 26,
+"name": "Pec Deck Fly",
+"nameVi": "Ép ngực trên máy",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 27,
+"name": "Cable Crossover",
+"nameVi": "Kéo cáp chéo trước ngực",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 28,
+"name": "Parallel Bar Dip",
+"nameVi": "Chống xà kép",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "ADVANCED",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CHEST",
+"TRICEPS"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER",
+"ELBOW",
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 29,
+"name": "Pull-up",
+"nameVi": "Kéo xà đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "ADVANCED",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"BICEPS"
+],
+"contra": [
+"SHOULDER",
+"ELBOW"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 30,
+"name": "Lat Pulldown",
+"nameVi": "Kéo xô trên máy",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"BICEPS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 31,
+"name": "Seated Cable Row",
+"nameVi": "Kéo cáp ngồi",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"BICEPS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 32,
+"name": "Bent-over Barbell Row",
+"nameVi": "Cúi người kéo tạ đòn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"BICEPS",
+"HAMSTRINGS"
+],
+"contra": [
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 33,
+"name": "One-arm Dumbbell Row",
+"nameVi": "Kéo tạ đơn một tay",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"BACK"
+],
+"secondary": [
+"BICEPS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 34,
+"name": "Chest-supported Dumbbell Row",
+"nameVi": "Kéo tạ đơn nằm tựa ngực",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"BICEPS",
+"SHOULDERS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 35,
+"name": "Straight-arm Pulldown",
+"nameVi": "Ép cáp thẳng tay",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"CORE"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 36,
+"name": "Back Extension",
+"nameVi": "Ngửa lưng trên ghế",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"GLUTES",
+"HAMSTRINGS"
+],
+"contra": [
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 37,
+"name": "Overhead Barbell Press",
+"nameVi": "Đẩy tạ đòn qua đầu",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"TRICEPS",
+"CORE"
+],
+"contra": [
+"SHOULDER",
+"LOWER_BACK",
+"NECK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 38,
+"name": "Seated Dumbbell Shoulder Press",
+"nameVi": "Ngồi đẩy vai với tạ đơn",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"TRICEPS"
+],
+"contra": [
+"SHOULDER",
+"NECK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 39,
+"name": "Machine Shoulder Press",
+"nameVi": "Đẩy vai trên máy",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"TRICEPS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 40,
+"name": "Dumbbell Lateral Raise",
+"nameVi": "Dang tạ hai bên",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 41,
+"name": "Cable Face Pull",
+"nameVi": "Kéo cáp về mặt",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"BACK"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 42,
+"name": "Rear Delt Fly",
+"nameVi": "Dang tạ sau vai",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"BACK"
+],
+"contra": [
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 43,
+"name": "Band External Rotation",
+"nameVi": "Xoay ngoài vai với dây",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 44,
+"name": "Dumbbell Biceps Curl",
+"nameVi": "Cuốn tạ đơn",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BICEPS"
+],
+"secondary": [],
+"contra": [
+"ELBOW"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 45,
+"name": "Hammer Curl",
+"nameVi": "Cuốn tạ kiểu búa",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BICEPS"
+],
+"secondary": [],
+"contra": [
+"ELBOW"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 46,
+"name": "Barbell Curl",
+"nameVi": "Cuốn tạ đòn",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BICEPS"
+],
+"secondary": [],
+"contra": [
+"ELBOW",
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 47,
+"name": "Cable Biceps Curl",
+"nameVi": "Cuốn tay với cáp",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BICEPS"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 48,
+"name": "Band Biceps Curl",
+"nameVi": "Cuốn tay với dây kháng lực",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BICEPS"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 49,
+"name": "Triceps Pushdown",
+"nameVi": "Ép cáp tay sau",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"TRICEPS"
+],
+"secondary": [],
+"contra": [
+"ELBOW"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 50,
+"name": "Overhead Dumbbell Triceps Extension",
+"nameVi": "Duỗi tay sau qua đầu",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"TRICEPS"
+],
+"secondary": [],
+"contra": [
+"ELBOW",
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 51,
+"name": "Close-grip Bench Press",
+"nameVi": "Đẩy ngực nắm hẹp",
+"category": "STRENGTH",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"TRICEPS"
+],
+"secondary": [
+"CHEST",
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER",
+"ELBOW",
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 52,
+"name": "Skull Crusher",
+"nameVi": "Nằm duỗi tay sau",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"TRICEPS"
+],
+"secondary": [],
+"contra": [
+"ELBOW",
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 53,
+"name": "Band Triceps Pressdown",
+"nameVi": "Ép tay sau với dây",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"TRICEPS"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 54,
+"name": "Plank",
+"nameVi": "Chống khuỷu tay giữ thân",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CORE"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 55,
+"name": "Side Plank",
+"nameVi": "Chống nghiêng giữ thân",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"CORE"
+],
+"secondary": [
+"GLUTES"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 56,
+"name": "Dead Bug",
+"nameVi": "Nằm ngửa duỗi chéo tay chân",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CORE"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 57,
+"name": "Pallof Press",
+"nameVi": "Đẩy cáp chống xoay",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"CORE"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 58,
+"name": "Cable Crunch",
+"nameVi": "Gập bụng với cáp",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CORE"
+],
+"secondary": [],
+"contra": [
+"LOWER_BACK",
+"NECK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 59,
+"name": "Hanging Knee Raise",
+"nameVi": "Treo xà co gối",
+"category": "STRENGTH",
+"mechanic": "ISOLATION",
+"difficulty": "ADVANCED",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CORE"
+],
+"secondary": [],
+"contra": [
+"SHOULDER",
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 60,
+"name": "Farmer Carry",
+"nameVi": "Xách tạ đi bộ",
+"category": "HYBRID",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CORE"
+],
+"secondary": [
+"BACK",
+"CALVES"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 61,
+"name": "Kettlebell Swing",
+"nameVi": "Vung tạ ấm",
+"category": "HYBRID",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"GLUTES",
+"HAMSTRINGS"
+],
+"secondary": [
+"CORE",
+"BACK",
+"CARDIO"
+],
+"contra": [
+"LOWER_BACK",
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 62,
+"name": "Dumbbell Thruster",
+"nameVi": "Ngồi xổm đẩy tạ qua đầu",
+"category": "HYBRID",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS",
+"SHOULDERS"
+],
+"secondary": [
+"GLUTES",
+"TRICEPS",
+"CARDIO"
+],
+"contra": [
+"KNEE",
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 63,
+"name": "Battle Rope Wave",
+"nameVi": "Quất dây thừng",
+"category": "HYBRID",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"SHOULDERS",
+"CORE"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 64,
+"name": "Mountain Climber",
+"nameVi": "Chống tay co gối liên tục",
+"category": "CARDIO",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "MODERATE",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"CORE",
+"SHOULDERS"
+],
+"contra": [
+"WRIST",
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 65,
+"name": "Fast Step-up",
+"nameVi": "Bước bục nhanh",
+"category": "CARDIO",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "MODERATE",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"QUADS",
+"GLUTES"
+],
+"contra": [
+"KNEE",
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 66,
+"name": "Treadmill Run",
+"nameVi": "Chạy bộ trên máy",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "HIGH",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"CALVES",
+"QUADS"
+],
+"contra": [
+"KNEE",
+"ANKLE",
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 67,
+"name": "Incline Treadmill Walk",
+"nameVi": "Đi bộ dốc trên máy",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"GLUTES",
+"CALVES"
+],
+"contra": [
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 68,
+"name": "Stationary Bike",
+"nameVi": "Đạp xe tại chỗ",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"QUADS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 69,
+"name": "Elliptical Trainer",
+"nameVi": "Tập trên máy elliptical",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"GLUTES",
+"QUADS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 70,
+"name": "Rowing Machine",
+"nameVi": "Chèo thuyền trên máy",
+"category": "CARDIO",
+"mechanic": "COMPOUND",
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"BACK",
+"HAMSTRINGS"
+],
+"contra": [
+"LOWER_BACK"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 71,
+"name": "Arm Ergometer",
+"nameVi": "Quay tay trên máy",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER",
+"ELBOW",
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 72,
+"name": "Jump Rope",
+"nameVi": "Nhảy dây",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "INTERMEDIATE",
+"impact": "HIGH",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"CALVES"
+],
+"contra": [
+"KNEE",
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 73,
+"name": "Box Jump",
+"nameVi": "Bật nhảy lên bục",
+"category": "HYBRID",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "HIGH",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"QUADS",
+"GLUTES"
+],
+"secondary": [
+"CALVES",
+"CARDIO"
+],
+"contra": [
+"KNEE",
+"ANKLE",
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 74,
+"name": "Burpee",
+"nameVi": "Chống đẩy bật nhảy",
+"category": "HYBRID",
+"mechanic": "COMPOUND",
+"difficulty": "INTERMEDIATE",
+"impact": "HIGH",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"CHEST",
+"QUADS",
+"CORE"
+],
+"contra": [
+"KNEE",
+"WRIST",
+"SHOULDER",
+"ANKLE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 75,
+"name": "Jumping Jack",
+"nameVi": "Bật dang tay chân",
+"category": "CARDIO",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "HIGH",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CARDIO"
+],
+"secondary": [
+"SHOULDERS",
+"CALVES"
+],
+"contra": [
+"KNEE",
+"ANKLE",
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 76,
+"name": "Cat-Cow Stretch",
+"nameVi": "Cong và ưỡn lưng",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"BACK",
+"CORE"
+],
+"secondary": [],
+"contra": [
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 77,
+"name": "Child's Pose",
+"nameVi": "Tư thế em bé",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"BACK"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 78,
+"name": "Thoracic Rotation",
+"nameVi": "Xoay lưng trên",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"BACK"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 79,
+"name": "Hip Flexor Stretch",
+"nameVi": "Giãn cơ gập hông",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"QUADS"
+],
+"secondary": [
+"GLUTES"
+],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 80,
+"name": "Standing Quad Stretch",
+"nameVi": "Đứng giãn đùi trước",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"QUADS"
+],
+"secondary": [],
+"contra": [
+"KNEE"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 81,
+"name": "Supine Hamstring Stretch",
+"nameVi": "Nằm giãn đùi sau",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"HAMSTRINGS"
+],
+"secondary": [
+"CALVES"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 82,
+"name": "Figure-four Stretch",
+"nameVi": "Giãn cơ mông",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"GLUTES"
+],
+"secondary": [],
+"contra": [
+"HIP"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 83,
+"name": "Glute Foam Roll",
+"nameVi": "Lăn bọt cơ mông",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"GLUTES"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 84,
+"name": "Chest Doorway Stretch",
+"nameVi": "Giãn cơ ngực",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 85,
+"name": "Foam Roller Chest Opener",
+"nameVi": "Mở ngực trên con lăn",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CHEST"
+],
+"secondary": [
+"BACK"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 86,
+"name": "Cross-body Shoulder Stretch",
+"nameVi": "Giãn vai chéo ngực",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"BACK"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 87,
+"name": "Wall Slide",
+"nameVi": "Trượt tay trên tường",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": false,
+"primary": [
+"SHOULDERS"
+],
+"secondary": [
+"BACK"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 88,
+"name": "Triceps Overhead Stretch",
+"nameVi": "Giãn tay sau qua đầu",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"TRICEPS"
+],
+"secondary": [
+"SHOULDERS"
+],
+"contra": [
+"SHOULDER"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 89,
+"name": "Wall Biceps Stretch",
+"nameVi": "Giãn tay trước với tường",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"BICEPS"
+],
+"secondary": [
+"CHEST"
+],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 90,
+"name": "Wall Calf Stretch",
+"nameVi": "Giãn bắp chân với tường",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": true,
+"primary": [
+"CALVES"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+},
+{
+"id": 91,
+"name": "Bird Dog",
+"nameVi": "Vươn tay chân đối diện",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "REPS",
+"perSide": true,
+"primary": [
+"CORE",
+"BACK"
+],
+"secondary": [
+"GLUTES"
+],
+"contra": [
+"WRIST"
+],
+"status": "PUBLISHED"
+},
+{
+"id": 92,
+"name": "Diaphragmatic Breathing",
+"nameVi": "Thở bụng",
+"category": "RECOVERY",
+"mechanic": null,
+"difficulty": "BEGINNER",
+"impact": "LOW",
+"measurement": "DURATION",
+"perSide": false,
+"primary": [
+"CORE"
+],
+"secondary": [],
+"contra": [],
+"status": "PUBLISHED"
+}
+]

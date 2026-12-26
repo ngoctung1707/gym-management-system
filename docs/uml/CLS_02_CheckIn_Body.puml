@@ -1,0 +1,76 @@
+@startuml CLS_02_CheckIn_Body
+title Lớp miền – Check-in và chỉ số cơ thể
+hide empty members
+class Member
+class Membership
+class KioskDevice {
+  name : String
+  apiKeyHash : String
+  isActive : boolean
+}
+class CheckIn {
+  method : CheckInMethod
+  checkedInAt : Instant
+  businessDate : LocalDate
+  similarity : float
+  reason : String
+}
+class CheckInRejection {
+  method : CheckInMethod
+  reasonCode : RejectionReason
+  occurredAt : Instant
+}
+class InBodyImportBatch {
+  fileName : String
+  status : ImportStatus
+  totalRows : int
+  importedRows : int
+  errorRows : int
+  report : List<ImportRow>
+}
+class BodyMetric {
+  source : MetricSource
+  measuredAt : Instant
+  weightKg : BigDecimal
+  heightCm : BigDecimal
+  bodyFatPercent : BigDecimal
+  bodyFatMethod : BodyFatMethod
+  skeletalMuscleMassKg : BigDecimal
+  skeletalMusclePercentOfStandard : BigDecimal
+  visceralFatLevel : BigDecimal
+  bmrKcal : Integer
+  --
+  bmi() : BigDecimal
+}
+class WeightLog {
+  loggedOn : LocalDate
+  weightKg : BigDecimal
+}
+class BodyAssessment {
+  maxImpactLevel : ImpactLevel
+  assessedAt : Instant
+}
+class BodyAssessmentFinding {
+  type : FindingType
+  measuredValue : BigDecimal
+  thresholdValue : BigDecimal
+  basis : FindingBasis
+  measuredAt : Instant
+}
+class BodyFatReference <<Should>> {
+  gender : Gender
+  representativePercent : BigDecimal
+  imagePath : String
+}
+Member "1" -- "*" CheckIn
+Member "0..1" -- "*" CheckInRejection
+CheckIn "*" --> "1" Membership
+CheckIn "*" --> "0..1" KioskDevice
+CheckInRejection "*" --> "0..1" KioskDevice
+Member "1" -- "*" BodyMetric
+Member "1" -- "*" WeightLog
+InBodyImportBatch "0..1" -- "*" BodyMetric
+BodyMetric "1" -- "1" BodyAssessment
+BodyAssessment "1" *-- "*" BodyAssessmentFinding
+BodyMetric "*" --> "0..1" BodyFatReference
+@enduml

@@ -1,0 +1,103 @@
+@startuml CLS_01_Account_Membership
+title Lớp miền – Tài khoản, hội viên, gói tập, thanh toán
+hide empty members
+class User {
+  fullName : String
+  email : String
+  phone : String
+  passwordHash : String
+  status : UserStatus
+  mustChangePassword : boolean
+  --
+  canLogin() : boolean
+}
+class Role { 
+  code : String 
+}
+class Permission { 
+  code : String 
+}
+class Member {
+  memberCode : String
+  gender : Gender
+  dateOfBirth : LocalDate
+  guardianName : String
+  guardianPhone : String
+  qrSecret : String
+  --
+  ageOn(date) : int
+  isAppEligible(date) : boolean
+}
+class Trainer {
+  bio : String
+  specialties : String
+  maxMembers : int
+  isPublic : boolean
+}
+class ConsentRecord {
+  type : ConsentType
+  grantedBy : ConsentGrantor
+  grantedAt : Instant
+  revokedAt : Instant
+}
+class FaceData {
+  sampleNo : int
+  embedding : float[512]
+  modelName : String
+}
+class MembershipPackage {
+  name : String
+  durationDays : int
+  price : long
+  ptSessionCount : int
+  status : PackageStatus
+  --
+  includesTrainer() : boolean
+}
+class Membership {
+  status : MembershipStatus
+  price : long
+  startDate : LocalDate
+  endDate : LocalDate
+  paymentDeadline : Instant
+  --
+  activate(today)
+  expire()
+  cancel(reason)
+  shiftDates(days)
+}
+class PTSessionBalance {
+  total : int
+  used : int
+  reserved : int
+  version : int
+  --
+  available() : int
+  reserve()
+  release()
+  consume()
+}
+class Payment {
+  transactionRef : String
+  method : PaymentMethod
+  status : PaymentStatus
+  amount : long
+  refundRequired : boolean
+  paidAt : Instant
+  --
+  markSuccess(gatewayNo, at)
+  markFailed()
+}
+User "*" --> "1" Role
+Role "*" -- "*" Permission
+Member "1" --> "1" User
+Trainer "1" --> "1" User
+Member "1" *-- "0..5" FaceData
+Member "1" *-- "*" ConsentRecord
+Member "1" -- "*" Membership
+Membership "*" --> "1" MembershipPackage
+Membership "0..1" --> "0..1" Membership : previous
+Membership "*" --> "0..1" Trainer : preferredTrainer
+Membership "1" *-- "0..1" PTSessionBalance
+Membership "1" -- "*" Payment
+@enduml

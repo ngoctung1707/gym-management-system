@@ -1,0 +1,28 @@
+@startuml ARC_04_Deployment
+title Triển khai khi bảo vệ
+node "Laptop" {
+  node "Docker Compose" {
+    artifact "web :3000" as W
+    artifact "backend :8080" as B
+    artifact "face-service :8000\n(chỉ mạng nội bộ)" as F
+    database "postgres :5432" as D
+    artifact "tunnel\n(HTTPS công khai)" as T
+  }
+  component "Trình duyệt Kiosk\nlocalhost:3000/kiosk" as K
+  component "Webcam" as C
+}
+node "Điện thoại Android" {
+  artifact "Mobile App" as M
+}
+cloud "Internet" {
+  component "VNPay sandbox" as V
+}
+C -- K
+K --> W
+W --> B
+B --> F
+B --> D
+T --> B
+M --> T : HTTPS
+V --> T : IPN
+@enduml
