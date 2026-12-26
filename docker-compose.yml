@@ -44,6 +44,9 @@ services:
         condition: service_started
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-gym}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-gym}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Chưa có POSTGRES_PASSWORD, hãy chép .env.example thành .env}
       TZ: Asia/Ho_Chi_Minh
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"

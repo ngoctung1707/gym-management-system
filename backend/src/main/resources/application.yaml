@@ -1,12 +1,35 @@
 spring:
   application:
     name: gym-backend
+  # Mặc định dùng khi chạy backend ngoài Docker; docker-compose.yml ghi đè bằng SPRING_DATASOURCE_*.
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:gym}
+    username: ${POSTGRES_USER:gym}
+    password: ${POSTGRES_PASSWORD:}
+    hikari:
+      data-source-properties:
+        # Lỗi của PostgreSQL kèm nguyên dòng dữ liệu (có thể gồm mật khẩu băm, vector): không đưa vào log.
+        logServerErrorDetail: false
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
 
 server:
   port: 8080
+
+logging:
+  pattern:
+    correlation: "[%X{traceId:-}] "
 
 management:
   endpoints:
     web:
       exposure:
         include: health
+  endpoint:
+    health:
+      # Chỉ lộ tên và trạng thái từng phần, không lộ chi tiết.
+      show-components: always

@@ -24,4 +24,4 @@ PostgreSQL chỉ nhận mật khẩu ở lần khởi tạo đầu tiên. Đổi
 
 ## Phát triển
 
-Cần JDK 21, Node 22 (từ 22.22.2), Python 3.12, Flutter 3.50.x. Lệnh kiểm thử và quy tắc mã nằm ở [CLAUDE.md](CLAUDE.md), tài liệu thiết kế ở [docs/](docs/).
+Cần JDK 21, Node 22 (từ 22.22.2), Python 3.12, Flutter 3.50.x. Kiểm thử backend chạy trên PostgreSQL thật nên cần Docker đang chạy. Lệnh kiểm thử và quy tắc mã nằm ở [CLAUDE.md](CLAUDE.md), tài liệu thiết kế ở [docs/](docs/).

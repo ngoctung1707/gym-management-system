@@ -1,0 +1,118 @@
+package com.gym.config;
+
+/** Mã lỗi API. Nguồn chuẩn là {@code x-error-codes} trong docs/04-api.yaml; có kiểm thử so khớp hai bên. */
+public enum ErrorCode {
+    VALIDATION_FAILED(400, "Dữ liệu chưa hợp lệ, xem fieldErrors"),
+    UNAUTHENTICATED(401, "Bạn cần đăng nhập"),
+    SESSION_EXPIRED(401, "Phiên đăng nhập đã hết hạn"),
+    INVALID_CREDENTIALS(401, "Tài khoản hoặc mật khẩu không đúng"),
+    KIOSK_KEY_INVALID(401, "Thiết bị Kiosk chưa được cấp quyền"),
+    FORBIDDEN(403, "Bạn không có quyền thực hiện thao tác này"),
+    PASSWORD_CHANGE_REQUIRED(403, "Hãy đổi mật khẩu trước khi tiếp tục"),
+    ACCOUNT_LOCKED(403, "Tài khoản đang bị khóa. Vui lòng liên hệ quầy"),
+    ACCOUNT_NOT_VERIFIED(403, "Tài khoản chưa xác thực email"),
+    MEMBER_NOT_ASSIGNED(403, "Hội viên này không do bạn phụ trách"),
+    NOT_APPOINTMENT_RESPONDER(403, "Lịch này đang chờ bên còn lại xác nhận"),
+    NOT_FOUND(404, "Không tìm thấy dữ liệu"),
+    JOB_UNKNOWN(404, "Không có tác vụ này"),
+    RATE_LIMITED(429, "Bạn thao tác quá nhanh, thử lại sau ít phút"),
+    EMAIL_TAKEN(409, "Email đã được sử dụng"),
+    PHONE_TAKEN(409, "Số điện thoại đã được sử dụng"),
+    UNDER_AGE_APP(422, "Ứng dụng dành cho người từ 18 tuổi. Bạn vui lòng đến quầy để được hỗ trợ"),
+    UNDER_MIN_AGE(422, "Phòng gym nhận hội viên từ 16 tuổi"),
+    EMAIL_REQUIRED(422, "Hội viên từ 18 tuổi cần có email"),
+    GUARDIAN_REQUIRED(422, "Hội viên 16–17 tuổi cần thông tin và sự đồng ý của người giám hộ"),
+    ACCOUNT_EXISTS(409, "Hội viên đã có tài khoản ứng dụng"),
+    OTP_INVALID(422, "Mã xác thực không đúng"),
+    OTP_EXPIRED(422, "Mã xác thực đã hết hạn"),
+    OTP_TOO_MANY_ATTEMPTS(429, "Bạn đã nhập sai quá số lần cho phép, hãy gửi mã mới"),
+    CURRENT_PASSWORD_WRONG(422, "Mật khẩu hiện tại không đúng"),
+    CONSENT_REQUIRED(422, "Cần đồng ý lưu dữ liệu khuôn mặt trước khi đăng ký"),
+    FACE_NOT_DETECTED(422, "Không thấy khuôn mặt hoặc có nhiều hơn một người trong khung hình"),
+    FACE_LOW_QUALITY(422, "Ảnh mờ hoặc thiếu sáng, hãy chụp lại"),
+    FACE_MISMATCH(422, "Các ảnh không cùng một người"),
+    FACE_SERVICE_UNAVAILABLE(503, "Nhận diện khuôn mặt tạm gián đoạn, vui lòng check-in tại quầy"),
+    NOT_RECOGNIZED(422, "Chưa nhận diện được, hãy thử lại"),
+    SPOOF_SUSPECTED(422, "Không xác minh được, vui lòng gặp lễ tân"),
+    INVALID_QR(422, "Mã QR không hợp lệ hoặc đã hết hạn"),
+    NO_MEMBERSHIP(422, "Bạn chưa có gói tập đang hiệu lực"),
+    MEMBERSHIP_EXPIRED(422, "Gói tập đã hết hạn"),
+    MEMBERSHIP_PAUSED(422, "Gói tập đang bảo lưu"),
+    MEMBERSHIP_UPCOMING(422, "Gói tập chưa đến ngày bắt đầu"),
+    FILE_INVALID(422, "Tệp sai định dạng hoặc quá dung lượng"),
+    PACKAGE_UNAVAILABLE(409, "Gói tập không còn bán"),
+    PENDING_MEMBERSHIP_EXISTS(409, "Bạn đang có một gói chờ thanh toán"),
+    UPCOMING_MEMBERSHIP_EXISTS(409, "Bạn đã có gói gia hạn chờ bắt đầu"),
+    PT_PACKAGE_NOT_ALLOWED(422, "Hội viên 16–17 tuổi chỉ mua được gói không kèm PT"),
+    MEMBERSHIP_NOT_PAYABLE(409, "Gói này không còn ở trạng thái chờ thanh toán"),
+    PROMOTION_INVALID(422, "Mã khuyến mãi không hợp lệ, hết hạn hoặc hết lượt"),
+    DUPLICATE_MEASUREMENT(409, "Đã có chỉ số ở thời điểm này"),
+    FUTURE_DATE(422, "Không ghi được cho ngày trong tương lai"),
+    CSV_COLUMNS_MISSING(422, "File thiếu cột bắt buộc"),
+    IMPORT_NOT_PREVIEW(409, "Lần nhập này đã hoàn tất hoặc đã hủy"),
+    MEMBER_NOT_APP_ELIGIBLE(422, "Hội viên dưới 18 tuổi không dùng tính năng chỉ số cơ thể"),
+    MEMBERSHIP_REQUIRED(422, "Cần có gói tập đang hiệu lực"),
+    BODY_METRIC_REQUIRED(422, "Hãy nhập cân nặng và chiều cao trước"),
+    TRAINING_PROFILE_REQUIRED(422, "Hãy khai báo hồ sơ tập luyện trước"),
+    NUTRITION_PROFILE_REQUIRED(422, "Hãy khai báo hồ sơ dinh dưỡng trước"),
+    GOAL_REQUIRES_TRAINER(422, "Mục tiêu này cần huấn luyện viên soạn kế hoạch"),
+    SPLIT_NOT_ELIGIBLE(422, "Kiểu lịch không phù hợp với hồ sơ hiện tại"),
+    GENERATION_IN_PROGRESS(409, "Đang tạo kế hoạch, vui lòng đợi"),
+    DISCLAIMER_REQUIRED(422, "Hãy đọc và xác nhận lưu ý an toàn"),
+    PLAN_NOT_DRAFT(409, "Kế hoạch này không còn ở trạng thái nháp"),
+    REVIEW_IN_PROGRESS(409, "Bạn đang có kế hoạch chờ huấn luyện viên duyệt"),
+    PROPOSAL_CLOSED(409, "Đề xuất đã được trả lời hoặc hết hạn"),
+    CHECKPOINT_NOT_OPEN(409, "Checkpoint chưa mở hoặc đã hoàn tất"),
+    SESSION_NOT_TODAY(409, "Chỉ thao tác được với buổi tập hôm nay"),
+    SESSION_NOT_PLANNED(409, "Buổi tập đã chốt trạng thái"),
+    LOG_TYPE_MISMATCH(422, "Bài này ghi theo thời gian hoặc theo số lần, không ghi cả hai"),
+    SWAP_NOT_ALLOWED(409, "Không đổi được bài này. Buổi có PT thì liên hệ PT để điều chỉnh"),
+    SUBSTITUTE_NOT_ALLOWED(422, "Bài đã chọn không thuộc danh sách thay thế"),
+    REST_DAY_LOCKED(422, "Không xếp buổi vào ngày nghỉ cố định của hội viên"),
+    RECOVERY_CONFLICT(422, "Hai buổi cùng nhóm cơ nằm ở hai ngày liền kề"),
+    OVERRIDE_REASON_REQUIRED(422, "Cần ghi lý do khi giữ bài chống chỉ định hoặc vượt mức va đập"),
+    PLAN_NOT_EDITABLE(409, "Kế hoạch không còn sửa được"),
+    PLAN_NOT_PENDING_REVIEW(409, "Kế hoạch không còn chờ duyệt"),
+    NOT_ENOUGH_EXERCISES(422, "Không đủ bài phù hợp cho buổi này"),
+    CANNOT_FIT_DURATION(422, "Không xếp được buổi trong thời lượng đã chọn"),
+    KCAL_BELOW_FLOOR(422, "Mức calo thấp hơn mức tối thiểu an toàn"),
+    NO_ACTIVE_TRAINER(409, "Bạn chưa có huấn luyện viên phụ trách"),
+    NO_PT_SESSION_LEFT(409, "Bạn đã dùng hết số buổi PT"),
+    SLOT_TAKEN(409, "Khung giờ vừa có người đặt"),
+    SLOT_UNAVAILABLE(422, "Khung giờ không nằm trong lịch rảnh, hoặc sau ngày hết hạn gói"),
+    APPOINTMENT_STATE_CHANGED(409, "Lịch hẹn đã đổi trạng thái, hãy tải lại"),
+    APPOINTMENT_STARTED(409, "Buổi hẹn đã bắt đầu, không hủy được"),
+    APPOINTMENT_NOT_STARTED(409, "Chưa đến giờ hẹn"),
+    TOO_LATE_TO_RESCHEDULE(409, "Đã quá hạn dời lịch"),
+    SCHEDULE_OVERLAP(422, "Các khung giờ bị chồng nhau"),
+    DUPLICATE_NAME_UNCONFIRMED(409, "Đã có bài trùng tên, hãy xác nhận nếu vẫn muốn đăng"),
+    VIDEO_INVALID(422, "Video hoặc liên kết YouTube không hợp lệ"),
+    EXERCISE_STATE_CHANGED(409, "Bài tập đã đổi trạng thái, hãy tải lại"),
+    EXERCISE_IN_USE(409, "Bài tập đã được dùng, chỉ có thể ẩn"),
+    CONVERSATION_CLOSED(409, "Hội thoại đã đóng vì không còn phân công PT"),
+    NO_PT_PACKAGE(409, "Hội viên không có gói kèm PT đang hiệu lực"),
+    TRAINER_FULL(409, "Huấn luyện viên đã đủ số học viên tối đa"),
+    TRAINER_LOCKED(409, "Tài khoản huấn luyện viên đang bị khóa"),
+    TRAINER_HAS_MEMBERS(409, "Cần phân công lại học viên trước khi khóa tài khoản"),
+    DUPLICATE_NAME(409, "Tên hoặc mã đã tồn tại"),
+    CATALOG_RULE_VIOLATION(422, "Cấu hình vi phạm quy tắc kiểu lịch, xem chi tiết trong meta"),
+    SETTING_INVALID(422, "Giá trị tham số không hợp lệ"),
+    DATE_IN_PAST(422, "Ngày đã qua"),
+    INTERNAL_ERROR(500, "Có lỗi xảy ra, vui lòng thử lại");
+
+    private final int status;
+    private final String message;
+
+    ErrorCode(int status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+
+    public int status() {
+        return status;
+    }
+
+    public String message() {
+        return message;
+    }
+}
