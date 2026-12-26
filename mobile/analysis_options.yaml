@@ -8,3 +8,5 @@ analyzer:
   exclude:
     - build/**
     - android/**
+    # Mã do scripts/gen-api.sh sinh ra.
+    - lib/core/api/generated/**

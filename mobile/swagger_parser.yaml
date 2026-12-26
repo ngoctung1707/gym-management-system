@@ -1,0 +1,10 @@
+# Chạy qua scripts/gen-api.sh, không chạy trực tiếp.
+swagger_parser:
+  schema_path: ../docs/04-api.yaml
+  output_directory: lib/core/api/generated
+  generation:
+    http_client: dio
+    serializer: plain
+    # Chỉ lấy kiểu dữ liệu, phần gọi API viết tay trong lib/core/api.
+    operation_filters:
+      include_paths: []

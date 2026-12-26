@@ -24,6 +24,12 @@ Admin đầu tiên được tạo khi CSDL chưa có Admin nào và phải đổ
 
 PostgreSQL chỉ nhận mật khẩu ở lần khởi tạo đầu tiên. Đổi `POSTGRES_PASSWORD` sau đó thì phải đổi cả trong CSDL.
 
+## Gọi API từ web và mobile
+
+Đổi `docs/04-api.yaml` xong thì chạy `./scripts/gen-api.sh` (Git Bash) để sinh lại kiểu dữ liệu và bảng câu báo lỗi, rồi commit cả mã sinh ra. `./scripts/gen-api.sh --check` báo khi mã sinh ra đã cũ. Cần `npm ci` trong `web/` và `flutter pub get` trong `mobile/` trước.
+
+Web gọi `/api` cùng tên miền, Next.js chuyển tiếp sang backend. Chạy `npm run dev` thì mặc định là `http://localhost:8080`, đổi bằng biến môi trường `BACKEND_URL`; Docker Compose tự đặt lúc build. Cách trỏ điện thoại tới backend: [mobile/README.md](mobile/README.md).
+
 ## Phát triển
 
 Cần JDK 21, Node 22 (từ 22.22.2), Python 3.12, Flutter 3.50.x. Kiểm thử backend chạy trên PostgreSQL thật nên cần Docker đang chạy. Lệnh kiểm thử và quy tắc mã nằm ở [CLAUDE.md](CLAUDE.md), tài liệu thiết kế ở [docs/](docs/).
