@@ -1,5 +1,6 @@
 package com.gym.config.api;
 
+import com.gym.config.EndpointPermission;
 import com.gym.config.application.DemoClock;
 import jakarta.validation.Valid;
 import java.time.OffsetDateTime;
@@ -22,11 +23,13 @@ class DemoClockController {
     }
 
     @GetMapping
+    @EndpointPermission("demo:control")
     DemoClockResponse getDemoClock() {
         return new DemoClockResponse(OffsetDateTime.now(clock), clock.isOverridden());
     }
 
     @PutMapping
+    @EndpointPermission("demo:control")
     DemoClockResponse setDemoClock(@Valid @RequestBody DemoClockRequest request) {
         clock.set(request.now() == null ? null : request.now().toInstant());
         return getDemoClock();

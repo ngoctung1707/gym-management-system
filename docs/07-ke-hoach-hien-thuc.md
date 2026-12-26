@@ -50,7 +50,7 @@ Claude Code viết mã, viết và chạy kiểm thử tự động. Claude Code
 | T0-01 | Tạo kho mã theo cấu trúc ở 01 mục 7; `docker-compose.yml`, `.env.example`, `.gitignore`; giữ nguyên bộ tài liệu và file SQL, ca kiểm thử đã đặt sẵn trong gói thiết kế | `docker compose up` chạy đủ postgres, backend, web, face-service |
 | T0-02 | Backend: khung 15 module, Flyway V1, V2, V3; `ddl-auto=validate`; Problem Details, `traceId`; kiểm thử ranh giới module | Ứng dụng khởi động, Flyway chạy sạch, `/actuator/health` báo `UP` |
 | T0-03 | `config`: `SettingService`, `GymCalendar`, `AuditService`, `FileStorage`, `Clock`; cấu hình `demo` với 3 endpoint `/demo/**` | Đổi ngày qua API, mọi nơi thấy ngày mới. Tắt cấu hình `demo` thì `/demo/**` trả 404 |
-| T0-04 | Spring Security: JWT, permission, khóa Kiosk; tạo Admin đầu tiên từ `.env` | Có kiểm thử cho từng vai trò và cho Kiosk; thiếu quyền trả 403 |
+| T0-04 | Spring Security: JWT, permission, khóa Kiosk; tạo Admin đầu tiên từ `.env`; backend của `login`, `refreshSession`, `logout`, `changePassword`, `getMe` (UC-AUTH-02, 03, 06), gồm giới hạn đăng nhập sai | Có kiểm thử cho từng vai trò và cho Kiosk; thiếu quyền trả 403; đạt tiêu chí của UC-AUTH-02, 03, 06 ở mục 5 |
 | T0-05 | Sinh kiểu dữ liệu từ `04-api.yaml` cho web (TypeScript) và mobile (Dart); lớp gọi API có tự làm mới phiên | Hai yêu cầu cùng lúc khi token hết hạn chỉ làm mới một lần |
 | T0-06 | Web, mobile: bộ màu, chữ, thành phần cơ bản theo Figma; điều hướng theo vai trò | Đăng nhập bằng Admin vào được `/admin` |
 | T0-07 | Face Service: `/embed`, `/enroll-check`, `/health`; script đo ngưỡng | Hai ảnh cùng người có độ tương đồng cao hơn hai người khác nhau; ghi lại thời gian xử lý |
@@ -63,7 +63,7 @@ Claude Code viết mã, viết và chạy kiểm thử tự động. Claude Code
 
 | Việc | Use Case | Phụ thuộc |
 |---|---|---|
-| T1-01 Đăng ký, OTP, đăng nhập, đăng xuất, đổi mật khẩu tạm | AUTH-01, 02, 03, 06, 09 | T0-04 → 06 |
+| T1-01 Đăng ký, OTP (backend và màn hình); màn đăng nhập, đăng xuất, đổi mật khẩu tạm (backend đã có từ T0-04) | AUTH-01, 02, 03, 06, 09 | T0-04 → 06 |
 | T1-02 Gói tập và vòng đời `Membership` | PKG-01, 02, 07, 08 | T1-01 |
 | T1-03 Thanh toán VNPay, đối soát, thu tại quầy | PAY-01, 04 | T1-02, T0-08 |
 | T1-04 Quản lý PT, phân công PT | ADM-02, 03 | T1-02 |
@@ -88,8 +88,8 @@ UC-AUTH-06 là mức Should nhưng làm luôn ở đợt 1, vì tài khoản PT 
 |---|---|---|
 | UC-AUTH-01 Đăng ký tài khoản | `registerMember`, `verifyRegistration` | Email hoặc SĐT trùng: 409. Chưa đủ 18 tuổi tính đến hôm nay: `UNDER_AGE_APP`, không tạo tài khoản. Thành công: tài khoản `PENDING_VERIFICATION`, email có mã 6 số |
 | UC-AUTH-02 Đăng nhập | `login` | Đăng nhập được bằng email và SĐT. Sai 5 lần trong 15 phút thì bị giới hạn. Tài khoản khóa, chưa xác thực, `NO_LOGIN` không nhận token |
-| UC-AUTH-03 Đăng xuất | `refreshSession`, `logout` | Đăng xuất xong, refresh token cũ không dùng được. Dùng lại token đã xoay vòng thì cả chuỗi phiên bị thu hồi |
-| UC-AUTH-06 Đổi mật khẩu | `changePassword` | Tài khoản có mật khẩu tạm bị chặn mọi API khác đến khi đổi. Đổi xong, thiết bị khác phải đăng nhập lại |
+| UC-AUTH-03 Đăng xuất | `refreshSession`, `logout` | Đăng xuất xong, refresh token cũ không dùng được. Dùng lại token đã xoay vòng quá 10 giây thì cả chuỗi phiên bị thu hồi; hai yêu cầu làm mới cùng lúc đều còn phiên |
+| UC-AUTH-06 Đổi mật khẩu | `changePassword` | Tài khoản có mật khẩu tạm bị chặn mọi API khác đến khi đổi. Đổi xong, mọi phiên cũ hết tác dụng ngay: thiết bị đang dùng nhận phiên mới, thiết bị khác phải đăng nhập lại. Sai mật khẩu hiện tại được đếm chung với đăng nhập, quá 5 lần trong 15 phút thì `RATE_LIMITED` |
 | UC-AUTH-07 Đăng ký dữ liệu khuôn mặt | `getFaceDataStatus`, `enrollFace` | Không tick đồng ý: từ chối. Ba ảnh không cùng người: từ chối. Thành công: 3 dòng `face_data`, 1 `ConsentRecord`; không có ảnh nào trên đĩa hay trong log |
 | UC-AUTH-09 Xác thực OTP | `verifyRegistration`, `resendOtp`, `resetPassword` | Mã hết hạn sau 5 phút, sai quá 5 lần phải gửi mã mới, gửi lại cách nhau 60 giây, mã chỉ dùng một lần |
 | UC-PKG-01 Xem danh sách gói tập | `listPackages`, `getPackage` | Chỉ hiện gói `ACTIVE`, đúng giá, đúng quyền lợi |

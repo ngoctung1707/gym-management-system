@@ -6,6 +6,7 @@ import static com.tngtech.archunit.core.domain.JavaClass.Predicates.simpleNameEn
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gym.config.RealTime;
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.AccessTarget.CodeUnitAccessTarget;
 import com.tngtech.archunit.core.domain.JavaAccess;
@@ -21,6 +22,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -42,10 +44,24 @@ class ModuleBoundaryTests {
     /** Lớp mẫu vi phạm trong mã kiểm thử, chỉ để chứng minh quy tắc bắt được lỗi. */
     private static final JavaClasses VIOLATIONS = new ClassFileImporter().importPackages("com.gymtest");
 
+    /** Ngoài danh sách này, mọi lớp dùng {@code Clock}. Thêm lớp mới phải có lý do ghi ở {@link RealTime}. */
+    private static final Set<String> REAL_TIME_USERS = Set.of(
+            "com.gym.config.application.ClockConfiguration",
+            "com.gym.identity.application.AccessTokenService",
+            "com.gym.identity.application.LoginLimiter",
+            "com.gym.identity.application.SessionService");
+
     /** Gồm cả tham chiếu phương thức như {@code Instant::now}. */
     private static final ArchRule TIME_ONLY_FROM_CLOCK = noClasses()
+            .that().doNotBelongToAnyOf(RealTime.class)
             .should().accessTargetWhere(DescribedPredicate.describe(
                     "đọc giờ hệ thống mà không qua Clock", ModuleBoundaryTests::readsSystemTime));
+
+    private static final ArchRule REAL_TIME_ONLY_WHERE_LISTED = noClasses()
+            .that().doNotBelongToAnyOf(RealTime.class)
+            .and(DescribedPredicate.describe(
+                    "không có trong danh sách được dùng RealTime", type -> !REAL_TIME_USERS.contains(type.getName())))
+            .should().dependOnClassesThat().areAssignableTo(RealTime.class);
 
     private static final ArchRule API_DOES_NOT_USE_ENTITY = noClasses()
             .that().resideInAPackage("..api..")
@@ -111,13 +127,26 @@ class ModuleBoundaryTests {
     @Test
     void batDuocMoiCachLayGioKhongQuaClock() {
         assertThat(violationsOf(TIME_ONLY_FROM_CLOCK))
-                .hasSize(6)
+                .hasSize(7)
+                .anyMatch(line -> line.contains("SystemTimeUser.systemClock()"))
                 .anyMatch(line -> line.contains("SystemTimeUser.noArgument()"))
                 .anyMatch(line -> line.contains("SystemTimeUser.zoneOnly()"))
                 .anyMatch(line -> line.contains("SystemTimeUser.methodReference()"))
                 .anyMatch(line -> line.contains("SystemTimeUser.newDate()"))
                 .anyMatch(line -> line.contains("SystemTimeUser.newDateReference()"))
                 .anyMatch(line -> line.contains("SystemTimeUser.currentTimeMillis()"));
+    }
+
+    @Test
+    void chiLopTrongDanhSachDungGioThat() {
+        REAL_TIME_ONLY_WHERE_LISTED.check(CLASSES);
+        assertThat(REAL_TIME_USERS).allMatch(CLASSES::contain);
+    }
+
+    @Test
+    void batDuocLopNgoaiDanhSachDungGioThat() {
+        assertThat(violationsOf(REAL_TIME_ONLY_WHERE_LISTED))
+                .anyMatch(line -> line.contains("RealTimeUser.now("));
     }
 
     @Test
@@ -149,6 +178,9 @@ class ModuleBoundaryTests {
                 && target.getName().equals(JavaConstructor.CONSTRUCTOR_NAME)
                 && parameters.isEmpty();
         boolean currentTimeMillis = owner.isEquivalentTo(System.class) && target.getName().equals("currentTimeMillis");
-        return nowWithoutClock || newDate || currentTimeMillis;
+        // Clock.system…, Clock.tick… tạo đồng hồ của máy; Clock.fixed, Clock.offset thì không.
+        boolean systemClock = owner.isEquivalentTo(Clock.class)
+                && (target.getName().startsWith("system") || target.getName().startsWith("tick"));
+        return nowWithoutClock || newDate || currentTimeMillis || systemClock;
     }
 }

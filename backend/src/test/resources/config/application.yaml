@@ -1,0 +1,7 @@
+# Bổ sung cho application.yaml của ứng dụng khi chạy kiểm thử. Khóa giả, không dùng ở nơi khác.
+gym:
+  security:
+    jwt-secret: khoa-gia-chi-dung-cho-kiem-thu-0123456789
+  admin:
+    email: ""
+    initial-password: ""

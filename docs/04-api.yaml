@@ -9,10 +9,12 @@ info:
     - Đường dẫn gốc `/api`. JSON dạng camelCase. Ngày `YYYY-MM-DD` theo giờ Việt Nam; mốc thời gian ISO 8601 kèm múi giờ; tiền là số nguyên VND.
     - Thứ trong tuần: 1 = thứ Hai … 7 = Chủ nhật.
     - Trường ghi `null` được phép vắng mặt. Danh sách rỗng trả `[]`, không trả `null`.
-    - `x-permission`: `public` là không cần đăng nhập, `auth` là đăng nhập là đủ, `gateway` là VNPay gọi, còn lại là mã permission trong bảng `permission`. Ngoài permission, service phải kiểm tra quyền sở hữu dữ liệu.
+    - `x-permission`: `public` là không cần đăng nhập, `auth` là đăng nhập là đủ, `gateway` là VNPay gọi, `kiosk:checkin` là quyền của thiết bị gửi đúng `X-Kiosk-Key` (không thuộc vai trò nào, không có trong bảng `permission`), còn lại là mã permission trong bảng `permission`. Ngoài permission, service phải kiểm tra quyền sở hữu dữ liệu.
     - `x-wave`: đợt hiện thực (0–3). `x-use-cases`: Use Case liên quan.
 
     **Lỗi** theo RFC 9457 (`application/problem+json`), thêm `code`, `traceId`, `fieldErrors`. Ứng dụng chọn câu chữ theo `code`, danh sách đầy đủ ở `x-error-codes`. Endpoint nào cần đăng nhập đều có thể trả `UNAUTHENTICATED`, `PASSWORD_CHANGE_REQUIRED` và `INTERNAL_ERROR`. Tài nguyên của người khác trả `NOT_FOUND`, không trả `FORBIDDEN`, để không lộ sự tồn tại.
+
+    **Refresh token** đi bằng đúng một đường. Web: cookie `refresh_token` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/auth`), không bao giờ có trong nội dung JSON. Mobile: gửi `X-Client-Type: mobile` khi `login` và `changePassword` để nhận trong nội dung JSON. `changePassword` kèm cookie `refresh_token` thì luôn trả qua cookie, kể cả khi có header này. `refreshSession` trả token mới theo đúng đường token cũ đã đến, không xét header này. `login` và `refreshSession` bỏ qua header `Authorization`.
 
     **WebSocket** (STOMP) tại `/ws`, gửi access token trong header `Authorization` của khung CONNECT:
 
@@ -133,10 +135,17 @@ paths:
       tags: [Xác thực]
       operationId: login
       summary: Đăng nhập bằng email hoặc số điện thoại
+      description: ACCOUNT_LOCKED và ACCOUNT_NOT_VERIFIED chỉ trả khi mật khẩu đúng, các trường hợp khác trả INVALID_CREDENTIALS. Sai 5 lần trong 15 phút thì trả RATE_LIMITED, tính theo tài khoản
       x-use-cases: [UC-AUTH-02]
       x-wave: 1
       x-permission: public
       security: []
+      parameters:
+      - name: X-Client-Type
+        in: header
+        required: false
+        description: Gửi `mobile` để nhận refresh token trong nội dung; thiếu hoặc khác thì chỉ nhận qua cookie
+        schema: {type: string, enum: [mobile, web]}
       requestBody:
         required: true
         content:
@@ -157,6 +166,7 @@ paths:
       tags: [Xác thực]
       operationId: refreshSession
       summary: Đổi refresh token lấy phiên mới, token cũ hết giá trị. Web đọc token từ cookie, mobile gửi trong body
+      description: Gửi cả cookie và body thì trả 400. Token vừa đổi trong 10 giây vẫn dùng lại được để hai yêu cầu cùng lúc không mất phiên; sau đó dùng lại thì cả chuỗi phiên bị thu hồi. Phản hồi 401 không xóa cookie
       x-use-cases: [UC-AUTH-03]
       x-wave: 1
       x-permission: public
@@ -236,20 +246,32 @@ paths:
     post:
       tags: [Xác thực]
       operationId: changePassword
-      summary: Đổi mật khẩu; bắt buộc khi mustChangePassword = true. Thu hồi phiên ở thiết bị khác
+      summary: Đổi mật khẩu; bắt buộc khi mustChangePassword = true. Thu hồi mọi phiên và trả phiên mới cho thiết bị đang dùng
+      description: Mọi access token và refresh token cũ của tài khoản, kể cả của thiết bị đang gọi, hết tác dụng ngay; ứng dụng phải thay bằng phiên trong phản hồi. Mật khẩu hiện tại sai được đếm chung với đăng nhập, sai 5 lần trong 15 phút thì trả RATE_LIMITED kể cả khi mật khẩu đúng
       x-use-cases: [UC-AUTH-06]
       x-wave: 1
       x-permission: auth
+      parameters:
+      - name: X-Client-Type
+        in: header
+        required: false
+        description: Gửi `mobile` và không kèm cookie `refresh_token` để nhận refresh token trong nội dung; còn lại chỉ nhận qua cookie
+        schema: {type: string, enum: [mobile, web]}
       requestBody:
         required: true
         content:
           application/json:
             schema: {$ref: '#/components/schemas/PasswordChangeRequest'}
       responses:
-        '204': {description: 'Thành công, không có nội dung'}
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/AuthSession'}
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: CURRENT_PASSWORD_WRONG'}
+        '429': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: RATE_LIMITED'}
   /me:
     get:
       tags: [Tài khoản]
@@ -4848,10 +4870,11 @@ components:
       type: object
       required: [identifier, password]
       properties:
-        identifier: {type: string}
+        identifier: {type: string, maxLength: 160}
         password: {type: string}
         deviceName:
           type: [string, 'null']
+          maxLength: 120
     RefreshRequest:
       type: object
       required: [refreshToken]
@@ -4860,8 +4883,6 @@ components:
     LogoutRequest:
       type: object
       properties:
-        refreshToken:
-          type: [string, 'null']
         deviceToken:
           type: [string, 'null']
     AuthSession:
@@ -4886,7 +4907,7 @@ components:
       required: [currentPassword, newPassword]
       properties:
         currentPassword: {type: string}
-        newPassword: {type: string, minLength: 8, maxLength: 72}
+        newPassword: {type: string, minLength: 8, maxLength: 72, description: Không quá 72 byte UTF-8 và khác mật khẩu hiện tại}
     Me:
       type: object
       required: [userId, role, permissions, fullName, mustChangePassword]
