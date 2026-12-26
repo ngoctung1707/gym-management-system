@@ -10,3 +10,4 @@ __pycache__/
 .idea/
 .claude/settings.local.json
 CLAUDE.local.md
+*.zip
