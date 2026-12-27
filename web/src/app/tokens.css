@@ -1,7 +1,7 @@
 /*
   Màu, chữ, bo góc, đổ bóng theo docs/figma/gym-design-system.js. Đây là nơi duy nhất được ghi giá trị gốc;
   thành phần chỉ dùng tên, ví dụ `bg-bg-surface`, `text-text-primary`, `type-web-h1`. design-tokens.test.ts đối chiếu với
-  tệp Figma.
+  tệp Figma. Màu ghi "khác Figma" là để đạt WCAG 2.1 AA, xem docs/06-anh-xa-giao-dien.md mục 3.
 */
 
 :root {
@@ -75,7 +75,7 @@
 
   --color-text-primary: var(--ink-950);
   --color-text-secondary: var(--ink-600);
-  --color-text-tertiary: var(--ink-500);
+  --color-text-tertiary: #657081; /* khác Figma */
   --color-text-on-brand: var(--ink-950);
   --color-text-inverse: var(--ink-0);
   --color-text-brand: var(--orange-700);
@@ -86,11 +86,13 @@
   --color-border-strong: var(--ink-300);
   --color-border-focus: var(--blue-500);
   --color-border-error: var(--red-700);
+  --color-border-input: #89929F; /* khác Figma */
 
   --color-brand-primary: var(--orange-500);
   --color-brand-primary-hover: var(--orange-400);
   --color-brand-primary-pressed: var(--orange-600);
   --color-brand-subtle: var(--orange-50);
+  --color-brand-indicator: var(--orange-600); /* khác Figma */
 
   --color-icon-default: var(--ink-700);
   --color-icon-muted: var(--ink-400);
@@ -112,9 +114,9 @@
   --color-status-neutral-fg: var(--ink-600);
   --color-status-neutral-bg: var(--ink-100);
 
-  --color-chart-weight: var(--orange-500);
+  --color-chart-weight: var(--orange-600); /* khác Figma */
   --color-chart-fat: var(--blue-500);
-  --color-chart-muscle: var(--green-500);
+  --color-chart-muscle: var(--green-700); /* khác Figma */
   --color-chart-grid: var(--ink-200);
 
   --color-kiosk-bg: var(--ink-950);

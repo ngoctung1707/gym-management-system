@@ -44,7 +44,7 @@ Muốn cài APK đã đóng: `adb install -r build/app/outputs/flutter-apk/app-d
 
 ## Giao diện
 
-Màu, kiểu chữ, đổ bóng nằm ở `lib/core/theme/app_tokens.dart`, đặt theo tên biến Figma; màn hình chỉ dùng tên, không ghi mã màu hay cỡ chữ. Kiểm thử so từng giá trị với `docs/figma/gym-design-system.js` và báo đỏ khi có mã màu viết thẳng trong `lib/`. Phông nằm trong `assets/fonts` kèm giấy phép OFL, không tải từ mạng.
+Màu, kiểu chữ, đổ bóng nằm ở `lib/core/theme/app_tokens.dart`, đặt theo tên biến Figma; màn hình chỉ dùng tên, không ghi mã màu hay cỡ chữ. Kiểm thử so từng giá trị với `docs/figma/gym-design-system.js` (trừ các màu ghi ở `docs/06-anh-xa-giao-dien.md` mục 3), tính tương phản của các cặp màu đang dùng và báo đỏ khi có mã màu viết thẳng trong `lib/`. Phông nằm trong `assets/fonts` kèm giấy phép OFL, không tải từ mạng.
 
 Đăng xuất hoặc đổi tài khoản thì toàn bộ provider được tạo lại (`ProviderScope` trong `main.dart`). Dữ liệu của người dùng phải nằm trong provider, không để trong biến tĩnh.
 

@@ -1,5 +1,6 @@
 /// Màu, chữ, khoảng cách, bo góc, đổ bóng theo `docs/figma/gym-design-system.js`. Đây là nơi duy nhất được ghi giá trị
 /// gốc, thành phần chỉ dùng tên. `test/core/theme/app_tokens_test.dart` đối chiếu với tệp Figma.
+/// Màu ghi "khác Figma" là để đạt WCAG 2.1 AA, xem `docs/06-anh-xa-giao-dien.md` mục 3.
 library;
 
 import 'package:material_ui/material_ui.dart';
@@ -17,12 +18,10 @@ abstract final class _Primitives {
   static const ink200 = Color(0xFFE3E8EF);
   static const ink300 = Color(0xFFCDD5DF);
   static const ink400 = Color(0xFF9AA4B2);
-  static const ink500 = Color(0xFF697586);
   static const ink600 = Color(0xFF4B5565);
   static const ink700 = Color(0xFF364152);
   static const ink950 = Color(0xFF0B1220);
   static const green100 = Color(0xFFDCFCE7);
-  static const green500 = Color(0xFF22C55E);
   static const green700 = Color(0xFF15803D);
   static const blue100 = Color(0xFFDBEAFE);
   static const blue500 = Color(0xFF3B82F6);
@@ -44,7 +43,7 @@ abstract final class AppColors {
   static const bgDisabled = _Primitives.ink100;
   static const textPrimary = _Primitives.ink950;
   static const textSecondary = _Primitives.ink600;
-  static const textTertiary = _Primitives.ink500;
+  static const textTertiary = Color(0xFF657081); // khác Figma
   static const textOnBrand = _Primitives.ink950;
   static const textInverse = _Primitives.ink0;
   static const textBrand = _Primitives.orange700;
@@ -54,10 +53,12 @@ abstract final class AppColors {
   static const borderStrong = _Primitives.ink300;
   static const borderFocus = _Primitives.blue500;
   static const borderError = _Primitives.red700;
+  static const borderInput = Color(0xFF89929F); // khác Figma
   static const brandPrimary = _Primitives.orange500;
   static const brandPrimaryHover = _Primitives.orange400;
   static const brandPrimaryPressed = _Primitives.orange600;
   static const brandSubtle = _Primitives.orange50;
+  static const brandIndicator = _Primitives.orange600; // khác Figma
   static const iconDefault = _Primitives.ink700;
   static const iconMuted = _Primitives.ink400;
   static const iconBrand = _Primitives.orange600;
@@ -75,9 +76,9 @@ abstract final class AppColors {
   static const statusPausedBg = _Primitives.violet100;
   static const statusNeutralFg = _Primitives.ink600;
   static const statusNeutralBg = _Primitives.ink100;
-  static const chartWeight = _Primitives.orange500;
+  static const chartWeight = _Primitives.orange600; // khác Figma
   static const chartFat = _Primitives.blue500;
-  static const chartMuscle = _Primitives.green500;
+  static const chartMuscle = _Primitives.green700; // khác Figma
   static const chartGrid = _Primitives.ink200;
 
   static const byName = <String, Color>{
@@ -98,10 +99,12 @@ abstract final class AppColors {
     'border/strong': borderStrong,
     'border/focus': borderFocus,
     'border/error': borderError,
+    'border/input': borderInput,
     'brand/primary': brandPrimary,
     'brand/primary-hover': brandPrimaryHover,
     'brand/primary-pressed': brandPrimaryPressed,
     'brand/subtle': brandSubtle,
+    'brand/indicator': brandIndicator,
     'icon/default': iconDefault,
     'icon/muted': iconMuted,
     'icon/brand': iconBrand,

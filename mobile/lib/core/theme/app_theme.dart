@@ -128,7 +128,7 @@ ThemeData _build() {
       errorStyle: AppText.caption.copyWith(color: AppColors.statusExpiredFg),
       helperMaxLines: 3,
       errorMaxLines: 3,
-      enabledBorder: border(AppColors.borderDefault),
+      enabledBorder: border(AppColors.borderInput),
       disabledBorder: border(AppColors.borderDefault),
       focusedBorder: border(AppColors.borderFocus, 2),
       errorBorder: border(AppColors.borderError),
@@ -140,11 +140,11 @@ ThemeData _build() {
       space: 1,
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: AppColors.brandPrimary,
+      color: AppColors.brandIndicator,
     ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.textPrimary,
-      selectionHandleColor: AppColors.brandPrimary,
+      selectionHandleColor: AppColors.brandIndicator,
       selectionColor: AppColors.brandPrimary.withValues(alpha: 0.3),
     ),
   );

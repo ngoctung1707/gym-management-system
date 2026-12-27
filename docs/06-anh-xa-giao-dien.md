@@ -38,6 +38,22 @@ Không hiện mã lỗi kỹ thuật cho người dùng; `traceId` chỉ hiện 
 | Câu nhắc bỏ buổi | Trung tính, không trách, không nêu số ngày vắng ở tiêu đề (NFR-04) |
 | Trợ năng | Nút chỉ có biểu tượng phải có nhãn cho trình đọc màn hình; vùng chạm tối thiểu 48 × 48 |
 
+### Màu khác Figma
+
+Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1 (tiêu chí 1.4.3), viền ô nhập và hình có ý nghĩa cần 3:1 (tiêu chí 1.4.11). Người dùng đã duyệt ngày 27/12/2026. Tệp trong `docs/figma/` giữ nguyên; màu không có trong bảng lấy đúng Figma.
+
+| Biến | Figma | Dùng | Tương phản của màu Figma | Tương phản sau khi đổi |
+|---|---|---|---|---|
+| `text/tertiary` | `#697586` | `#657081` | 4,47 trên `bg/canvas`; 4,24 trên `bg/surface-muted`; 4,32 trên `brand/subtle` | 4,79; 4,55; 4,64 |
+| `border/input` (biến mới): viền ô nhập, OTP, ô đánh dấu, nút chọn | `border/default` `#E3E8EF`, `border/strong` `#CDD5DF` | `#89929F` | Trên `bg/surface`: 1,23 và 1,48 | 3,15 trên `bg/surface`; 3,01 trên `bg/canvas` |
+| `brand/indicator` (biến mới): chấm báo, thanh tiến độ, lưới tuần, nút chọn đang bật | `brand/primary` `#FF6B2C` | `#EA580C` | 2,84 trên `bg/surface`; 2,72 trên `bg/canvas` | 3,56; 3,40 |
+| `chart/weight` | `#FF6B2C` | `#EA580C` | 2,84 trên `bg/surface` | 3,56 |
+| `chart/muscle` | `#22C55E` | `#15803D` | 2,28 trên `bg/surface` | 5,02 |
+
+- `border/default`, `border/strong` giữ nguyên cho thẻ, đường kẻ và viền nút phụ; `brand/primary` giữ nguyên cho nền nút chính. Ô nhập bị khóa vẫn dùng `border/default`.
+- Không đặt ô nhập, ô đánh dấu, nút chọn chưa bật lên `bg/surface-muted` hay `brand/subtle`: `border/input` ở đó chỉ đạt 2,85 và 2,91.
+- Kiểm thử ở web (`contrast.test.ts`) và mobile (`contrast_test.dart`) tính tỉ lệ của từng cặp, không làm tròn. Dùng cặp màu mới thì thêm vào bảng trong hai tệp đó.
+
 ---
 
 # PHẦN B – ĐẦU RA KỸ THUẬT

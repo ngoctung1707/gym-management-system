@@ -18,13 +18,21 @@ void main() {
         ),
   };
 
-  test('màu khớp với tệp Figma, trừ nhóm chỉ dùng ở Kiosk', () {
+  test('màu khớp với tệp Figma, trừ nhóm chỉ dùng ở Kiosk và các màu ở 06', () {
     final expected = {
       for (final row in rows(r'^ {2}\["([\w/-]+)", "(\w+/\d+)"'))
         if (!row[1]!.startsWith('kiosk/')) row[1]!: primitives[row[2]]!,
     };
     expect(expected, hasLength(42));
-    expect(AppColors.byName, expected);
+    // Khác Figma để đạt WCAG 2.1 AA, xem docs/06-anh-xa-giao-dien.md mục 3.
+    expect(AppColors.byName, {
+      ...expected,
+      'text/tertiary': const Color(0xFF657081),
+      'chart/weight': primitives['orange/600'],
+      'chart/muscle': primitives['green/700'],
+      'border/input': const Color(0xFF89929F),
+      'brand/indicator': primitives['orange/600'],
+    });
   });
 
   test('kiểu chữ khớp với tệp Figma, trừ nhóm chỉ dùng ở web và Kiosk', () {
@@ -67,7 +75,10 @@ void main() {
   });
 
   test('mọi độ đậm được dùng đều có tệp phông trong repo', () {
-    final pubspec = File('pubspec.yaml').readAsStringSync();
+    // Git trên Windows có thể đổi xuống dòng thành CRLF.
+    final pubspec = File('pubspec.yaml')
+        .readAsStringSync()
+        .replaceAll('\r\n', '\n');
     for (final MapEntry(:key, :value) in AppText.byName.entries) {
       const names = {
         400: 'Regular',
