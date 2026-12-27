@@ -8,6 +8,9 @@ build/
 __pycache__/
 .pytest_cache/
 .venv/
+# Mô hình tải về và ảnh thử có mặt người: không đưa lên Git.
+/face-service/models/
+/face-service/anh-thu/
 .idea/
 .claude/settings.local.json
 CLAUDE.local.md

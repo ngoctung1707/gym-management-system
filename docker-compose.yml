@@ -25,6 +25,11 @@ services:
   face-service:
     build: ./face-service
     restart: unless-stopped
+    # Không ghi được gì ra đĩa, nên ảnh và vector không thể nằm lại trong container.
+    read_only: true
+    # Mạng nội bộ không có đường ra Internet, chỉ backend gọi được.
+    networks:
+      - face
     environment:
       TZ: Asia/Ho_Chi_Minh
     healthcheck:
@@ -51,11 +56,15 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
       GYM_STORAGE_DIR: /data/files
+      GYM_FACE_SERVICE_URL: http://face-service:8000
       TZ: Asia/Ho_Chi_Minh
     ports:
       - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
     volumes:
       - file-data:/data/files
+    networks:
+      - default
+      - face
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/actuator/health"]
       interval: 5s
@@ -81,6 +90,10 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+
+networks:
+  face:
+    internal: true
 
 volumes:
   postgres-data:

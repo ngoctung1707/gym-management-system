@@ -30,6 +30,9 @@ gym:
   storage:
     # Thư mục kho tệp, tính từ nơi chạy backend. docker-compose.yml ghi đè bằng GYM_STORAGE_DIR.
     dir: data/files
+  face-service:
+    # Chỉ có trong mạng nội bộ của Docker. Chạy backend ngoài Docker thì trạng thái là UNAVAILABLE.
+    url: http://localhost:8000
 
 logging:
   pattern:

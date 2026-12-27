@@ -1,2 +1,6 @@
 fastapi==0.168.5
+insightface==2.2
+numpy==2.5.5
+onnxruntime==1.32.0
+opencv-python==5.1.0.95
 uvicorn==0.58.0

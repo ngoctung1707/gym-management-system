@@ -30,6 +30,19 @@ PostgreSQL chỉ nhận mật khẩu ở lần khởi tạo đầu tiên. Đổi
 
 Web gọi `/api` cùng tên miền, Next.js chuyển tiếp sang backend. Chạy `npm run dev` thì mặc định là `http://localhost:8080`, đổi bằng biến môi trường `BACKEND_URL`; Docker Compose tự đặt lúc build. Cách trỏ điện thoại tới backend: [mobile/README.md](mobile/README.md).
 
+## Đo ngưỡng nhận diện khuôn mặt
+
+Chỉ chụp người đã đồng ý. Mỗi người một thư mục con trong `face-service/anh-thu/` (Git bỏ qua thư mục này), mỗi người từ 3 ảnh JPEG hoặc PNG, mỗi ảnh chỉ một người. Trong PowerShell, ở thư mục gốc:
+
+```
+docker compose build face-service
+docker compose run --rm --no-deps -v "${PWD}/face-service/anh-thu:/anh:ro" face-service python -m tools.measure /anh
+```
+
+Script chỉ in số tổng hợp, không in tên, không ghi tệp. Đo xong thì xóa ảnh. Kết quả lần đo đầu và cách chọn ngưỡng: [docs/ket-qua-do-khuon-mat.md](docs/ket-qua-do-khuon-mat.md).
+
+Kiểm thử với mô hình thật cần tải mô hình (289 MB) một lần: `cd face-service`, `python -m tools.download_models`, rồi `python -m pytest -m model`.
+
 ## Phát triển
 
 Cần JDK 21, Node 22 (từ 22.22.2), Python 3.12, Flutter 3.50.x. Kiểm thử backend chạy trên PostgreSQL thật nên cần Docker đang chạy. Lệnh kiểm thử và quy tắc mã nằm ở [CLAUDE.md](CLAUDE.md), tài liệu thiết kế ở [docs/](docs/).

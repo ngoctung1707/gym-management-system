@@ -272,7 +272,13 @@ gym-system/
 
 Mobile chia theo tính năng: `lib/features/<tính_năng>/{data,domain,presentation}`; sau đăng nhập, `go_router` tách hai nhánh `/member/**` và `/trainer/**` theo vai trò.
 
-**Face Service** có ba endpoint: `POST /embed` (một ảnh → số khuôn mặt, vector, chất lượng, điểm giả mạo), `POST /enroll-check` (kiểm tra 3 ảnh cùng một người), `GET /health`. Không ghi ảnh ra đĩa hay log.
+**Face Service** có ba endpoint: `POST /embed` (một ảnh → số khuôn mặt, vector, chất lượng, điểm giả mạo), `POST /enroll-check` (kiểm tra 3 ảnh cùng một người), `GET /health`. Không ghi ảnh hay vector ra đĩa hoặc log.
+
+- **Dữ liệu vào:** JSON, ảnh JPEG hoặc PNG dạng base64, mỗi ảnh tối đa 8 MB: `/embed` nhận `{"image"}`, `/enroll-check` nhận `{"images"}` đúng 3 ảnh. Không dùng multipart vì thư viện nhận tệp ghi tạm ảnh trên 1 MB ra đĩa.
+- **Kết quả từng ảnh:** `status` là `OK`, `NO_FACE`, `MULTIPLE_FACES` hoặc `IMAGE_INVALID`, kèm `faceCount`, `embedding` (512 số, độ dài vector bằng 1), `quality` (0–1), `lowQuality`, `spoofScore`. Chỉ `OK` mới có `embedding`. Cả bốn trường hợp đều trả HTTP 200; 400, 413, 500 là lỗi gọi hoặc lỗi hệ thống, chỉ có `code`.
+- **`/enroll-check`** trả thêm `minSimilarity`, độ tương đồng của cặp kém giống nhất. Backend so với `face.similarity_threshold`, Face Service không giữ ngưỡng này.
+- **`spoofScore` luôn là `null`** vì chưa có mô hình chống giả mạo.
+- **Cô lập:** mô hình tải lúc build, container chỉ đọc, nằm trong mạng Docker nội bộ không có đường ra Internet.
 
 ## 8. Các luồng chính
 
