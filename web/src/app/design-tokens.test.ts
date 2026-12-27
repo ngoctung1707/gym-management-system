@@ -9,13 +9,23 @@ const figma = readFileSync(join(root, "../docs/figma/gym-design-system.js"), "ut
 const css = readFileSync(join(root, "src/app/tokens.css"), "utf8");
 
 const cssName = (name: string) => name.replaceAll("/", "-");
-const cssVar = (name: string) => new RegExp(`^  --${name}: (.+);$`, "m").exec(css)?.[1];
+const cssVar = (name: string) => new RegExp(`^  --${name}: ([^;]+);`, "m").exec(css)?.[1];
 
 // Chỉ đọc tệp Figma như văn bản, không chạy.
 const primitives = [...figma.matchAll(/^ {2}(\w+): \{ ((?:\d+: "#\w{6}"(?:, )?)+) \}/gm)].flatMap(
   ([, family, body]) => [...body.matchAll(/(\d+): "(#\w{6})"/g)].map(([, step, hex]) => [`${family}/${step}`, hex]),
 );
 const colors = [...figma.matchAll(/^ {2}\["([\w/-]+)", "(\w+\/\d+)"/gm)].map(([, name, alias]) => [name, alias]);
+// Khác Figma để đạt WCAG 2.1 AA, xem docs/06-anh-xa-giao-dien.md mục 3.
+const changed: Record<string, string> = {
+  "text/tertiary": "#657081",
+  "chart/weight": "var(--orange-600)",
+  "chart/muscle": "var(--green-700)",
+};
+const added: Record<string, string> = {
+  "border/input": "#89929F",
+  "brand/indicator": "var(--orange-600)",
+};
 const textStyles = [
   ...figma.matchAll(/^ {2}\["([\w/-]+)", (BV|BC), "(\w+)", (\d+), (\d+), (-?[\d.]+), "(\w+)"/gm),
 ].map((match) => match.slice(1));
@@ -30,7 +40,11 @@ describe("token khớp với tệp Figma", () => {
   });
 
   test.each(colors)("màu %s", (name, alias) => {
-    expect(cssVar(`color-${cssName(name)}`)).toBe(`var(--${cssName(alias)})`);
+    expect(cssVar(`color-${cssName(name)}`)).toBe(changed[name] ?? `var(--${cssName(alias)})`);
+  });
+
+  test.each(Object.entries(added))("màu thêm %s", (name, value) => {
+    expect(cssVar(`color-${cssName(name)}`)).toBe(value);
   });
 
   test.each(textStyles)("chữ %s", (name, font, style, size, line, spacing, textCase) => {
@@ -47,9 +61,9 @@ describe("token khớp với tệp Figma", () => {
     ]);
   });
 
-  test("không có màu nào ngoài tệp Figma", () => {
+  test("không có màu nào ngoài tệp Figma và các màu ghi ở trên", () => {
     const names = [...css.matchAll(/^ {2}--color-([\w-]+): /gm)].map(([, name]) => name);
-    expect(names).toEqual(colors.map(([name]) => cssName(name)));
+    expect(names.sort()).toEqual([...colors.map(([name]) => name), ...Object.keys(added)].map(cssName).sort());
   });
 });
 

@@ -24,9 +24,9 @@ export function TextField({ label, helper, error, className, ...props }: TextFie
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? noteId : undefined}
         className={cn(
-          "h-12 w-full rounded-md border border-border-default bg-bg-surface px-4 type-body-l placeholder:text-text-tertiary",
+          "h-12 w-full rounded-md border border-border-input bg-bg-surface px-4 type-body-l placeholder:text-text-tertiary",
           "focus:border-border-focus focus:shadow-focus-ring focus:outline-1 focus:-outline-offset-2 focus:outline-border-focus",
-          "aria-invalid:not-focus:border-border-error disabled:bg-bg-disabled disabled:text-text-disabled",
+          "aria-invalid:not-focus:border-border-error disabled:border-border-default disabled:bg-bg-disabled disabled:text-text-disabled",
         )}
         {...props}
       />

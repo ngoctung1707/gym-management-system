@@ -122,3 +122,12 @@ test.each([
 ])("chữ viết tắt của %j", (name, initials) => {
   expect(initialsOf(name)).toBe(initials);
 });
+
+test("viền ô nhập dùng màu đủ tương phản, ô bị khóa thì không cần", () => {
+  render(<TextField label="Họ tên" />);
+  const { classList } = screen.getByLabelText("Họ tên");
+  expect([...classList].filter((name) => /^(disabled:)?border-border-/.test(name))).toEqual([
+    "border-border-input",
+    "disabled:border-border-default",
+  ]);
+});
