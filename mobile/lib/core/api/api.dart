@@ -3,6 +3,7 @@ library;
 
 export 'api_client.dart';
 export 'api_exception.dart' show ApiException, describeError;
+export 'form_errors.dart' show FormErrors;
 export 'generated/exports.dart';
 export 'page.dart';
 export 'refresh_token_store.dart';

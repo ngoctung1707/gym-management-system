@@ -52,10 +52,10 @@ Claude Code viết mã, viết và chạy kiểm thử tự động. Claude Code
 | T0-03 | `config`: `SettingService`, `GymCalendar`, `AuditService`, `FileStorage`, `Clock`; cấu hình `demo` với 3 endpoint `/demo/**` | Đổi ngày qua API, mọi nơi thấy ngày mới. Tắt cấu hình `demo` thì `/demo/**` trả 404 |
 | T0-04 | Spring Security: JWT, permission, khóa Kiosk; tạo Admin đầu tiên từ `.env`; backend của `login`, `refreshSession`, `logout`, `changePassword`, `getMe` (UC-AUTH-02, 03, 06), gồm giới hạn đăng nhập sai | Có kiểm thử cho từng vai trò và cho Kiosk; thiếu quyền trả 403; đạt tiêu chí của UC-AUTH-02, 03, 06 ở mục 5 |
 | T0-05 | Sinh kiểu dữ liệu từ `04-api.yaml` cho web (TypeScript) và mobile (Dart); lớp gọi API có tự làm mới phiên | Hai yêu cầu cùng lúc khi token hết hạn chỉ làm mới một lần |
-| T0-06 | Web, mobile: bộ màu, chữ, thành phần cơ bản theo Figma; điều hướng theo vai trò | Đăng nhập bằng Admin vào được `/admin` |
+| T0-06 | Web, mobile: bộ màu, chữ, thành phần cơ bản theo Figma; điều hướng theo vai trò; màn đăng nhập, đăng xuất, đổi mật khẩu (UC-AUTH-02, 03, 06); `/admin/demo` phần đồng hồ | Đăng nhập bằng Admin vào được `/admin` |
 | T0-07 | Face Service: `/embed`, `/enroll-check`, `/health`; script đo ngưỡng | Hai ảnh cùng người có độ tương đồng cao hơn hai người khác nhau; ghi lại thời gian xử lý |
 | T0-08 | Thử kết nối: tạo URL VNPay sandbox và nhận một IPN qua tunnel; gọi Gemini trả JSON đúng schema; gửi một email | Ba kết quả lưu trong `docs/ket-qua-thu-ket-noi.md`, không có khóa bí mật |
-| T0-09 | `JobRunner`, `job_run`, chạy bù ngày bị lỡ; `DemoDataSeeder` (mục 8) | Chạy lại seeder không tạo trùng |
+| T0-09 | `JobRunner`, `job_run`, chạy bù ngày bị lỡ; phần chạy tác vụ trên `/admin/demo`; `DemoDataSeeder` (mục 8) | Chạy lại seeder không tạo trùng |
 
 **Cổng 0:** một lệnh khởi động toàn hệ thống từ máy sạch; đăng nhập được ở web và mobile.
 
@@ -63,7 +63,7 @@ Claude Code viết mã, viết và chạy kiểm thử tự động. Claude Code
 
 | Việc | Use Case | Phụ thuộc |
 |---|---|---|
-| T1-01 Đăng ký, OTP (backend và màn hình); màn đăng nhập, đăng xuất, đổi mật khẩu tạm (backend đã có từ T0-04) | AUTH-01, 02, 03, 06, 09 | T0-04 → 06 |
+| T1-01 Đăng ký, OTP (backend và màn hình); đăng nhập, đăng xuất, đổi mật khẩu đã có từ T0-04 (backend) và T0-06 (màn hình) | AUTH-01, 02, 03, 06, 09 | T0-04 → 06 |
 | T1-02 Gói tập và vòng đời `Membership` | PKG-01, 02, 07, 08 | T1-01 |
 | T1-03 Thanh toán VNPay, đối soát, thu tại quầy | PAY-01, 04 | T1-02, T0-08 |
 | T1-04 Quản lý PT, phân công PT | ADM-02, 03 | T1-02 |
