@@ -1,5 +1,6 @@
 import base64
 
+import app  # noqa: F401, I001  Đặt giới hạn điểm ảnh của OpenCV, phải trước mọi lần nạp cv2.
 import cv2
 import numpy as np
 import pytest

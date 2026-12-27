@@ -1,11 +1,12 @@
 import logging
 
+import cv2
 import numpy as np
 import pytest
 from conftest import encode, one_face, photo
 from fastapi.testclient import TestClient
 
-from app import main
+from app import images, main
 from app.engine import Analysis
 
 
@@ -80,6 +81,21 @@ def test_embed_anh_hong(client, data):
     assert response.status_code == 200
     assert response.json()["status"] == "IMAGE_INVALID"
     assert response.json()["embedding"] is None
+
+
+@pytest.mark.parametrize("path", ["/embed", "/enroll-check"])
+@pytest.mark.parametrize("failure", ["tra None", "nem cv2.error"])
+def test_opencv_loi_thi_bao_anh_hong_khong_phai_loi_500(client, monkeypatch, path, failure):
+    def imdecode(*arguments):
+        if failure == "nem cv2.error":
+            raise cv2.error("loi")
+
+    monkeypatch.setattr(images.cv2, "imdecode", imdecode)
+    response = embed(client, photo()) if path == "/embed" else enroll(client, *[photo()] * 3)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert {result["status"] for result in body.get("images", [body])} == {"IMAGE_INVALID"}
 
 
 @pytest.mark.parametrize("score", [0.49, 0.5])

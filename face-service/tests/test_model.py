@@ -46,6 +46,12 @@ def test_anh_khong_co_mat(engine):
     assert engine.analyze(np.full((480, 640, 3), 127, dtype=np.uint8)).face_count == 0
 
 
+@pytest.mark.parametrize("size", [(1, 100), (100, 1), (50, 5000), (5000, 50)])
+def test_anh_det_nhat_duoc_nhan_khong_lam_bo_do_mat_loi(engine, size):
+    data = cv2.imencode(".png", np.zeros(size, dtype=np.uint8))[1].tobytes()
+    assert engine.analyze_bytes(data).face_count == 0
+
+
 def test_cung_nguoi_giong_hon_khac_nguoi(engine, people):
     originals = [engine.analyze(image) for image in people]
     changed = [engine.analyze(cv2.convertScaleAbs(cv2.flip(image, 1), alpha=0.8, beta=10)) for image in people]
