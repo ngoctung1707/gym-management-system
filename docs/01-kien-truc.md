@@ -46,6 +46,7 @@ Chọn nhánh còn được hỗ trợ tại thời điểm 12/2026. Khi khởi 
 | Tài liệu API | springdoc-openapi | Dùng bản hỗ trợ Spring Boot 4 |
 | CSDL | **PostgreSQL 16 trở lên**, pgvector 0.8, btree_gist | Ảnh Docker `pgvector/pgvector:0.8.7-pg16`. Lược đồ đã chạy thử trên bản 16 |
 | Web | **Next.js 16.x** (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query | Next.js 15 đã hết hạn hỗ trợ theo chính sách |
+| Thành phần giao diện web | radix-ui, class-variance-authority, clsx, tailwind-merge, lucide-react | Bộ thư viện nền của shadcn/ui, khóa đúng phiên bản. Màu và kiểu chữ khai báo một lần trong `web/src/app/tokens.css` và `mobile/lib/core/theme/app_tokens.dart`, theo tên biến Figma |
 | Mobile | **Flutter 3.50.x**, Riverpod, go_router, dio, flutter_secure_storage, firebase_messaging | Bản trình diễn chạy Android. iOS cần máy Mac để đóng gói nên chưa kiểm thử (NFR-06) |
 | Sinh mã từ `04-api.yaml` | openapi-typescript, yaml (gói npm trong `web/`), swagger_parser (gói Dart trong `mobile/`) | Chỉ dùng lúc phát triển, qua `scripts/gen-api.sh`; không có trong bản chạy. `yaml` còn dùng trong kiểm thử web |
 | Face Service | Python 3.12, FastAPI, InsightFace `buffalo_l`, onnxruntime (CPU) | Vector 512 chiều. **Mô hình chỉ được phép dùng cho nghiên cứu phi thương mại**: hợp lệ cho đồ án, muốn kinh doanh thật phải mua giấy phép hoặc đổi mô hình |

@@ -1,47 +1,79 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/api/api.dart';
+import 'core/brand.dart';
+import 'core/router/app_router.dart';
+import 'core/session/session_providers.dart';
+import 'core/theme/app_theme.dart';
+
 void main() {
-  runApp(const GymApp());
-}
-
-class GymApp extends StatelessWidget {
-  const GymApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(title: 'Phòng gym', home: PlaceholderScreen());
-  }
-}
-
-/// Màn tạm, được thay khi có bộ thành phần giao diện và điều hướng.
-class PlaceholderScreen extends StatelessWidget {
-  const PlaceholderScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Hệ thống quản lý phòng gym',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Màn tạm, giao diện đang được xây dựng.',
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
-        ),
+  runApp(
+    GymApp(
+      client: ApiClient(
+        baseUrl: apiBaseUrlFromEnvironment(),
+        store: const SecureRefreshTokenStore(),
       ),
-    );
+    ),
+  );
+}
+
+/// Đăng xuất hoặc đổi tài khoản thì thay cả [ProviderScope] và mọi màn bên trong: dữ liệu đã tải, chữ đang nhập và lịch
+/// sử điều hướng của người trước đều mất.
+class GymApp extends StatefulWidget {
+  const GymApp({super.key, required this.client});
+
+  final ApiClient client;
+
+  @override
+  State<GymApp> createState() => _GymAppState();
+}
+
+class _GymAppState extends State<GymApp> {
+  late int _generation = _session.credential.generation;
+
+  Session get _session => widget.client.session;
+
+  @override
+  void initState() {
+    super.initState();
+    _session.state.addListener(_onSession);
   }
+
+  @override
+  void dispose() {
+    _session.state.removeListener(_onSession);
+    super.dispose();
+  }
+
+  void _onSession() {
+    final generation = _session.credential.generation;
+    if (generation == _generation) {
+      return;
+    }
+    // Ảnh đã giải mã nằm ngoài ProviderScope.
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    setState(() => _generation = generation);
+  }
+
+  @override
+  Widget build(BuildContext context) => ProviderScope(
+    key: ValueKey(_generation),
+    overrides: [apiClientProvider.overrideWithValue(widget.client)],
+    child: const _App(),
+  );
+}
+
+class _App extends ConsumerWidget {
+  const _App();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+    title: brandName,
+    theme: appTheme,
+    themeMode: ThemeMode.light,
+    routerConfig: ref.watch(routerProvider),
+  );
 }

@@ -1,0 +1,19 @@
+import { expect, test } from "vitest";
+import { user } from "@/test/app-harness";
+import { activeHref, adminNav, visibleNav } from "./navigation";
+
+const labels = (permissions: string[], demo: boolean) =>
+  visibleNav(adminNav, user({ permissions }), demo).map(({ label }) => label);
+
+test("mục Đồng hồ demo cần cả quyền và backend bật demo", () => {
+  expect(labels(["demo:control"], true)).toEqual(["Tổng quan", "Đồng hồ demo"]);
+  expect(labels(["demo:control"], false)).toEqual(["Tổng quan"]);
+  expect(labels([], true)).toEqual(["Tổng quan"]);
+});
+
+test("mỗi lúc chỉ một mục đang mở", () => {
+  expect(activeHref(adminNav, "/admin")).toBe("/admin");
+  expect(activeHref(adminNav, "/admin/demo")).toBe("/admin/demo");
+  expect(activeHref(adminNav, "/admin/demo/x")).toBe("/admin/demo");
+  expect(activeHref(adminNav, "/administrator")).toBeUndefined();
+});

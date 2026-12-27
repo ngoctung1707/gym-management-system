@@ -1,0 +1,41 @@
+import { CalendarClock, LayoutDashboard, type LucideIcon } from "lucide-react";
+import type { Schemas } from "@/lib/api";
+
+export interface NavItem {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  /** Chỉ hiện khi người dùng có quyền này. */
+  permission?: string;
+  /** Chỉ hiện khi backend bật cấu hình `demo`. */
+  demoOnly?: boolean;
+}
+
+/** Menu theo thứ tự của Figma. Chỉ thêm mục khi màn đã làm xong (06 mục 1). */
+export const adminNav: readonly NavItem[] = [
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
+  {
+    href: "/admin/demo",
+    label: "Đồng hồ demo",
+    icon: CalendarClock,
+    permission: "demo:control",
+    demoOnly: true,
+  },
+];
+
+export const trainerNav: readonly NavItem[] = [];
+
+export function visibleNav(items: readonly NavItem[], user: Schemas["Me"], demoEnabled: boolean) {
+  return items.filter(
+    ({ permission, demoOnly }) =>
+      (!permission || user.permissions.includes(permission)) && (!demoOnly || demoEnabled),
+  );
+}
+
+/** Mục đang mở là mục khớp dài nhất, nên `/admin` không sáng cùng lúc với `/admin/demo`. */
+export function activeHref(items: readonly NavItem[], pathname: string) {
+  return items
+    .map(({ href }) => href)
+    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
+    .sort((a, b) => b.length - a.length)[0];
+}

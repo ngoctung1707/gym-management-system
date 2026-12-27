@@ -1,0 +1,114 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/account/presentation/account_screen.dart';
+import '../../features/account/presentation/change_password_screen.dart';
+import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/start_screen.dart';
+import '../../features/auth/presentation/use_web_screen.dart';
+import '../../features/home/presentation/coming_soon_tab.dart';
+import '../../features/home/presentation/member_shell.dart';
+import '../session/session_providers.dart';
+import '../widgets/app_button.dart';
+import '../widgets/state_block.dart';
+import 'redirect.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final session = ref.watch(apiClientProvider).session;
+  final passwordFlag = ref.watch(passwordChangeFlagProvider);
+  final router = GoRouter(
+    initialLocation: Routes.start,
+    refreshListenable: Listenable.merge([session.state, passwordFlag]),
+    redirect: (_, state) => redirectFor(
+      state: session.state.value,
+      mustChangePassword: passwordFlag.value,
+      path: state.uri.path,
+    ),
+    errorBuilder: (_, _) => const _NotFoundScreen(),
+    routes: [
+      GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
+      GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: Routes.useWeb,
+        builder: (_, _) => const UseWebScreen(
+          description: 'Tài khoản quản trị dùng trên trang web. Mời bạn mở trang web trên máy tính để đăng nhập.',
+        ),
+      ),
+      GoRoute(
+        path: Routes.trainerToday,
+        builder: (_, _) => const UseWebScreen(
+          description: 'Huấn luyện viên hiện làm việc trên trang web. Mời bạn mở Trainer Portal trên máy tính để đăng nhập.',
+        ),
+      ),
+      // Nằm ngoài thanh tab: khi bắt buộc đổi mật khẩu thì không có màn nào phía sau để quay lại.
+      GoRoute(
+        path: Routes.memberPassword,
+        builder: (_, _) => const ChangePasswordScreen(),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => MemberShell(shell: shell),
+        branches: [
+          _tab(
+            Routes.memberHome,
+            const ComingSoonTab(
+              title: 'Hôm nay',
+              description: 'Buổi tập trong ngày của bạn sẽ hiện ở đây.',
+            ),
+          ),
+          _tab(
+            Routes.memberSchedule,
+            const ComingSoonTab(
+              title: 'Lịch tập',
+              description: 'Lịch tập trong tuần của bạn sẽ hiện ở đây.',
+            ),
+          ),
+          _tab(
+            Routes.memberCheckIn,
+            const ComingSoonTab(
+              title: 'Check-in',
+              description: 'Hướng dẫn check-in tại phòng tập sẽ hiện ở đây.',
+            ),
+          ),
+          _tab(
+            Routes.memberBody,
+            const ComingSoonTab(
+              title: 'Cơ thể',
+              description: 'Chỉ số cơ thể của bạn sẽ hiện ở đây.',
+            ),
+          ),
+          _tab(Routes.memberAccount, const AccountScreen()),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
+  routes: [GoRoute(path: path, builder: (_, _) => screen)],
+);
+
+class _NotFoundScreen extends StatelessWidget {
+  const _NotFoundScreen();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: EmptyState(
+            title: 'Không tìm thấy màn này',
+            description: 'Liên kết đã cũ hoặc không đúng.',
+            action: AppButton(
+              label: 'Về màn đầu',
+              onPressed: () => context.go(Routes.start),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

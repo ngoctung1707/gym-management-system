@@ -2,6 +2,7 @@ import { ApiClient } from "./client";
 import type { components } from "./generated/schema";
 
 export { ApiError, describeError } from "./errors";
+export { type FormErrors, toFormErrors } from "./form-errors";
 export type { SessionState } from "./session";
 /** Kiểu dữ liệu theo `04-api.yaml`, ví dụ `Schemas["Me"]`. */
 export type Schemas = components["schemas"];
