@@ -10,6 +10,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Chữ có sẵn của Flutter bằng tiếng Việt. Bản dịch cho Material lấy từ material_ui, xem main.dart.
+  flutter_localizations:
+    sdk: flutter
   material_ui: ^1.1.0
   cupertino_icons: ^1.0.8
   dio: ^5.11.1

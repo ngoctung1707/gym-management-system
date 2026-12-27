@@ -89,6 +89,21 @@ void main() {
     expect(find.textContaining('Tạo tài khoản'), findsNothing);
   });
 
+  testWidgets(
+    'chữ có sẵn của Flutter là tiếng Việt dù điện thoại dùng tiếng Anh',
+    (tester) async {
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await open(tester);
+      final identifier = find.byType(TextField).first;
+      await tester.enterText(identifier, 'nguoitap');
+      await tester.longPress(identifier);
+      await settleApp(tester);
+      expect(find.text('Chọn tất cả'), findsOneWidget);
+      expect(find.text('Select all'), findsNothing);
+    },
+  );
+
   testWidgets('đang khôi phục phiên thì chỉ có khung giữ chỗ', (tester) async {
     store.token = 'refresh-1';
     final gate = Completer<void>();

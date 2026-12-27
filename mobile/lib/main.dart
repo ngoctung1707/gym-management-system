@@ -74,6 +74,11 @@ class _App extends ConsumerWidget {
     title: brandName,
     theme: appTheme,
     themeMode: ThemeMode.light,
+    // Luôn là tiếng Việt, kể cả khi điện thoại đặt ngôn ngữ khác. Phải lấy `GlobalMaterialLocalizations` của material_ui:
+    // lớp cùng tên trong flutter_localizations dành cho Material cũ, thành phần ở đây không đọc được.
+    locale: const Locale('vi'),
+    supportedLocales: const [Locale('vi')],
+    localizationsDelegates: GlobalMaterialLocalizations.delegates,
     routerConfig: ref.watch(routerProvider),
   );
 }

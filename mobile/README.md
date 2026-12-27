@@ -30,7 +30,7 @@ flutter pub get
 flutter run --dart-define=API_BASE_URL=http://localhost:8080/api
 ```
 
-5. Đăng nhập bằng `ADMIN_EMAIL` và mật khẩu trong `.env`. Lần đầu phải đổi mật khẩu tạm; sau đó ứng dụng báo Admin dùng trang web. Tài khoản Member có từ T1-01, Trainer từ T1-04.
+5. Đăng nhập bằng `ADMIN_EMAIL` và mật khẩu trong `.env`. Ứng dụng báo Admin dùng trang web, kể cả khi còn mật khẩu tạm: đổi mật khẩu tạm trên web. Màn đổi mật khẩu của ứng dụng chỉ dành cho Member nên thử được từ T1-01, khi có tài khoản Member; Trainer có từ T1-04.
 
 Muốn cài APK đã đóng: `adb install -r build/app/outputs/flutter-apk/app-debug.apk`, vẫn cần `adb reverse`.
 
