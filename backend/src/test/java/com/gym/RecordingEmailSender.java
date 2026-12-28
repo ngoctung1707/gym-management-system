@@ -18,6 +18,7 @@ public class RecordingEmailSender implements EmailSender {
 
     private final List<Email> sent = new CopyOnWriteArrayList<>();
     private volatile boolean broken;
+    private volatile Runnable whileSending = () -> { };
 
     @Override
     public void send(String to, String subject, String text) {
@@ -28,6 +29,7 @@ public class RecordingEmailSender implements EmailSender {
             throw new EmailDeliveryException("Máy chủ thư giả đang hỏng");
         }
         sent.add(new Email(to, subject, text));
+        whileSending.run();
     }
 
     public List<Email> sent() {
@@ -38,12 +40,18 @@ public class RecordingEmailSender implements EmailSender {
         broken = true;
     }
 
+    /** Việc xảy ra trong lúc thư đang được gửi. */
+    public void whileSending(Runnable action) {
+        whileSending = action;
+    }
+
     public void repair() {
         broken = false;
     }
 
     public void reset() {
         broken = false;
+        whileSending = () -> { };
         sent.clear();
     }
 

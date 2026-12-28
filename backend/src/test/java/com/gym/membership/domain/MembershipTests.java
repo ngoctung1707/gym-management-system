@@ -84,7 +84,7 @@ class MembershipTests {
     private static Membership pending() {
         MembershipPackage chosen = new MembershipPackage(
                 new PackageTerms("Gói 3 tháng", null, 90, 1_500_000, 0, 15), NOW);
-        return Membership.register(1L, chosen, null, MembershipDates.of(TODAY, null, 90), DEADLINE, 2L, NOW);
+        return Membership.register(1L, chosen, null, null, MembershipDates.of(TODAY, null, 90), DEADLINE, 2L, NOW);
     }
 
     private static Membership in(MembershipStatus status) {

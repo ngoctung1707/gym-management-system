@@ -1,12 +1,11 @@
 package com.gym.payment.api;
 
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Null;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * @param preferredTrainerId chưa nhận: danh sách PT có từ T1-04
+ * @param preferredTrainerId {@code null} nếu hội viên không có nguyện vọng
  * @param note để trống thì thành {@code null}
  */
 record CounterPaymentRequest(
@@ -18,7 +17,7 @@ record CounterPaymentRequest(
         @Pattern(regexp = "CASH|BANK_TRANSFER", message = "Chỉ nhận tiền mặt hoặc chuyển khoản")
         String method,
 
-        @Null(message = "Chưa chọn được huấn luyện viên") Long preferredTrainerId,
+        Long preferredTrainerId,
 
         @Size(max = 500, message = "Tối đa 500 ký tự")
         @Pattern(regexp = "[\\P{Cntrl}\\n]*", message = "Có ký tự không hợp lệ")

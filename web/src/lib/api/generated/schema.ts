@@ -2400,7 +2400,10 @@ export interface paths {
         /** Danh sách PT kèm số học viên */
         get: operations["listTrainers"];
         put?: never;
-        /** Tạo tài khoản PT, gửi mật khẩu tạm qua email */
+        /**
+         * Tạo tài khoản PT, gửi mật khẩu tạm qua email
+         * @description EMAIL_UNAVAILABLE thì chưa tạo gì, gửi lại được ngay
+         */
         post: operations["createTrainer"];
         delete?: never;
         options?: never;
@@ -2416,7 +2419,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Sửa hồ sơ PT */
+        /**
+         * Sửa hồ sơ PT
+         * @description Đổi email khi PT chưa đổi mật khẩu tạm thì mật khẩu tạm mới được gửi tới email mới, mọi phiên cũ bị thu hồi. EMAIL_UNAVAILABLE thì chưa sửa gì
+         */
         put: operations["updateTrainer"];
         post?: never;
         delete?: never;
@@ -3141,7 +3147,7 @@ export interface components {
             packageId: number;
             /**
              * Format: int64
-             * @description Tới khi có danh sách PT (T1-04), giá trị khác null trả VALIDATION_FAILED
+             * @description PT mong muốn, chỉ là nguyện vọng để Admin tham khảo. PT không công khai, đã khóa hoặc gói không kèm PT thì trả VALIDATION_FAILED
              */
             preferredTrainerId?: number | null;
         };
@@ -4169,6 +4175,12 @@ export interface components {
             membershipEndDate?: string | null;
             /** Format: date */
             lastCheckInDate?: string | null;
+            /**
+             * Format: int64
+             * @description PT đang phụ trách
+             */
+            trainerId?: number | null;
+            trainerName?: string | null;
         };
         CounterMemberRequest: {
             fullName: string;
@@ -4238,6 +4250,7 @@ export interface components {
             specialties?: string | null;
             certificates?: string | null;
             experienceYears?: number | null;
+            /** @description Được nhỏ hơn số học viên hiện có; khi đó không nhận thêm */
             maxMembers: number;
             isPublic: boolean;
         };
@@ -9196,6 +9209,8 @@ export interface operations {
                 q?: string;
                 membershipStatus?: components["schemas"]["MembershipStatus"];
                 expiringInDays?: number;
+                /** @description Chỉ hội viên đang có PT này phụ trách */
+                trainerId?: number;
                 page?: components["parameters"]["Page"];
                 size?: components["parameters"]["Size"];
             };
@@ -9550,6 +9565,8 @@ export interface operations {
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: EMAIL_TAKEN, PHONE_TAKEN */
             409: components["responses"]["Problem"];
+            /** @description Mã lỗi: EMAIL_UNAVAILABLE */
+            503: components["responses"]["Problem"];
         };
     };
     updateTrainer: {
@@ -9586,6 +9603,8 @@ export interface operations {
             404: components["responses"]["Problem"];
             /** @description Mã lỗi: PHONE_TAKEN, EMAIL_TAKEN */
             409: components["responses"]["Problem"];
+            /** @description Mã lỗi: EMAIL_UNAVAILABLE */
+            503: components["responses"]["Problem"];
         };
     };
     lockTrainer: {

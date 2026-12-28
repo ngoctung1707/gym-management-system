@@ -25,6 +25,9 @@ export const packagesOnSaleQuery = queryOptions({
   queryFn: ({ signal }) => getApi().request("get", "/packages", { signal }),
 });
 
+export const memberContact = ({ memberCode, phone }: Schemas["MemberRef"]) =>
+  [memberCode, phone].filter(Boolean).join(" · ");
+
 /** Vì sao chưa bán được cho người này, `null` nếu bán được. 16–17 tuổi (`NO_LOGIN`) vẫn mua được (BR-49). */
 export function cannotSellTo({ userStatus }: MemberRow): string | null {
   switch (userStatus) {

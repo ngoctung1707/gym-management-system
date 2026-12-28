@@ -178,7 +178,6 @@ class CounterPaymentTests extends PaymentTestSupport {
         "{\"memberId\": 1, \"method\": \"CASH\"} | packageId",
         "{\"memberId\": 1, \"packageId\": 1} | method",
         "{\"memberId\": 1, \"packageId\": 1, \"method\": \"VNPAY\"} | method",
-        "{\"memberId\": 1, \"packageId\": 1, \"method\": \"CASH\", \"preferredTrainerId\": 1} | preferredTrainerId",
         "{\"memberId\": 999999999, \"packageId\": 1, \"method\": \"CASH\"} | memberId"
     })
     void duLieuSaiBaoDungTruong(String body, String field) throws Exception {
@@ -186,6 +185,27 @@ class CounterPaymentTests extends PaymentTestSupport {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.fieldErrors[0].field").value(field));
+    }
+
+    /** Ở quầy chọn được cả người không hiện công khai. */
+    @Test
+    void nhanHuanLuyenVienMongMuon() throws Exception {
+        long hidden = trainer("minh", 20);
+        jdbc.update("UPDATE trainer SET is_public = false WHERE id = ?", hidden);
+        trainer("khoa", 20);
+        long locked = jdbc.queryForObject("SELECT max(id) FROM trainer", Long.class);
+        lockAccount("khoa");
+        Person ha = member("ha");
+        long packageId = packageOf(30, PRICE, 8);
+        String body = "{\"memberId\": %d, \"packageId\": %d, \"method\": \"CASH\", \"preferredTrainerId\": %d}";
+
+        send(admin, body.formatted(ha.memberId(), packageId, locked))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("preferredTrainerId"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM payment", Integer.class)).isZero();
+
+        send(admin, body.formatted(ha.memberId(), packageId, hidden)).andExpect(status().isCreated());
+        assertThat(jdbc.queryForObject("SELECT preferred_trainer_id FROM membership", Long.class)).isEqualTo(hidden);
     }
 
     @Test

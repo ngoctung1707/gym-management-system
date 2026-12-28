@@ -178,10 +178,13 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 | `landing` | LAND | Dữ liệu công khai, yêu cầu tư vấn | `LandingService` |
 | `job` | Scheduler (A7) | Gọi các tác vụ theo lịch, ghi `job_run` | `JobRunner` |
 
-**Hai chỗ đảo chiều phụ thuộc:**
+**Các chỗ đảo chiều phụ thuộc:**
 
 - Kiosk cần hiện "buổi tập hôm nay", nhưng `checkin` không được phụ thuộc `plan`. Vì vậy `checkin` khai báo giao diện `TodaySessionProvider`, `plan` cài đặt.
 - `appointment` không biết tới `plan`. Khi lịch hẹn đổi trạng thái, nó phát sự kiện; `plan` lắng nghe và cập nhật buổi tập trong cùng transaction (BR-39).
+- `profile` cần số học viên và PT hiện tại (danh sách PT, khóa PT, `Me`, tên PT ở thẻ gói) nhưng không được phụ thuộc `appointment`: `profile` khai báo `TrainerAssignments`, `appointment` cài đặt. Lớp cài đặt không gọi `ProfileApi`, để tránh vòng bean.
+- `Me` do `identity` trả, nhưng hồ sơ nằm ở `profile`: `identity` khai báo `MemberProfiles`, `TrainerProfiles`, `profile` cài đặt. Các lớp cài đặt không gọi `IdentityApi`.
+- Gợi ý PT cần mục tiêu và ngày rảnh của hội viên: `appointment` khai báo `TrainingAvailability`, `plan` cài đặt (T1-09). Chưa có lớp cài đặt thì coi như hội viên chưa khai.
 
 **Sự kiện giữa các module**
 
@@ -426,7 +429,7 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 
 ## 9. Transaction và xử lý đồng thời
 
-**Thứ tự khóa chung: `payment` → `member` → `membership`.** Mọi thao tác đổi trạng thái gói (đăng ký, kích hoạt, hủy, quá hạn, chuyển ngày) đọc `member_id` không khóa, khóa dòng `member` bằng `ProfileApi.lockMember`, rồi mới khóa và đọc `membership` để xét trạng thái. Đi ngược thứ tự này có thể gây khóa chéo.
+**Thứ tự khóa chung: `payment` → `member` → `membership` → `trainer` → `app_user`.** Mọi thao tác đổi trạng thái gói (đăng ký, kích hoạt, hủy, quá hạn, chuyển ngày) đọc `member_id` không khóa, khóa dòng `member` bằng `ProfileApi.lockMember`, rồi mới khóa và đọc `membership` để xét trạng thái. Đi ngược thứ tự này có thể gây khóa chéo.
 
 | Tình huống | Cách xử lý |
 |---|---|
@@ -439,6 +442,10 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 | Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
 | Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |
 | Hai giao dịch cho một gói cùng được trả | Khóa `payment` rồi `member`, xét gói sau khi khóa: khoản đến sau vẫn `SUCCESS` nhưng `refund_required`, không chạm `ux_payment_success` |
+| Hai hội viên cùng giành chỗ cuối của một PT; phân công cùng lúc với khóa PT | Khóa dòng `trainer` rồi mới đếm học viên và xét trạng thái. Không bao giờ còn PT bị khóa mà có học viên |
+| Đổi PT | Ghi phân công cũ `ENDED` xuống CSDL (flush) trước khi thêm dòng `ACTIVE`, vì `ux_assignment_active` kiểm tra từng câu lệnh |
+| Khóa tài khoản cùng lúc với đăng nhập | Cả hai khóa dòng `app_user` trước khi đọc trạng thái, nên phiên vừa mở cũng bị thu hồi |
+| Gửi mật khẩu tạm | Gửi email trước, ngoài transaction, rồi mới ghi. Gửi hỏng thì chưa có gì được lưu. Khi ghi phải khóa `app_user` và xét lại `must_change_password` |
 | Gọi dịch vụ ngoài | Không gọi VNPay, Gemini, FCM, SMTP bên trong transaction. Đối soát: giành lượt hỏi, đóng transaction, hỏi VNPay, rồi mới khóa `payment` và xét lại trạng thái |
 
 ## 10. Bảo mật và quyền riêng tư

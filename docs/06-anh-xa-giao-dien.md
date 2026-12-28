@@ -70,7 +70,7 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | MB-04, MB-04s | Đăng nhập | `/login` | `login`, `refreshSession` | 1 | Nhận email hoặc SĐT. Vai trò `TRAINER` chuyển sang `/trainer/today`, `ADMIN` báo dùng bản web |
 | MB-04f | Quên mật khẩu | `/forgot-password` | `forgotPassword` | 2 | Nhập email thay cho SĐT |
 | MB-04r | Đặt lại mật khẩu | `/reset-password` | `resetPassword`, `resendOtp` | 2 |  |
-| MB-05, MB-05p, MB-05d, MB-05n | Trang chủ "Hôm nay" | `/member/home` | `getMemberHome`, `getCurrentMembership` | 1 | MB-05p: hiện dải "đang xác nhận thanh toán" khi `pending` có giao dịch `PENDING`. Ô chuỗi tuần ẩn đến đợt 3. MB-05n: tin động viên hiện như một thông báo, bỏ nút "Chọn buổi 30 phút" |
+| MB-05, MB-05p, MB-05d, MB-05n | Trang chủ "Hôm nay" | `/member/home` | `getMemberHome`, `getCurrentMembership` | 1 | MB-05p: hiện dải "đang xác nhận thanh toán" khi `pending` có giao dịch `PENDING`. Ô chuỗi tuần ẩn đến đợt 3. MB-05n: tin động viên hiện như một thông báo, bỏ nút "Chọn buổi 30 phút". Thẻ gói hiện "PT phụ trách" khi đã được phân công |
 | MB-06 | Hồ sơ tập luyện (4 bước) | `/member/training-profile` | `getTrainingProfile`, `saveTrainingProfile`, `listTrainingGoals`, `listMuscleGroups` | 1 | Thay "mấy buổi mỗi tuần" bằng **chọn ngày rảnh**. Bước 1 mục tiêu và trình độ, 2 ngày rảnh và thời lượng, 3 vùng chấn thương, 4 nhóm cơ cần cải thiện. 7 mục tiêu, Thi đấu chỉ hiện khi có PT. Chưa có chỉ số cơ thể thì chuyển sang MB-16 trước |
 | MB-07, MB-07v2 | Chọn kiểu lịch tập | `/member/plan/split` | `getSplitOptions` | 1 | Dùng bản v2. Chỉ một phương án thì bỏ qua màn này |
 | MB-08, MB-08r | Đang tạo kế hoạch | `/member/plan/generating/:id` | `requestWorkoutPlan`, `getPlanGeneration` | 1 | Hỏi trạng thái mỗi 2 giây. Các bước hiển thị là minh họa. Rời màn vẫn chạy tiếp |
@@ -155,8 +155,8 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | AD-08 | Báo cáo doanh thu | `/admin/reports/revenue` | `getRevenueReport` | 2 | Bỏ xuất Excel và hoàn tiền |
 | AD-09 | Nhập InBody, tải file | `/admin/inbody` | `uploadInBodyFile`, `listInBodyImports`, `downloadInBodyReport` | 2 |  |
 | AD-09b | Nhập InBody, xem trước | `/admin/inbody/[id]` | `getInBodyImport`, `mapInBodyRow`, `confirmInBodyImport`, `cancelInBodyImport` | 2 |  |
-| AD-10 | Phân công PT | `/admin/assignments` | `listPendingAssignments`, `assignTrainer` | 1 | Gợi ý theo số ngày rảnh trùng nhau |
-| AD-11 | Huấn luyện viên | `/admin/trainers` | `listTrainers`, `createTrainer`, `updateTrainer`, `lockTrainer`, `unlockTrainer`, `getTrainerReport` (đợt 3) | 1 | Mật khẩu tạm gửi qua **email**. Cột số buổi, tỉ lệ vắng ở đợt 3 |
+| AD-10 | Phân công PT | `/admin/assignments` | `listPendingAssignments`, `assignTrainer`, `listMembers`, `listTrainers` | 1 | Gợi ý theo số ngày rảnh trùng nhau; hội viên chưa khai thì ghi rõ, không ghi "Trùng 0 ngày". PT mong muốn được chọn sẵn, trừ khi đã khóa hoặc đủ học viên: khi đó ghi lý do. Thẻ "Đã phân công" bắt đầu bằng chọn PT hoặc tìm hội viên, không tải cả danh sách. `?trainer=<id>` mở thẳng học viên của một PT |
+| AD-11 | Huấn luyện viên | `/admin/trainers` | `listTrainers`, `createTrainer`, `updateTrainer`, `lockTrainer`, `unlockTrainer`, `getTrainerReport` (đợt 3) | 1 | Mật khẩu tạm gửi qua **email**. Khóa PT còn học viên thì có lối sang AD-10. Vào AD-10 từ màn này, menu không có mục riêng. Cột số buổi, tỉ lệ vắng ở đợt 3 |
 | AD-12 | Giao dịch | `/admin/payments` | `listPayments`, `getPayment` | 2 | Giữ bộ lọc "Cần hoàn tiền"; bỏ nút hoàn tiền và xuất Excel |
 | AD-14 | Yêu cầu tư vấn | `/admin/consultations` | `listConsultationRequests`, `updateConsultationRequest` | 3 | Bỏ tab Bảo lưu |
 | AD-15 | Khuyến mãi | `/admin/promotions` | `listPromotions`, `createPromotion`, `updatePromotion` | 3 |  |

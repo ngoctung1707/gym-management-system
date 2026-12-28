@@ -1,5 +1,6 @@
 package com.gym.membership.domain;
 
+import com.gym.membership.TrainerMembership;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -48,6 +49,17 @@ public interface MembershipRepository extends Repository<Membership, Long> {
             where m.status = com.gym.membership.MembershipStatus.PENDING_PAYMENT and m.paymentDeadline <= :now
             order by m.memberId""")
     List<Long> findMembersWithOverduePayment(Instant now);
+
+    @Query("""
+            select new com.gym.membership.TrainerMembership(
+                m.id, m.memberId, m.membershipPackage.name, m.startDate, m.preferredTrainerId)
+            from Membership m
+            where (m.status = com.gym.membership.MembershipStatus.ACTIVE
+                   or m.status = com.gym.membership.MembershipStatus.UPCOMING and m.startDate <= :date)
+              and m.endDate >= :date
+              and exists (select 1 from PtSessionBalance b where b.membershipId = m.id)
+            order by m.startDate, m.id""")
+    List<TrainerMembership> findWithTrainerOn(LocalDate date);
 
     /** Số hội viên đang dùng từng gói; gói không có ai thì không có dòng. */
     @Query("""

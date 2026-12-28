@@ -116,6 +116,8 @@ class _ActiveCard extends StatelessWidget {
           _Note(
             'Đã dùng $used/$total ngày, đến hết ${formatDate(active.endDate)}',
           ),
+          if (current.trainerName case final trainer?)
+            _Note('PT phụ trách: $trainer'),
           if (current.ptBalance case final balance?)
             _Note('Còn ${balance.available}/${balance.total} buổi PT'),
           if (current.upcoming case final next?)

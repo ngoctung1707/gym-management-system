@@ -3672,6 +3672,11 @@ paths:
         in: query
         required: false
         schema: {type: integer}
+      - name: trainerId
+        in: query
+        required: false
+        description: Chỉ hội viên đang có PT này phụ trách
+        schema: {type: integer, format: int64}
       - {$ref: '#/components/parameters/Page'}
       - {$ref: '#/components/parameters/Size'}
       responses:
@@ -3936,6 +3941,7 @@ paths:
       tags: [Quản trị hội viên và PT]
       operationId: createTrainer
       summary: Tạo tài khoản PT, gửi mật khẩu tạm qua email
+      description: EMAIL_UNAVAILABLE thì chưa tạo gì, gửi lại được ngay
       x-use-cases: [UC-ADM-02]
       x-wave: 1
       x-permission: trainer:manage
@@ -3954,11 +3960,13 @@ paths:
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: EMAIL_TAKEN, PHONE_TAKEN'}
+        '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: EMAIL_UNAVAILABLE'}
   /admin/trainers/{id}:
     put:
       tags: [Quản trị hội viên và PT]
       operationId: updateTrainer
       summary: Sửa hồ sơ PT
+      description: 'Đổi email khi PT chưa đổi mật khẩu tạm thì mật khẩu tạm mới được gửi tới email mới, mọi phiên cũ bị thu hồi. EMAIL_UNAVAILABLE thì chưa sửa gì'
       x-use-cases: [UC-ADM-02]
       x-wave: 1
       x-permission: trainer:manage
@@ -3983,6 +3991,7 @@ paths:
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
         '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PHONE_TAKEN, EMAIL_TAKEN'}
+        '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: EMAIL_UNAVAILABLE'}
   /admin/trainers/{id}/lock:
     post:
       tags: [Quản trị hội viên và PT]
@@ -5101,7 +5110,7 @@ components:
         preferredTrainerId:
           type: [integer, 'null']
           format: int64
-          description: Tới khi có danh sách PT (T1-04), giá trị khác null trả VALIDATION_FAILED
+          description: PT mong muốn, chỉ là nguyện vọng để Admin tham khảo. PT không công khai, đã khóa hoặc gói không kèm PT thì trả VALIDATION_FAILED
     Membership:
       type: object
       required: [id, package, status, price, startDate, endDate, createdAt]
@@ -6630,6 +6639,12 @@ components:
         lastCheckInDate:
           type: [string, 'null']
           format: date
+        trainerId:
+          type: [integer, 'null']
+          format: int64
+          description: PT đang phụ trách
+        trainerName:
+          type: [string, 'null']
     CounterMemberRequest:
       type: object
       required: [fullName, phone, gender, dateOfBirth]
@@ -6729,18 +6744,23 @@ components:
       type: object
       required: [fullName, email, phone, maxMembers, isPublic]
       properties:
-        fullName: {type: string}
-        email: {type: string}
-        phone: {type: string}
+        fullName: {type: string, maxLength: 120}
+        email: {type: string, maxLength: 160}
+        phone: {type: string, maxLength: 20}
         bio:
           type: [string, 'null']
+          maxLength: 2000
         specialties:
           type: [string, 'null']
+          maxLength: 255
         certificates:
           type: [string, 'null']
+          maxLength: 2000
         experienceYears:
           type: [integer, 'null']
-        maxMembers: {type: integer}
+          minimum: 0
+          maximum: 60
+        maxMembers: {type: integer, minimum: 1, maximum: 200, description: Được nhỏ hơn số học viên hiện có; khi đó không nhận thêm}
         isPublic: {type: boolean}
     PendingAssignment:
       type: object

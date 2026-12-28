@@ -5,10 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.gym.job.domain.JobStatus;
 import com.gym.membership.MembershipTestSupport;
 import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-/** UC-PKG-08, phần trạng thái gói. */
+/** UC-PKG-08, phần trạng thái gói và phân công PT. */
 class MembershipJobTests extends MembershipTestSupport {
 
     private static final LocalDate TOMORROW = TODAY.plusDays(1);
@@ -57,6 +58,62 @@ class MembershipJobTests extends MembershipTestSupport {
         events.reset();
         assertThat(run("membershipRollover", TOMORROW).processedCount()).isOne();
         assertThat(statusOf(first)).isEqualTo("EXPIRED");
+    }
+
+    @Test
+    void goiHetHanThiPhanCongKetThucCungNgay() throws Exception {
+        long packageId = packageOf(30, 500_000, 8);
+        long minh = trainer("minh", 20);
+        Person ha = member("ha");
+        Person an = member("an");
+        long ending = assignment(ha, minh, membership(ha, packageId, "ACTIVE", TODAY.minusDays(29), TODAY));
+        long running = assignment(an, minh, membership(an, packageId, "ACTIVE", TODAY, TODAY.plusDays(29)));
+
+        assertThat(run("membershipRollover", TOMORROW).processedCount()).isOne();
+
+        assertThat(assignmentStatus(ending)).isEqualTo("ENDED");
+        assertThat(jdbc.queryForObject("SELECT end_date FROM trainer_assignment WHERE id = ?", LocalDate.class, ending))
+                .isEqualTo(TODAY);
+        assertThat(assignmentStatus(running)).isEqualTo("ACTIVE");
+        assertThat(run("membershipRollover", TOMORROW).processedCount()).isZero();
+    }
+
+    /** Gói đã {@code EXPIRED} từ trước nên không còn sự kiện nào được phát. */
+    @Test
+    void phanCongQuaHanKhongCoSuKienVanDuocDong() throws Exception {
+        long minh = trainer("minh", 20);
+        Person ha = member("ha");
+        long old = assignment(ha, minh,
+                membership(ha, packageOf(30, 500_000, 8), "EXPIRED", TODAY.minusDays(40), TODAY.minusDays(11)));
+
+        assertThat(run("membershipRollover", TODAY).processedCount()).isOne();
+        assertThat(assignmentStatus(old)).isEqualTo("ENDED");
+    }
+
+    /** Bước chuyển gói lỗi ở một người: bước đóng phân công vẫn chạy cho mọi người, người lỗi chỉ đếm một lần. */
+    @Test
+    void loiChuyenGoiKhongBoQuaBuocDongPhanCong() throws Exception {
+        long packageId = packageOf(30, 500_000, 8);
+        long minh = trainer("minh", 20);
+        Person ha = member("ha");
+        Person an = member("an");
+        long failing = membership(ha, packageId, "ACTIVE", TODAY.minusDays(29), TODAY);
+        long haAssignment = assignment(ha, minh, failing);
+        long anAssignment = assignment(an, minh, membership(an, packageId, "EXPIRED", TODAY.minusDays(29), TODAY));
+        events.failFor(ha.memberId());
+
+        assertThat(run("membershipRollover", TOMORROW).failedCount()).isOne();
+
+        assertThat(statusOf(failing)).isEqualTo("ACTIVE");
+        assertThat(assignmentStatus(haAssignment)).isEqualTo("ENDED");
+        assertThat(assignmentStatus(anAssignment)).isEqualTo("ENDED");
+    }
+
+    @Test
+    void nguoiLoiOCaHaiBuocChiDemMotLan() {
+        JobResult both = new JobResult(2, List.of(1L, 2L)).and(new JobResult(3, List.of(2L, 3L)));
+
+        assertThat(both).isEqualTo(new JobResult(5, List.of(1L, 2L, 3L)));
     }
 
     /** Hạn thanh toán theo giờ hiện tại, ngày nghiệp vụ truyền vào không có tác dụng. */

@@ -110,6 +110,27 @@ class MemberDirectoryTests extends MembershipTestSupport {
         assertThat(codes("q", "HV-")).containsExactly("HV-CHUA", "HV-0", "HV-7", "HV-8");
     }
 
+    /** Chỉ tính phân công còn hiệu lực hôm nay. */
+    @Test
+    void locTheoHuanLuyenVienDangPhuTrach() throws Exception {
+        long minh = trainer("minh", 20);
+        long lan = trainer("lan", 20);
+        Person ha = member("ha");
+        named(ha, "Hà", "HV-HA", null);
+        assignment(ha, minh, membership(ha, packageId, "ACTIVE", TODAY, TODAY.plusDays(29)));
+        Person old = member("cu");
+        named(old, "Cũ", "HV-CU", null);
+        assignment(old, minh, membership(old, packageId, "ACTIVE", TODAY.minusDays(30), TODAY.minusDays(1)));
+
+        search("trainerId", Long.toString(minh))
+                .andExpect(jsonPath("$.totalItems").value(1))
+                .andExpect(jsonPath("$.items[0].member.memberCode").value("HV-HA"))
+                .andExpect(jsonPath("$.items[0].trainerId").value(minh))
+                .andExpect(jsonPath("$.items[0].trainerName").value("minh"));
+        assertThat(codes("trainerId", Long.toString(lan))).isEmpty();
+        search("q", "HV-CU").andExpect(jsonPath("$.items[0].trainerId").value(nullValue()));
+    }
+
     @Test
     void phanTrang() throws Exception {
         for (String name : List.of("c", "a", "b")) {

@@ -7,6 +7,7 @@ import com.gym.membership.MembershipActivated;
 import com.gym.membership.MembershipApi;
 import com.gym.membership.MembershipInfo;
 import com.gym.membership.MembershipStatus;
+import com.gym.membership.TrainerMembership;
 import com.gym.membership.domain.Membership;
 import com.gym.membership.domain.MembershipDates;
 import com.gym.membership.domain.MembershipPackage;
@@ -39,6 +40,7 @@ class MembershipLifecycle implements MembershipApi {
     private final MembershipPackageRepository packages;
     private final PtSessionBalanceRepository balances;
     private final MembershipTransitions transitions;
+    private final PreferredTrainer preferredTrainer;
     private final ProfileApi profiles;
     private final GymCalendar calendar;
     private final ApplicationEventPublisher events;
@@ -49,6 +51,7 @@ class MembershipLifecycle implements MembershipApi {
             MembershipPackageRepository packages,
             PtSessionBalanceRepository balances,
             MembershipTransitions transitions,
+            PreferredTrainer preferredTrainer,
             ProfileApi profiles,
             GymCalendar calendar,
             ApplicationEventPublisher events,
@@ -57,6 +60,7 @@ class MembershipLifecycle implements MembershipApi {
         this.packages = packages;
         this.balances = balances;
         this.transitions = transitions;
+        this.preferredTrainer = preferredTrainer;
         this.profiles = profiles;
         this.calendar = calendar;
         this.events = events;
@@ -101,7 +105,7 @@ class MembershipLifecycle implements MembershipApi {
 
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
-    public CounterSale sellAtCounter(long memberId, long packageId, long soldById) {
+    public CounterSale sellAtCounter(long memberId, long packageId, Long preferredTrainerId, long soldById) {
         profiles.lockMember(memberId);
         LocalDate today = calendar.today();
         transitions.advance(memberId, today);
@@ -112,6 +116,7 @@ class MembershipLifecycle implements MembershipApi {
         if (chosen.includesTrainer() && !profiles.findMember(memberId).orElseThrow().appEligible()) {
             throw new BusinessException(ErrorCode.PT_PACKAGE_NOT_ALLOWED);
         }
+        preferredTrainer.check(preferredTrainerId, chosen, false);
         List<Membership> open = memberships.lockOpen(memberId);
         if (open.stream().anyMatch(m -> m.status() == MembershipStatus.UPCOMING)) {
             throw new BusinessException(ErrorCode.UPCOMING_MEMBERSHIP_EXISTS);
@@ -129,7 +134,14 @@ class MembershipLifecycle implements MembershipApi {
         MembershipDates dates =
                 MembershipDates.of(today, current == null ? null : current.endDate(), chosen.terms().durationDays());
         Membership sold = Membership.register(
-                memberId, chosen, current == null ? null : current.id(), dates, null, soldById, now);
+                memberId,
+                chosen,
+                current == null ? null : current.id(),
+                preferredTrainerId,
+                dates,
+                null,
+                soldById,
+                now);
         sold.activate(dates, now);
         memberships.save(sold);
         if (chosen.includesTrainer()) {
@@ -169,6 +181,29 @@ class MembershipLifecycle implements MembershipApi {
                 membership.previousId(),
                 membership.cancelReason(),
                 membership.createdAt());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<MembershipInfo> lockActive(long memberId) {
+        profiles.lockMember(memberId);
+        transitions.advance(memberId, calendar.today());
+        return memberships.lockOpen(memberId).stream()
+                .filter(m -> m.status() == MembershipStatus.ACTIVE)
+                .findFirst()
+                .map(MembershipLifecycle::infoOf);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean includesTrainer(long membershipId) {
+        return balances.existsByMembershipId(membershipId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TrainerMembership> withTrainerOn(LocalDate date) {
+        return memberships.findWithTrainerOn(date);
     }
 
     @Override

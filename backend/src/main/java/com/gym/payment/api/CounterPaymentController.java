@@ -30,6 +30,7 @@ class CounterPaymentController {
                 current.userId(),
                 request.memberId(),
                 request.packageId(),
+                request.preferredTrainerId(),
                 PaymentMethod.valueOf(request.method()),
                 request.note()));
     }

@@ -72,6 +72,22 @@ public class User {
         return user;
     }
 
+    /** Huấn luyện viên do Admin tạo: mật khẩu tạm gửi qua email, phải đổi ở lần đăng nhập đầu. */
+    public static User trainer(
+            Role role, String fullName, String email, String phone, String passwordHash, Instant now) {
+        User user = new User();
+        user.role = role;
+        user.fullName = fullName;
+        user.email = email;
+        user.phone = phone;
+        user.passwordHash = passwordHash;
+        user.status = UserStatus.ACTIVE;
+        user.mustChangePassword = true;
+        user.createdAt = now;
+        user.updatedAt = now;
+        return user;
+    }
+
     public boolean canLogin() {
         return status == UserStatus.ACTIVE && hasUsablePassword();
     }
@@ -97,6 +113,42 @@ public class User {
         passwordHash = newPasswordHash;
         mustChangePassword = false;
         updatedAt = now;
+    }
+
+    /** Mật khẩu do hệ thống đặt, chủ tài khoản phải đổi ở lần đăng nhập kế tiếp. */
+    public void resetPassword(String temporaryPasswordHash, Instant now) {
+        passwordHash = temporaryPasswordHash;
+        mustChangePassword = true;
+        updatedAt = now;
+    }
+
+    public void updateDetails(String newFullName, String newEmail, String newPhone, Instant now) {
+        fullName = newFullName;
+        email = newEmail;
+        phone = newPhone;
+        updatedAt = now;
+    }
+
+    /** Trả {@code false} khi đã khóa từ trước. */
+    public boolean lock(Instant now) {
+        return move(UserStatus.ACTIVE, UserStatus.LOCKED, now);
+    }
+
+    /** Trả {@code false} khi không bị khóa. */
+    public boolean unlock(Instant now) {
+        return move(UserStatus.LOCKED, UserStatus.ACTIVE, now);
+    }
+
+    private boolean move(UserStatus from, UserStatus to, Instant now) {
+        if (status == to) {
+            return false;
+        }
+        if (status != from) {
+            throw new IllegalStateException("Tài khoản đang ở trạng thái " + status);
+        }
+        status = to;
+        updatedAt = now;
+        return true;
     }
 
     public Long id() {

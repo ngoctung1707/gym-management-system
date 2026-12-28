@@ -24,14 +24,27 @@ public interface MembershipApi {
      * Bán gói tại quầy: có hiệu lực ngay hoặc nối tiếp gói đang dùng (BR-01). Gói đang chờ thanh toán trên ứng dụng bị
      * hủy. Chạy trong transaction của nơi gọi, đã kiểm tra hội viên tồn tại.
      *
+     * @param preferredTrainerId {@code null} nếu hội viên không có nguyện vọng
      * @throws com.gym.config.BusinessException {@code PACKAGE_UNAVAILABLE}, {@code UPCOMING_MEMBERSHIP_EXISTS}, hoặc
      *         {@code PT_PACKAGE_NOT_ALLOWED} khi hội viên dưới 18 tuổi mua gói kèm PT (BR-49)
      */
-    CounterSale sellAtCounter(long memberId, long packageId, long soldById);
+    CounterSale sellAtCounter(long memberId, long packageId, Long preferredTrainerId, long soldById);
 
     /** @param cancelledMembershipId gói chờ thanh toán vừa bị hủy, {@code null} nếu không có */
     record CounterSale(MembershipInfo membership, Long cancelledMembershipId) {
     }
+
+    /**
+     * Khóa hội viên, chuyển trạng thái gói tới hôm nay rồi trả gói đang hiệu lực. Tác vụ chuyển ngày có thể chưa chạy tới
+     * người này. Chạy trong transaction của nơi gọi, đã kiểm tra hội viên tồn tại.
+     */
+    Optional<MembershipInfo> lockActive(long memberId);
+
+    /** Theo số buổi PT giữ lúc đăng ký, không theo gói đang bán: Admin có thể đã sửa gói sau đó. */
+    boolean includesTrainer(long membershipId);
+
+    /** Các gói kèm PT có hiệu lực vào {@code date}, kể cả gói nối tiếp vừa tới ngày. Gói bắt đầu trước thì đứng trước. */
+    List<TrainerMembership> withTrainerOn(LocalDate date);
 
     /** Hội viên có gói phải đổi trạng thái khi sang {@code date}. */
     List<Long> membersToRollOver(LocalDate date);

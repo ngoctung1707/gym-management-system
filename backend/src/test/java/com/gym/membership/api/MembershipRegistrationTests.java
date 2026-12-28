@@ -112,11 +112,19 @@ class MembershipRegistrationTests extends MembershipTestSupport {
     }
 
     @Test
-    void chuaNhanHuanLuyenVienMongMuon() throws Exception {
+    void chiNhanHuanLuyenVienMongMuonHopLe() throws Exception {
         Person ha = member("ha");
         long packageId = packageOf(30, 500_000, 8);
+        long hidden = trainer("an", 20);
+        jdbc.update("UPDATE trainer SET is_public = false WHERE id = ?", hidden);
+        long locked = trainer("khoa", 20);
+        lockAccount("khoa");
 
-        send(ha, "{\"packageId\": " + packageId + ", \"preferredTrainerId\": 1}", "preferredTrainerId");
+        for (long trainerId : List.of(hidden, locked, 999_999_999L)) {
+            send(ha, "{\"packageId\": " + packageId + ", \"preferredTrainerId\": " + trainerId + "}", "preferredTrainerId");
+        }
+        send(ha, "{\"packageId\": " + packageOf(30, 500_000, 0) + ", \"preferredTrainerId\": " + trainer("lan", 20) + "}",
+                "preferredTrainerId");
         send(ha, "{}", "packageId");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM membership", Integer.class)).isZero();
 
@@ -124,6 +132,19 @@ class MembershipRegistrationTests extends MembershipTestSupport {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"packageId\": " + packageId + ", \"preferredTrainerId\": null}"))
                 .andExpect(status().isCreated());
+    }
+
+    @Test
+    void luuNguyenVongNhungKhongTuPhanCong() throws Exception {
+        long minh = trainer("minh", 20);
+
+        mockMvc.perform(post("/api/me/memberships").header("Authorization", member("ha").bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"packageId\": " + packageOf(30, 500_000, 8) + ", \"preferredTrainerId\": " + minh + "}"))
+                .andExpect(status().isCreated());
+
+        assertThat(jdbc.queryForObject("SELECT preferred_trainer_id FROM membership", Long.class)).isEqualTo(minh);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM trainer_assignment", Integer.class)).isZero();
     }
 
     private void send(Person person, String body, String wrongField) throws Exception {
