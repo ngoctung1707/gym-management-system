@@ -21,8 +21,23 @@ abstract final class Routes {
   static String memberPackage(int id) => '$memberPackages/$id';
   static String memberCheckout(int membershipId) =>
       '/member/checkout/$membershipId';
+  static String memberPayment(String transactionRef) =>
+      '/member/payment/$transactionRef';
   static const trainerToday = '/trainer/today';
 }
+
+/// Dạng của mọi mã giao dịch. Mã trong liên kết là do bên ngoài đưa vào.
+final _transactionRef = RegExp(r'^[A-Za-z0-9-]{1,40}$');
+
+bool isTransactionRef(String text) => _transactionRef.hasMatch(text);
+
+/// Màn ứng với liên kết `gym://payment/<mã>` mà trang quay về từ VNPay mở, `null` nếu không phải liên kết đó.
+String? paymentLinkOf(Uri link) => switch (link) {
+  Uri(scheme: 'gym', host: 'payment', pathSegments: [final ref])
+      when isTransactionRef(ref) =>
+    Routes.memberPayment(ref),
+  _ => null,
+};
 
 /// Các màn dành cho người chưa đăng nhập.
 const _signedOutPaths = {

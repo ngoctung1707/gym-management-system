@@ -1,16 +1,26 @@
 package com.gym.membership.application;
 
+import com.gym.config.BusinessException;
+import com.gym.config.ErrorCode;
 import com.gym.config.GymCalendar;
 import com.gym.membership.MembershipActivated;
 import com.gym.membership.MembershipApi;
+import com.gym.membership.MembershipInfo;
+import com.gym.membership.MembershipStatus;
 import com.gym.membership.domain.Membership;
 import com.gym.membership.domain.MembershipDates;
+import com.gym.membership.domain.MembershipPackage;
+import com.gym.membership.domain.MembershipPackageRepository;
 import com.gym.membership.domain.MembershipRepository;
-import com.gym.membership.domain.MembershipStatus;
+import com.gym.membership.domain.PackageTerms;
+import com.gym.membership.domain.PtSessionBalance;
+import com.gym.membership.domain.PtSessionBalanceRepository;
 import com.gym.profile.ProfileApi;
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -23,7 +33,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class MembershipLifecycle implements MembershipApi {
 
+    private static final String REPLACED_AT_COUNTER = "Đã mua gói tại quầy";
+
     private final MembershipRepository memberships;
+    private final MembershipPackageRepository packages;
+    private final PtSessionBalanceRepository balances;
     private final MembershipTransitions transitions;
     private final ProfileApi profiles;
     private final GymCalendar calendar;
@@ -32,12 +46,16 @@ class MembershipLifecycle implements MembershipApi {
 
     MembershipLifecycle(
             MembershipRepository memberships,
+            MembershipPackageRepository packages,
+            PtSessionBalanceRepository balances,
             MembershipTransitions transitions,
             ProfileApi profiles,
             GymCalendar calendar,
             ApplicationEventPublisher events,
             Clock clock) {
         this.memberships = memberships;
+        this.packages = packages;
+        this.balances = balances;
         this.transitions = transitions;
         this.profiles = profiles;
         this.calendar = calendar;
@@ -65,10 +83,92 @@ class MembershipLifecycle implements MembershipApi {
                 open.stream().filter(Membership::isCurrent).map(Membership::endDate).findFirst().orElse(null);
         paid.activate(MembershipDates.of(today, currentEnd, paid.durationDays()), clock.instant());
         memberships.flush();
-        if (paid.status() == MembershipStatus.ACTIVE) {
-            events.publishEvent(new MembershipActivated(memberId, paid.id(), paid.startDate(), paid.endDate()));
-        }
+        publishIfActive(paid);
         return true;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<MembershipInfo> find(long membershipId) {
+        return memberships.findById(membershipId).map(MembershipLifecycle::infoOf);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long memberOf(long membershipId) {
+        return memberships.findMemberId(membershipId).orElseThrow();
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public CounterSale sellAtCounter(long memberId, long packageId, long soldById) {
+        profiles.lockMember(memberId);
+        LocalDate today = calendar.today();
+        transitions.advance(memberId, today);
+
+        MembershipPackage chosen = packages.findById(packageId)
+                .filter(MembershipPackage::isOnSale)
+                .orElseThrow(() -> new BusinessException(ErrorCode.PACKAGE_UNAVAILABLE));
+        if (chosen.includesTrainer() && !profiles.findMember(memberId).orElseThrow().appEligible()) {
+            throw new BusinessException(ErrorCode.PT_PACKAGE_NOT_ALLOWED);
+        }
+        List<Membership> open = memberships.lockOpen(memberId);
+        if (open.stream().anyMatch(m -> m.status() == MembershipStatus.UPCOMING)) {
+            throw new BusinessException(ErrorCode.UPCOMING_MEMBERSHIP_EXISTS);
+        }
+        Instant now = clock.instant();
+        Membership pending = open.stream()
+                .filter(m -> m.status() == MembershipStatus.PENDING_PAYMENT)
+                .findFirst()
+                .orElse(null);
+        if (pending != null) {
+            pending.cancel(REPLACED_AT_COUNTER, now);
+        }
+
+        Membership current = open.stream().filter(Membership::isCurrent).findFirst().orElse(null);
+        MembershipDates dates =
+                MembershipDates.of(today, current == null ? null : current.endDate(), chosen.terms().durationDays());
+        Membership sold = Membership.register(
+                memberId, chosen, current == null ? null : current.id(), dates, null, soldById, now);
+        sold.activate(dates, now);
+        memberships.save(sold);
+        if (chosen.includesTrainer()) {
+            balances.save(new PtSessionBalance(sold.id(), chosen.terms().ptSessionCount()));
+        }
+        memberships.flush();
+        publishIfActive(sold);
+        return new CounterSale(infoOf(sold), pending == null ? null : pending.id());
+    }
+
+    private void publishIfActive(Membership paid) {
+        if (paid.status() == MembershipStatus.ACTIVE) {
+            events.publishEvent(
+                    new MembershipActivated(paid.memberId(), paid.id(), paid.startDate(), paid.endDate()));
+        }
+    }
+
+    /** Gọi trong transaction: nội dung gói được nạp khi cần. */
+    private static MembershipInfo infoOf(Membership membership) {
+        PackageTerms terms = membership.membershipPackage().terms();
+        return new MembershipInfo(
+                membership.id(),
+                membership.memberId(),
+                new MembershipInfo.PackageInfo(
+                        membership.membershipPackage().id(),
+                        terms.name(),
+                        terms.description(),
+                        terms.durationDays(),
+                        terms.price(),
+                        terms.ptSessionCount(),
+                        terms.maxFreezeDays()),
+                membership.status(),
+                membership.price(),
+                membership.startDate(),
+                membership.endDate(),
+                membership.paymentDeadline(),
+                membership.previousId(),
+                membership.cancelReason(),
+                membership.createdAt());
     }
 
     @Override

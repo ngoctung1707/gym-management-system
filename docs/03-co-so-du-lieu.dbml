@@ -261,9 +261,12 @@ Table "payment" {
   "expires_at" timestamptz
   "paid_at" timestamptz
   "created_at" timestamptz [not null, default: `now()`]
+  "gateway_created_at" timestamptz [note: 'V5. vnp_CreateDate đã gửi, theo giờ thật; querydr đòi đúng giá trị này']
+  "gateway_checked_at" timestamptz [note: 'V5. Lần gần nhất hỏi VNPay, theo giờ thật']
 
   Checks {
     `method = 'VNPAY' OR recorded_by_id IS NOT NULL` [name: 'ck_payment_counter']
+    `status <> 'PENDING' OR gateway_created_at IS NOT NULL` [name: 'ck_payment_gateway_time']
   }
 
   Indexes {

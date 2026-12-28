@@ -297,12 +297,21 @@ bột    = tròn((calo × 75 % − đạm × 4) ÷ 4)        # tính từ 25 % c
 | Không có `transactionRef` | 01 | Không đổi gì |
 | Sai số tiền | 04 | Ghi log cảnh báo |
 | `Payment` đã `SUCCESS` hoặc `REFUNDED` | 02 | Không đổi gì |
+| Cổng báo chưa xong (`vnp_TransactionStatus = 01`) | 00 | Giữ `PENDING`, đối soát hỏi tiếp |
 | Cổng báo thất bại | 00 | `PENDING → FAILED` (đã `FAILED` thì trả 02) |
 | Thành công, `Membership` còn `PENDING_PAYMENT` | 00 | `SUCCESS` và kích hoạt gói |
 | Thành công, `Membership` ở trạng thái khác | 00 | `SUCCESS`, `refundRequired = true`, báo Admin |
 | Lỗi ngoài dự kiến | 99 | Hoàn tác transaction, VNPay sẽ gửi lại |
 
-Đối soát chủ động (`querydr`) dùng chung bảng này.
+`FAILED` không phải trạng thái cuối: VNPay báo thành công muộn thì vẫn xét như `PENDING`. Chỉ coi là **thành công** khi cả `vnp_ResponseCode` và `vnp_TransactionStatus` bằng `00`. Trạng thái `04`, `07` (khách có thể đã bị trừ tiền) là thất bại kèm cảnh báo và `AuditLog`.
+
+**Đối soát chủ động** (`querydr`) dùng chung bảng này, thêm các quy tắc:
+
+- Mọi mốc theo giờ thật. Hỏi khi `PENDING` quá 5 phút **hoặc** link đã hết hạn; ứng dụng đang mở `getMyPayment` thì hỏi từ giây thứ 30. Hai lần hỏi cách nhau ít nhất 30 giây, `vnp_RequestId` mới mỗi lần.
+- Link hết hạn trước gói 90 giây. Gói còn dưới 2,5 phút thì không tạo giao dịch nữa.
+- `vnp_ResponseCode = 00` chỉ nghĩa là hỏi được; đã trả tiền hay chưa nằm ở `vnp_TransactionStatus`.
+- Chưa trả (`01`) hoặc không có giao dịch (`91`): sau khi link hết hạn 3 phút mới chuyển `FAILED`.
+- Lỗi khi hỏi (`94`, `97`, `99`, quá thời gian, sai chữ ký): giữ `PENDING`, hỏi lại sau.
 
 **Mã QR** (đợt 3): `GYM1.{mã hội viên}.{khung}.{16 ký tự đầu của HMAC-SHA256 dạng hex}`, khung = giây Unix ÷ 30. Chấp nhận lệch một khung.
 

@@ -225,6 +225,22 @@ class ApiClient {
     decode: objectOf(Membership.fromJson),
   );
 
+  Future<PaymentCheckout> createPayment(int membershipId) => request(
+    'POST',
+    '/me/payments',
+    body: CreatePaymentRequest(
+      membershipId: membershipId,
+      method: CreatePaymentRequestMethod.vnpay,
+    ).toJson(),
+    decode: objectOf(PaymentCheckout.fromJson),
+  );
+
+  Future<PaymentDetail> getMyPayment(String transactionRef) => request(
+    'GET',
+    '/me/payments/${Uri.encodeComponent(transactionRef)}',
+    decode: objectOf(PaymentDetail.fromJson),
+  );
+
   bool get _signedOut => session.state.value is SignedOut;
 
   /// Gửi bằng access token hiện tại; bị từ chối vì token hết hạn thì đợi token mới rồi gửi lại đúng một lần. [exclusive]

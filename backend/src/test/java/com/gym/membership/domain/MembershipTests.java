@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.gym.config.IllegalStateTransitionException;
+import com.gym.membership.MembershipStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;

@@ -14,12 +14,14 @@ import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_toast.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/state_block.dart';
+import '../../../core/widgets/form_error.dart';
+import '../../payment/payment_providers.dart';
 import '../membership_providers.dart';
 
 /// Hết giờ mà backend chưa hủy gói thì hỏi lại sau mỗi khoảng này.
 const _recheckSeconds = 10;
 
-/// MB-20, phần gói đang chờ. Nút thanh toán làm ở T1-03.
+/// MB-20, MB-20x.
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({super.key, required this.membershipId});
 
@@ -31,9 +33,52 @@ class CheckoutScreen extends ConsumerStatefulWidget {
 
 class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   bool _cancelling = false;
+  bool _paying = false;
+
+  /// Backend báo gói còn quá ít thời gian để kịp trả tiền.
+  bool _tooLate = false;
+
+  Future<void> _pay(Membership membership) async {
+    if (_paying || _cancelling) {
+      return;
+    }
+    setState(() => _paying = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final transactionRef = await ref
+          .read(paymentActionsProvider)
+          .pay(membership.id);
+      if (!mounted) {
+        return;
+      }
+      if (transactionRef != null) {
+        context.go(Routes.memberPayment(transactionRef));
+      } else {
+        showToast(
+          messenger,
+          ToastKind.error,
+          'Không mở được trình duyệt để thanh toán',
+        );
+      }
+    } on ApiException catch (error) {
+      if (!mounted) {
+        return;
+      }
+      if (error.meta['reason'] == 'NOT_ENOUGH_TIME') {
+        setState(() => _tooLate = true);
+      } else {
+        showToast(messenger, ToastKind.error, describeError(error));
+        _reload();
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _paying = false);
+      }
+    }
+  }
 
   Future<void> _cancel(Membership membership) async {
-    if (_cancelling) {
+    if (_cancelling || _paying) {
       return;
     }
     final confirmed = await showDialog<bool>(
@@ -139,6 +184,22 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             }
           },
         ),
+      if (_tooLate)
+        const FormErrorBox(
+          'Không còn đủ thời gian để thanh toán gói này. Bạn hãy hủy gói rồi đăng ký lại.',
+        )
+      else ...[
+        AppButton(
+          label: 'Thanh toán ${formatMoney(membership.price)}',
+          loading: _paying,
+          onPressed: () => _pay(membership),
+        ),
+        Text(
+          'Trang của VNPay mở trong trình duyệt. Trả tiền xong hãy quay lại ứng dụng.',
+          style: AppText.bodyM.copyWith(color: AppColors.textSecondary),
+          textAlign: TextAlign.center,
+        ),
+      ],
       AppButton(
         label: 'Hủy gói đang chờ',
         style: AppButtonStyle.secondary,

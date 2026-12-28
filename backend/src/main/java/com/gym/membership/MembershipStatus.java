@@ -1,4 +1,4 @@
-package com.gym.membership.domain;
+package com.gym.membership;
 
 public enum MembershipStatus {
     PENDING_PAYMENT,

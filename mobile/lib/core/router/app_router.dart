@@ -17,22 +17,49 @@ import '../../features/home/presentation/member_shell.dart';
 import '../../features/membership/presentation/checkout_screen.dart';
 import '../../features/membership/presentation/package_detail_screen.dart';
 import '../../features/membership/presentation/packages_screen.dart';
+import '../../features/payment/presentation/payment_screen.dart';
+import '../api/api.dart';
 import '../session/session_providers.dart';
 import '../widgets/app_button.dart';
 import '../widgets/state_block.dart';
 import 'redirect.dart';
 
+/// Địa chỉ mở đầu tiên. Ứng dụng được mở bằng liên kết thì là liên kết đó, xem `main.dart`.
+final firstLocationProvider = Provider<String>((ref) => Routes.start);
+
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ref.watch(apiClientProvider).session;
   final passwordFlag = ref.watch(passwordChangeFlagProvider);
+  String? waitingLink;
+
+  String? redirect(Uri uri) {
+    final state = session.state.value;
+    final link = paymentLinkOf(uri);
+    if (state is SessionUnknown) {
+      waitingLink = link ?? waitingLink;
+    }
+    // Liên kết mở lúc chưa khôi phục xong phiên thì đi tiếp khi đã biết là ai.
+    final resumed = state is SignedIn && uri.path == Routes.start
+        ? waitingLink
+        : null;
+    if (state is! SessionUnknown) {
+      waitingLink = null;
+    }
+    final target = link ?? resumed;
+    return redirectFor(
+          state: state,
+          mustChangePassword: passwordFlag.value,
+          path: target ?? uri.path,
+        ) ??
+        target;
+  }
+
   final router = GoRouter(
-    initialLocation: Routes.start,
+    initialLocation: ref.watch(firstLocationProvider),
+    // Không để go_router tự đọc: thay phiên là tạo lại bộ điều hướng, liên kết cũ sẽ bị mở lại cho người sau.
+    overridePlatformDefaultLocation: true,
     refreshListenable: Listenable.merge([session.state, passwordFlag]),
-    redirect: (_, state) => redirectFor(
-      state: session.state.value,
-      mustChangePassword: passwordFlag.value,
-      path: state.uri.path,
-    ),
+    redirect: (_, state) => redirect(state.uri),
     errorBuilder: (_, _) => const _NotFoundScreen(),
     routes: [
       GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
@@ -82,6 +109,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/member/checkout/:membershipId',
         builder: (_, state) => switch (_idOf(state, 'membershipId')) {
           final id? => CheckoutScreen(membershipId: id),
+          _ => const _NotFoundScreen(),
+        },
+      ),
+      GoRoute(
+        path: '/member/payment/:ref',
+        builder: (_, state) => switch (state.pathParameters['ref']) {
+          final ref? when isTransactionRef(ref) => PaymentScreen(
+            key: ValueKey(ref),
+            transactionRef: ref,
+          ),
           _ => const _NotFoundScreen(),
         },
       ),

@@ -22,6 +22,7 @@ import org.junit.jupiter.api.Test;
 class VnpayGatewayLiveTests {
 
     private static final String PAY_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
+    private static final String QUERY_URL = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
 
     @Test
     void backendDangChayNhanDungKhoa() throws Exception {
@@ -44,14 +45,29 @@ class VnpayGatewayLiveTests {
     /** Ghi URL ra tệp thay vì in, vì URL chứa giá trị trong {@code .env}. */
     @Test
     void taoUrlThanhToan() throws Exception {
-        VnpayGatewayAdapter gateway = new VnpayGatewayAdapter(
-                new RealTime(), PAY_URL, LiveReport.env("VNPAY_TMN_CODE"), LiveReport.env("VNPAY_HASH_SECRET"),
-                LiveReport.env("VNPAY_RETURN_URL"));
+        VnpayGatewayAdapter gateway = gateway();
         Path file = Path.of(LiveReport.env("LIVE_VNPAY_URL_FILE"));
         Order order = new Order(
                 LiveReport.env("LIVE_VNPAY_REF"), 10_000, "Thu ket noi T0 08", "127.0.0.1", Duration.ofMinutes(15));
 
         LiveReport.measure("VNPAY tao URL", () -> Files.writeString(file, gateway.createPaymentLink(order).url()));
+    }
+
+    /** Hỏi mã chắc chắn không có: trả lời 91 nghĩa là VNPay nhận đúng mã website, chữ ký và máy được phép hỏi. */
+    @Test
+    void hoiKetQuaGiaoDich() throws Exception {
+        VnpayGatewayAdapter gateway = gateway();
+
+        LiveReport.measure("VNPAY hoi ket qua", () -> {
+            assertThat(gateway.query("KHONG-CO-" + System.currentTimeMillis(), new RealTime().now())).isEmpty();
+            return null;
+        });
+    }
+
+    private static VnpayGatewayAdapter gateway() {
+        return new VnpayGatewayAdapter(
+                new RealTime(), PAY_URL, QUERY_URL, LiveReport.env("VNPAY_TMN_CODE"),
+                LiveReport.env("VNPAY_HASH_SECRET"), LiveReport.env("VNPAY_RETURN_URL"));
     }
 
     /** Trả 01 nghĩa là chữ ký đúng: backend đang chạy mã mới và dùng cùng khóa. */

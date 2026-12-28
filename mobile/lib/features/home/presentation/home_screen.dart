@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/state_block.dart';
 import '../../membership/membership_providers.dart';
 import '../../membership/presentation/membership_card.dart';
+import '../../payment/payment_providers.dart';
+import '../../payment/presentation/payment_banner.dart';
 
 /// MB-05. Mới có phần gói tập; buổi tập trong ngày làm ở T1-11.
 class HomeScreen extends ConsumerStatefulWidget {
@@ -16,7 +18,9 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   // Để ứng dụng qua đêm rồi mở lại thì số ngày còn lại đã cũ.
   late final _lifecycle = AppLifecycleListener(
-    onResume: () => ref.invalidate(currentMembershipProvider),
+    onResume: () => ref
+      ..invalidate(currentMembershipProvider)
+      ..invalidate(unfinishedPaymentProvider),
   );
 
   @override
@@ -33,7 +37,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _refresh() async {
     try {
-      ref.invalidate(currentMembershipProvider);
+      ref
+        ..invalidate(currentMembershipProvider)
+        ..invalidate(unfinishedPaymentProvider);
       await ref.read(currentMembershipProvider.future);
     } on Object {
       // Màn đã hiện lỗi hoặc giữ dữ liệu cũ.
@@ -49,6 +55,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: const [
+          PaymentBanner(),
           MembershipSection(),
           SizedBox(height: 16),
           EmptyState(

@@ -2,9 +2,9 @@ package com.gym.membership.application;
 
 import com.gym.membership.MembershipActivated;
 import com.gym.membership.MembershipEnded;
+import com.gym.membership.MembershipStatus;
 import com.gym.membership.domain.Membership;
 import com.gym.membership.domain.MembershipRepository;
-import com.gym.membership.domain.MembershipStatus;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;

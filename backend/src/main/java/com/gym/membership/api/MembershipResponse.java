@@ -1,8 +1,8 @@
 package com.gym.membership.api;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gym.membership.MembershipStatus;
 import com.gym.membership.application.MembershipView;
-import com.gym.membership.domain.MembershipStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;

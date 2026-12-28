@@ -57,7 +57,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\thu-ket-noi.ps1 -Phan email
 
 `-Phan` nhận `email`, `gemini`, `vnpay` hoặc `tatca`. Phần nào thiếu biến thì được bỏ qua. Script không in giá trị nào trong `.env`.
 
-Riêng VNPay cần backend chạy bản mới nhất (`docker compose up --build -d`) và tunnel mở ở cửa sổ khác: `ngrok http 8080`. Địa chỉ IPN khai với VNPay phải là `https://<tên miền ngrok>/api/payments/vnpay/ipn`. Tunnel đưa **cả** backend ra Internet, gồm tài khoản demo nếu đang bật `demo`: thử xong thì tắt.
+Riêng VNPay cần backend chạy bản mới nhất (`docker compose up --build -d`) và tunnel mở ở cửa sổ khác: `ngrok http 3000`. Tunnel trỏ vào web, web chuyển tiếp `/api` sang backend, nhờ vậy trang quay về sau khi trả tiền và IPN dùng chung một tên miền. Địa chỉ IPN khai với VNPay phải là `https://<tên miền ngrok>/api/payments/vnpay/ipn`. Tunnel đưa **cả** web và backend ra Internet, gồm tài khoản demo nếu đang bật `demo`: thử xong thì tắt.
 
 Kết quả đã ghi: [docs/ket-qua-thu-ket-noi.md](docs/ket-qua-thu-ket-noi.md).
 

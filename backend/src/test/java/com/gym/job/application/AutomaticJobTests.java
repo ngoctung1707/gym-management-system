@@ -53,7 +53,7 @@ class AutomaticJobTests {
     private FakeJob closeDay;
 
     @Autowired
-    private FakeJob reconcilePayments;
+    private FakeJob appointmentTick;
 
     @AfterAll
     static void cleanUp(@Autowired JdbcTemplate jdbc) {
@@ -73,7 +73,7 @@ class AutomaticJobTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
         // Tác vụ chạy lặp có luồng riêng, không chờ phần chạy bù.
-        await().atMost(Duration.ofSeconds(10)).until(() -> !reconcilePayments.dates.isEmpty());
+        await().atMost(Duration.ofSeconds(10)).until(() -> !appointmentTick.dates.isEmpty());
 
         RELEASE.countDown();
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(statusOf(due)).isEqualTo("SUCCEEDED"));
@@ -105,8 +105,8 @@ class AutomaticJobTests {
         }
 
         @Bean
-        FakeJob reconcilePayments() {
-            return new FakeJob(JobName.RECONCILE_PAYMENTS);
+        FakeJob appointmentTick() {
+            return new FakeJob(JobName.APPOINTMENT_TICK);
         }
     }
 }

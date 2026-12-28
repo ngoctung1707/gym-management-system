@@ -13,6 +13,8 @@ public interface UserRepository extends Repository<User, Long> {
 
     User save(User user);
 
+    Optional<User> findById(Long id);
+
     boolean existsByEmail(String email);
 
     @Query("select count(u) > 0 from User u where u.role.code = :roleCode and u.email <> :email")
