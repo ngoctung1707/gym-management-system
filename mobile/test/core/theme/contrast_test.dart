@@ -31,7 +31,11 @@ const text = {
   'text/secondary': ['bg/surface', 'bg/canvas'],
   'text/tertiary': plainBackgrounds,
   'text/brand': ['bg/surface', 'bg/canvas', 'brand/subtle'],
-  'text/on-brand': ['brand/primary', 'brand/primary-pressed'],
+  'text/on-brand': [
+    'brand/primary',
+    'brand/primary-pressed',
+    'brand/indicator',
+  ],
   'text/on-danger': ['danger/solid'],
   'text/inverse': ['bg/structure'],
   'status/active/fg': ['status/active/bg'],

@@ -9,18 +9,15 @@ import jakarta.validation.constraints.Size;
 record LoginRequest(
         @NotBlank(message = "Bắt buộc")
         @Size(max = 160, message = "Tối đa 160 ký tự")
-        @Pattern(regexp = NO_CONTROL, message = "Có ký tự không hợp lệ")
+        @Pattern(regexp = Text.NO_CONTROL, message = "Có ký tự không hợp lệ")
         String identifier,
 
         @NotEmpty(message = "Bắt buộc")
         String password,
 
         @Size(max = 120, message = "Tối đa 120 ký tự")
-        @Pattern(regexp = NO_CONTROL, message = "Có ký tự không hợp lệ")
+        @Pattern(regexp = Text.NO_CONTROL, message = "Có ký tự không hợp lệ")
         String deviceName) {
-
-    /** PostgreSQL không nhận ký tự NUL. */
-    private static final String NO_CONTROL = "\\P{Cntrl}*";
 
     @Override
     public String toString() {

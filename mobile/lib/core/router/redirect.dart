@@ -3,7 +3,11 @@ import '../api/api.dart';
 abstract final class Routes {
   /// Chờ khôi phục phiên.
   static const start = '/';
+  static const welcome = '/welcome';
   static const login = '/login';
+  static const register = '/register';
+  static const verifyEmail = '/register/verify';
+  static const terms = '/terms';
 
   /// Admin đăng nhập trên điện thoại.
   static const useWeb = '/use-web';
@@ -16,6 +20,15 @@ abstract final class Routes {
   static const trainerToday = '/trainer/today';
 }
 
+/// Các màn dành cho người chưa đăng nhập.
+const _signedOutPaths = {
+  Routes.welcome,
+  Routes.login,
+  Routes.register,
+  Routes.verifyEmail,
+  Routes.terms,
+};
+
 /// Nơi phải chuyển tới khi đang mở [path], `null` là được ở lại.
 ///
 /// Địa chỉ mở từ bên ngoài ứng dụng cũng đi qua đây, nên mỗi vai trò chỉ vào được khu vực của mình.
@@ -26,7 +39,7 @@ String? redirectFor({
 }) {
   final target = switch (state) {
     SessionUnknown() => Routes.start,
-    SignedOut() => Routes.login,
+    SignedOut() => _signedOutPaths.contains(path) ? null : Routes.welcome,
     SignedIn(:final user) => switch (user.role) {
       RoleCode.admin => Routes.useWeb,
       RoleCode.trainer =>

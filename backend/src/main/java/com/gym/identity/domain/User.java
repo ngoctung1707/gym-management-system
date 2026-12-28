@@ -57,6 +57,21 @@ public class User {
         return user;
     }
 
+    /** Member tự đăng ký trên ứng dụng, chưa đăng nhập được cho tới khi xác thực email. */
+    public static User selfRegistered(
+            Role role, String fullName, String email, String phone, String passwordHash, Instant now) {
+        User user = new User();
+        user.role = role;
+        user.fullName = fullName;
+        user.email = email;
+        user.phone = phone;
+        user.passwordHash = passwordHash;
+        user.status = UserStatus.PENDING_VERIFICATION;
+        user.createdAt = now;
+        user.updatedAt = now;
+        return user;
+    }
+
     public boolean canLogin() {
         return status == UserStatus.ACTIVE && hasUsablePassword();
     }
@@ -64,6 +79,14 @@ public class User {
     /** Hội viên 16–17 tuổi không có mật khẩu (BR-49). */
     public boolean hasUsablePassword() {
         return passwordHash != null && !SYSTEM_EMAIL.equalsIgnoreCase(email);
+    }
+
+    public void verifyEmail(Instant now) {
+        if (status != UserStatus.PENDING_VERIFICATION) {
+            throw new IllegalStateException("Tài khoản không chờ xác thực");
+        }
+        status = UserStatus.ACTIVE;
+        updatedAt = now;
     }
 
     public void recordLogin(Instant now) {

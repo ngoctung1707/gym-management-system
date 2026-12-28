@@ -69,3 +69,6 @@ String describeError(Object error) {
   }
   return errorMessages[error.code] ?? general;
 }
+
+/// Câu của một mã lỗi, khi ứng dụng tự phát hiện được mà không cần hỏi backend.
+String describeCode(String code) => errorMessages[code]!;

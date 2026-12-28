@@ -49,6 +49,7 @@ class ModuleBoundaryTests {
             "com.gym.config.application.ClockConfiguration",
             "com.gym.identity.application.AccessTokenService",
             "com.gym.identity.application.LoginLimiter",
+            "com.gym.identity.application.OtpService",
             "com.gym.identity.application.SessionService",
             "com.gym.payment.infrastructure.VnpayGatewayAdapter");
 

@@ -14,7 +14,7 @@ import '../../../core/widgets/form_submit.dart';
 import '../../auth/presentation/logout_button.dart';
 import 'password_rules.dart';
 
-/// Bắt buộc mở khi tài khoản đang dùng mật khẩu tạm.
+/// Mở từ tab Tài khoản, hoặc bắt buộc mở khi tài khoản đang dùng mật khẩu tạm.
 class ChangePasswordScreen extends ConsumerStatefulWidget {
   const ChangePasswordScreen({super.key});
 
@@ -25,6 +25,9 @@ class ChangePasswordScreen extends ConsumerStatefulWidget {
 
 class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen>
     with FormSubmit {
+  /// Giữ giá trị lúc mở màn: đổi xong thì cờ này tắt trước khi màn đóng.
+  late final bool _required = ref.read(passwordChangeFlagProvider).value;
+
   final _current = TextEditingController();
   final _next = TextEditingController();
   final _confirm = TextEditingController();
@@ -71,7 +74,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen>
       }
       rethrow;
     }
-    router.go(Routes.memberHome);
+    // Không dùng `pop`: phiên vừa thay làm bộ điều hướng dựng lại danh sách màn, màn này sẽ hiện lại.
+    router.go(_required ? Routes.memberHome : Routes.memberAccount);
     showToast(
       messenger,
       ToastKind.success,
@@ -91,7 +95,9 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen>
           spacing: 16,
           children: [
             Text(
-              'Bạn đang dùng mật khẩu tạm, hãy đổi sang mật khẩu của riêng bạn để tiếp tục.',
+              _required
+                  ? 'Bạn đang dùng mật khẩu tạm, hãy đổi sang mật khẩu của riêng bạn để tiếp tục.'
+                  : 'Sau khi đổi, các thiết bị khác sẽ phải đăng nhập lại.',
               style: AppText.bodyM.copyWith(color: AppColors.textSecondary),
             ),
             if (errors.message case final message?) FormErrorBox(message),
@@ -128,7 +134,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen>
               loading: submitting,
               onPressed: _save,
             ),
-            const LogoutButton(style: AppButtonStyle.ghost),
+            if (_required) const LogoutButton(style: AppButtonStyle.ghost),
           ],
         ),
       ),

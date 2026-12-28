@@ -1,12 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/api/api.dart';
+import '../../../core/router/redirect.dart';
 import '../../../core/session/session_providers.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/form_error.dart';
 import '../../../core/widgets/form_submit.dart';
+import 'verify_email_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -18,6 +22,7 @@ class LoginScreen extends ConsumerStatefulWidget {
 class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
   final _identifier = TextEditingController();
   final _password = TextEditingController();
+  bool _unverified = false;
 
   @override
   final fieldNodes = {'identifier': FocusNode(), 'password': FocusNode()};
@@ -33,6 +38,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
   }
 
   Future<void> _login() => submit(() async {
+    _unverified = false;
     final identifier = _identifier.text.trim();
     final password = _password.text;
     if (identifier.isEmpty || password.isEmpty) {
@@ -42,11 +48,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
         if (password.isEmpty) 'password': 'Hãy nhập mật khẩu',
       };
     }
-    await ref
-        .read(apiClientProvider)
-        .login(identifier: identifier, password: password);
+    try {
+      await ref
+          .read(apiClientProvider)
+          .login(identifier: identifier, password: password);
+    } on ApiException catch (error) {
+      _unverified = error.code == 'ACCOUNT_NOT_VERIFIED';
+      rethrow;
+    }
     return const {};
   });
+
+  /// Đăng nhập bằng SĐT thì màn xác thực hỏi thêm email.
+  void _verifyEmail() {
+    final identifier = _identifier.text.trim();
+    context.push(
+      Routes.verifyEmail,
+      extra: VerifyEmailArgs(email: identifier.contains('@') ? identifier : ''),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -61,6 +81,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
             children: [
               const Align(alignment: Alignment.centerLeft, child: AppLogo()),
               if (errors.message case final message?) FormErrorBox(message),
+              if (_unverified)
+                AppButton(
+                  label: 'Xác thực email',
+                  style: AppButtonStyle.secondary,
+                  onPressed: _verifyEmail,
+                ),
               AppTextField(
                 label: 'Email hoặc số điện thoại',
                 controller: _identifier,
@@ -84,6 +110,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> with FormSubmit {
                 label: 'Đăng nhập',
                 loading: submitting,
                 onPressed: _login,
+              ),
+              AppButton(
+                label: 'Chưa có tài khoản? Đăng ký',
+                style: AppButtonStyle.ghost,
+                onPressed: () => context.pushReplacement(Routes.register),
               ),
             ],
           ),

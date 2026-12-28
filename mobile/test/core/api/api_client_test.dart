@@ -365,6 +365,8 @@ void main() {
 
   final exclusiveCalls = <String, Future<Object?> Function()>{
     '/auth/login': login,
+    '/auth/register/verify': () =>
+        api.verifyRegistration(email: 'a@example.com', code: '123456'),
     '/auth/password/change': changePassword,
     '/auth/logout': () => api.logout(),
   };

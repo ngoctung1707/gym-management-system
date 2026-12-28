@@ -5,6 +5,7 @@ import com.gym.config.EndpointPermission;
 import com.gym.config.ErrorCode;
 import com.gym.identity.CurrentUser;
 import com.gym.identity.application.AuthService;
+import com.gym.identity.application.RegistrationService;
 import com.gym.identity.application.Session;
 import com.gym.identity.application.SessionService;
 import jakarta.validation.Valid;
@@ -33,10 +34,34 @@ class AuthController {
 
     private final AuthService auth;
     private final SessionService sessions;
+    private final RegistrationService registrations;
 
-    AuthController(AuthService auth, SessionService sessions) {
+    AuthController(AuthService auth, SessionService sessions, RegistrationService registrations) {
         this.auth = auth;
         this.sessions = sessions;
+        this.registrations = registrations;
+    }
+
+    @PostMapping("/register")
+    @EndpointPermission(EndpointPermission.PUBLIC)
+    ResponseEntity<OtpSentResponse> registerMember(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.accepted().body(OtpSentResponse.of(registrations.register(request.toRegistration())));
+    }
+
+    @PostMapping("/register/verify")
+    @EndpointPermission(EndpointPermission.PUBLIC)
+    ResponseEntity<AuthSessionResponse> verifyRegistration(
+            @Valid @RequestBody OtpVerifyRequest request,
+            @RequestHeader(name = CLIENT_TYPE, required = false) String clientType) {
+        Session session = registrations.verify(request.email(), request.code(), request.deviceName());
+        return isMobile(clientType) ? inBody(session) : inCookie(session);
+    }
+
+    /** Mới gửi lại mã đăng ký. T2-12 thêm mã đặt lại mật khẩu cho tài khoản đang hoạt động. */
+    @PostMapping("/otp/resend")
+    @EndpointPermission(EndpointPermission.PUBLIC)
+    ResponseEntity<OtpSentResponse> resendOtp(@Valid @RequestBody OtpResendRequest request) {
+        return ResponseEntity.accepted().body(OtpSentResponse.of(registrations.resend(request.email())));
     }
 
     @PostMapping("/login")

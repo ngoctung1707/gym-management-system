@@ -15,6 +15,7 @@ public class AuthService {
 
     private final UserRepository users;
     private final SessionService sessions;
+    private final AccountReader accounts;
     private final PasswordHasher passwords;
     private final LoginLimiter limiter;
     private final Clock clock;
@@ -22,11 +23,13 @@ public class AuthService {
     AuthService(
             UserRepository users,
             SessionService sessions,
+            AccountReader accounts,
             PasswordHasher passwords,
             LoginLimiter limiter,
             Clock clock) {
         this.users = users;
         this.sessions = sessions;
+        this.accounts = accounts;
         this.passwords = passwords;
         this.limiter = limiter;
         this.clock = clock;
@@ -82,6 +85,6 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public Account account(CurrentUser current) {
-        return Account.of(users.findWithPermissions(current.userId()).orElseThrow());
+        return accounts.read(users.findWithPermissions(current.userId()).orElseThrow());
     }
 }

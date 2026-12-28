@@ -139,6 +139,30 @@ ThemeData _build() {
       thickness: 1,
       space: 1,
     ),
+    // Viền lúc chưa chọn và màu lúc đã chọn đều đạt 3:1 trên nền trang (06 mục 3).
+    checkboxTheme: CheckboxThemeData(
+      side: const BorderSide(color: AppColors.borderInput, width: 2),
+      fillColor: WidgetStateProperty.fromMap({
+        WidgetState.selected: AppColors.brandIndicator,
+        WidgetState.any: Colors.transparent,
+      }),
+      checkColor: const WidgetStatePropertyAll(AppColors.textOnBrand),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.fromMap({
+        WidgetState.selected: AppColors.brandIndicator,
+        WidgetState.any: AppColors.borderInput,
+      }),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColors.bgSurface,
+      surfaceTintColor: Colors.transparent,
+      todayForegroundColor: WidgetStateProperty.fromMap({
+        WidgetState.selected: AppColors.textOnBrand,
+        WidgetState.any: AppColors.textBrand,
+      }),
+      todayBorder: const BorderSide(color: AppColors.brandIndicator),
+    ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
       color: AppColors.brandIndicator,
     ),

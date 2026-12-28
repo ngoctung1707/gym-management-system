@@ -60,9 +60,20 @@ void main() {
     return GymApp(client: client);
   }
 
+  /// Chưa đăng nhập thì đi tiếp từ màn chào mừng sang màn đăng nhập.
+  Future<void> toLogin(WidgetTester tester) async {
+    final login = find.text('Tôi đã có tài khoản');
+    if (login.evaluate().isNotEmpty) {
+      await tester.ensureVisible(login);
+      await tester.tap(login);
+      await settleApp(tester);
+    }
+  }
+
   Future<void> open(WidgetTester tester) async {
     await tester.pumpWidget(app());
     await settleApp(tester);
+    await toLogin(tester);
   }
 
   Finder field(String label) => find.descendant(
@@ -74,19 +85,20 @@ void main() {
     WidgetTester tester, [
     String identifier = 'a@b.vn',
   ]) async {
+    await toLogin(tester);
     await tester.enterText(find.byType(TextField).first, identifier);
     await tester.enterText(find.byType(TextField).last, 'mat-khau-1');
     await tester.tap(find.widgetWithText(FilledButton, 'Đăng nhập'));
     await settleApp(tester);
   }
 
-  testWidgets('chưa đăng nhập: vào màn đăng nhập, không có lối chưa làm', (
+  testWidgets('chưa đăng nhập: có lối đăng ký, không có lối chưa làm', (
     tester,
   ) async {
     await open(tester);
     expect(find.text('Email hoặc số điện thoại'), findsOneWidget);
     expect(find.textContaining('Quên mật khẩu'), findsNothing);
-    expect(find.textContaining('Tạo tài khoản'), findsNothing);
+    expect(find.text('Chưa có tài khoản? Đăng ký'), findsOneWidget);
   });
 
   testWidgets(
@@ -155,7 +167,7 @@ void main() {
     expect(find.text('Người số 1'), findsOneWidget);
     await tester.tap(find.text('Đăng xuất'));
     await settleApp(tester);
-    expect(find.text('Email hoặc số điện thoại'), findsOneWidget);
+    expect(find.text('Tôi đã có tài khoản'), findsOneWidget);
     expect(store.token, isNull);
   });
 

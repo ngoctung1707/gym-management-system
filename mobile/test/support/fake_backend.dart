@@ -96,7 +96,11 @@ class FakeBackend implements HttpClientAdapter {
 
   FutureOr<ResponseBody> _respond(Call call) {
     if (handlers[call.path] case final handler?) return handler(call);
-    if (call.path == '/auth/login' || call.path == '/auth/refresh') {
+    if (const {
+      '/auth/login',
+      '/auth/refresh',
+      '/auth/register/verify',
+    }.contains(call.path)) {
       return issue();
     }
     if (call.token != valid) return problem(401, 'UNAUTHENTICATED');

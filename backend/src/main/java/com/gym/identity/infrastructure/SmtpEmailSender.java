@@ -10,6 +10,10 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,12 +33,19 @@ import org.springframework.stereotype.Component;
 @Component
 class SmtpEmailSender implements EmailSender {
 
+    /**
+     * Hạn của cả lần gửi. Người dùng đang chờ phản hồi, mà ứng dụng mobile chỉ chờ 30 giây: nhiều bước cộng lại không
+     * được vượt mức đó.
+     */
+    static final Duration TOTAL_TIMEOUT = Duration.ofSeconds(20);
+
     private static final Duration TIMEOUT = Duration.ofSeconds(10);
     private static final Pattern SMTP_CODE = Pattern.compile("(?<![\\d.])([45]\\d{2})[ -]");
 
     private final Map<String, String> required = new LinkedHashMap<>();
     private final JavaMailSenderImpl mail = new JavaMailSenderImpl();
     private final String from;
+    private final Duration totalTimeout;
 
     @Autowired
     SmtpEmailSender(
@@ -43,16 +54,24 @@ class SmtpEmailSender implements EmailSender {
             @Value("${gym.mail.username}") String username,
             @Value("${gym.mail.password}") String password,
             @Value("${gym.mail.from}") String from) {
-        this(host, port, username, password, from, TIMEOUT);
+        this(host, port, username, password, from, TIMEOUT, TOTAL_TIMEOUT);
     }
 
     /** @param timeout hạn của mỗi bước: kết nối, một lần đọc, một lần ghi */
-    SmtpEmailSender(String host, int port, String username, String password, String from, Duration timeout) {
+    SmtpEmailSender(
+            String host,
+            int port,
+            String username,
+            String password,
+            String from,
+            Duration timeout,
+            Duration totalTimeout) {
         required.put("MAIL_HOST", host);
         required.put("MAIL_USERNAME", username);
         required.put("MAIL_PASSWORD", password);
         required.put("MAIL_FROM", from);
         this.from = from;
+        this.totalTimeout = totalTimeout;
 
         String millis = Long.toString(timeout.toMillis());
         Properties properties = new Properties();
@@ -83,9 +102,27 @@ class SmtpEmailSender implements EmailSender {
             throw new EmailDeliveryException("Chưa cấu hình email, thiếu " + missing);
         }
         try {
-            mail.send(compose(to, subject, text));
+            sendInTime(compose(to, subject, text));
         } catch (MailException | MessagingException e) {
             throw failure(e);
+        }
+    }
+
+    /** Ngắt luồng ảo đang chờ mạng thì kết nối được đóng, nên quá hạn không để lại lần gửi nào chạy ngầm. */
+    private void sendInTime(MimeMessage message) {
+        FutureTask<Void> task = new FutureTask<>(() -> mail.send(message), null);
+        Thread.ofVirtual().name("email").start(task);
+        try {
+            task.get(totalTimeout.toMillis(), TimeUnit.MILLISECONDS);
+        } catch (TimeoutException e) {
+            task.cancel(true);
+            throw new EmailDeliveryException("Không gửi được email: quá " + totalTimeout.toSeconds() + " giây");
+        } catch (InterruptedException e) {
+            task.cancel(true);
+            Thread.currentThread().interrupt();
+            throw new EmailDeliveryException("Không gửi được email: bị ngắt");
+        } catch (ExecutionException e) {
+            throw failure(e.getCause());
         }
     }
 
@@ -100,7 +137,7 @@ class SmtpEmailSender implements EmailSender {
     }
 
     /** Không giữ ngoại lệ gốc: máy chủ thư thường nhắc lại địa chỉ người nhận trong câu báo lỗi. */
-    static EmailDeliveryException failure(Exception error) {
+    static EmailDeliveryException failure(Throwable error) {
         return new EmailDeliveryException("Không gửi được email: " + describe(error));
     }
 

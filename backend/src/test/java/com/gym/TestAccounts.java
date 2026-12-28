@@ -15,7 +15,8 @@ public class TestAccounts {
 
     public static final String PASSWORD = "Mat-khau-1";
 
-    private static final String FULL_NAME = "Người thử";
+    /** Tài khoản do kiểm thử tạo qua API cũng dùng tên này để được dọn. */
+    public static final String FULL_NAME = "Người thử";
 
     /** Độ khó thấp nhất để kiểm thử chạy nhanh. */
     private static final String PASSWORD_HASH = new BCryptPasswordEncoder(4).encode(PASSWORD);
@@ -40,6 +41,7 @@ public class TestAccounts {
 
     /** Dọn mọi tài khoản đã tạo; phiên bị xóa theo. */
     public void deleteAll() {
+        jdbc.update("DELETE FROM member WHERE user_id IN (SELECT id FROM app_user WHERE full_name = ?)", FULL_NAME);
         jdbc.update("DELETE FROM app_user WHERE full_name = ?", FULL_NAME);
     }
 

@@ -7,10 +7,16 @@ class RegisterRequest {
   const RegisterRequest({
     required this.fullName,
     required this.email,
+
+    /// Số di động Việt Nam 10 chữ số, nhận cả dạng +84
     required this.phone,
+
+    /// Không quá 72 byte UTF-8
     required this.password,
     required this.gender,
     required this.dateOfBirth,
+
+    /// Phải là true
     required this.acceptTerms,
     this.additionalProperties = const {},
   });
@@ -34,14 +40,17 @@ class RegisterRequest {
 
   final String email;
 
+  /// Số di động Việt Nam 10 chữ số, nhận cả dạng +84
   final String phone;
 
+  /// Không quá 72 byte UTF-8
   final String password;
 
   final Gender gender;
 
   final String dateOfBirth;
 
+  /// Phải là true
   final bool acceptTerms;
 
   static const _knownKeys = <String>{

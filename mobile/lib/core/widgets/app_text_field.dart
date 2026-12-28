@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
@@ -14,7 +15,10 @@ class AppTextField extends StatelessWidget {
     this.obscure = false,
     this.keyboardType,
     this.textInputAction = TextInputAction.next,
+    this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
+    this.inputFormatters,
+    this.style = AppText.bodyL,
     this.onSubmitted,
   });
 
@@ -26,7 +30,10 @@ class AppTextField extends StatelessWidget {
   final bool obscure;
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
+  final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
+  final List<TextInputFormatter>? inputFormatters;
+  final TextStyle style;
   final VoidCallback? onSubmitted;
 
   @override
@@ -47,8 +54,10 @@ class AppTextField extends StatelessWidget {
           enableSuggestions: false,
           keyboardType: keyboardType,
           textInputAction: textInputAction,
+          textCapitalization: textCapitalization,
           autofillHints: autofillHints,
-          style: AppText.bodyL,
+          inputFormatters: inputFormatters,
+          style: style,
           decoration: InputDecoration(helperText: helper, errorText: error),
           onSubmitted: onSubmitted == null ? null : (_) => onSubmitted!(),
         ),

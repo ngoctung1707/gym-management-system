@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -56,6 +57,11 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AuthenticationException.class)
     ResponseEntity<Object> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
         return respond(ErrorCode.UNAUTHENTICATED, null, null, null, ex, request);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<Object> handleConstraint(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return respond(ConstraintErrors.codeOf(ex), null, null, null, ex, request);
     }
 
     @ExceptionHandler(Exception.class)

@@ -1,8 +1,9 @@
 package com.gym.identity.application;
 
-import com.gym.identity.domain.User;
+import com.gym.identity.MemberSummary;
 import java.util.List;
 
+/** @param member {@code null} nếu không phải Member */
 public record Account(
         long userId,
         String role,
@@ -10,16 +11,6 @@ public record Account(
         String fullName,
         String email,
         String phone,
-        boolean mustChangePassword) {
-
-    static Account of(User user) {
-        return new Account(
-                user.id(),
-                user.role().code(),
-                List.copyOf(user.role().permissionCodes()),
-                user.fullName(),
-                user.email(),
-                user.phone(),
-                user.mustChangePassword());
-    }
+        boolean mustChangePassword,
+        MemberSummary member) {
 }

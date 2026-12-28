@@ -86,7 +86,7 @@ UC-AUTH-06 là mức Should nhưng làm luôn ở đợt 1, vì tài khoản PT 
 
 | Use Case | Endpoint hoặc tác vụ | Đạt khi |
 |---|---|---|
-| UC-AUTH-01 Đăng ký tài khoản | `registerMember`, `verifyRegistration` | Email hoặc SĐT trùng: 409. Chưa đủ 18 tuổi tính đến hôm nay: `UNDER_AGE_APP`, không tạo tài khoản. Thành công: tài khoản `PENDING_VERIFICATION`, email có mã 6 số |
+| UC-AUTH-01 Đăng ký tài khoản | `registerMember`, `verifyRegistration` | Email hoặc SĐT trùng với tài khoản không phải đang chờ xác thực: 409; trùng với tài khoản đang chờ xác thực thì thay tài khoản đó. Chưa đủ 18 tuổi tính đến hôm nay: `UNDER_AGE_APP`, không tạo tài khoản. Thành công: tài khoản `PENDING_VERIFICATION`, email có mã 6 số |
 | UC-AUTH-02 Đăng nhập | `login` | Đăng nhập được bằng email và SĐT. Sai 5 lần trong 15 phút thì bị giới hạn. Tài khoản khóa, chưa xác thực, `NO_LOGIN` không nhận token |
 | UC-AUTH-03 Đăng xuất | `refreshSession`, `logout` | Đăng xuất xong, refresh token cũ không dùng được. Dùng lại token đã xoay vòng quá 10 giây thì cả chuỗi phiên bị thu hồi; hai yêu cầu làm mới cùng lúc đều còn phiên |
 | UC-AUTH-06 Đổi mật khẩu | `changePassword` | Tài khoản có mật khẩu tạm bị chặn mọi API khác đến khi đổi. Đổi xong, mọi phiên cũ hết tác dụng ngay: thiết bị đang dùng nhận phiên mới, thiết bị khác phải đăng nhập lại. Sai mật khẩu hiện tại được đếm chung với đăng nhập, quá 5 lần trong 15 phút thì `RATE_LIMITED` |

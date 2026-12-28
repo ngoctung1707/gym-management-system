@@ -2,7 +2,7 @@
 library;
 
 export 'api_client.dart';
-export 'api_exception.dart' show ApiException, describeError;
+export 'api_exception.dart' show ApiException, describeCode, describeError;
 export 'form_errors.dart' show FormErrors;
 export 'generated/exports.dart';
 export 'page.dart';

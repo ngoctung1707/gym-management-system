@@ -33,8 +33,26 @@ void main() {
     expect(landing(const SessionUnknown()).toSet(), {Routes.start});
   });
 
-  test('chưa đăng nhập thì chỉ có màn đăng nhập', () {
-    expect(landing(const SignedOut()).toSet(), {Routes.login});
+  test('chưa đăng nhập thì chỉ có các màn chào mừng, đăng nhập, đăng ký', () {
+    expect(landing(const SignedOut()).toSet(), {Routes.welcome, Routes.login});
+    for (final path in [Routes.register, Routes.verifyEmail, Routes.terms]) {
+      expect(
+        redirectFor(
+          state: const SignedOut(),
+          mustChangePassword: false,
+          path: path,
+        ),
+        isNull,
+      );
+      expect(
+        redirectFor(
+          state: signedIn(RoleCode.member),
+          mustChangePassword: false,
+          path: path,
+        ),
+        Routes.memberHome,
+      );
+    }
   });
 
   test('Member chỉ ở trong khu vực của mình', () {
