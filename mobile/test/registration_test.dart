@@ -301,6 +301,8 @@ void main() {
     await tap(tester, find.text('Đọc Điều khoản và Chính sách quyền riêng tư'));
     for (final text in [
       'chỉ được thu khi bạn đồng ý riêng',
+      'yêu cầu xóa bất cứ lúc nào tại quầy',
+      'Nhà cung cấp AI có thể dùng dữ liệu không định danh này',
       'không gửi họ tên',
       'đồ án tốt nghiệp',
       'không thay cho tư vấn y tế',

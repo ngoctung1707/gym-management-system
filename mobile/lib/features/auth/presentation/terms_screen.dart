@@ -23,14 +23,15 @@ const _sections = [
   ),
   (
     'Khuôn mặt',
-    'Dữ liệu khuôn mặt chỉ được thu khi bạn đồng ý riêng ở bước đăng ký khuôn mặt, và bạn xóa được. Hệ thống lưu dãy số '
-        'đặc trưng để nhận ra bạn lúc check-in, không lưu ảnh.',
+    'Dữ liệu khuôn mặt chỉ được thu khi bạn đồng ý riêng ở bước đăng ký khuôn mặt. Bạn có thể yêu cầu xóa bất cứ lúc '
+        'nào tại quầy. Hệ thống lưu dãy số đặc trưng để nhận ra bạn lúc check-in, không lưu ảnh.',
   ),
   (
-    'Gợi ý bằng AI',
+    'Dịch vụ bên ngoài',
     'Để gợi ý kế hoạch, hệ thống gửi dữ liệu không định danh cho một dịch vụ AI bên ngoài: mục tiêu, trình độ, thời '
         'lượng buổi tập, nhóm cơ muốn cải thiện và danh sách bài tập. Hệ thống không gửi họ tên, số điện thoại, mã hội '
-        'viên, chỉ số cơ thể hay thông tin chấn thương của bạn.',
+        'viên, chỉ số cơ thể hay thông tin chấn thương của bạn. Nhà cung cấp AI có thể dùng dữ liệu không định danh này '
+        'để cải thiện dịch vụ của họ. Thanh toán trực tuyến đi qua VNPay; thư gửi tới bạn đi qua nhà cung cấp email.',
   ),
   (
     'Cần hỗ trợ',
