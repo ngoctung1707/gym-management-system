@@ -7,6 +7,7 @@ import com.gym.config.SecretToken;
 import com.gym.identity.Gender;
 import com.gym.identity.MemberProfiles;
 import com.gym.identity.MemberSummary;
+import com.gym.profile.MemberInfo;
 import com.gym.profile.ProfileApi;
 import com.gym.profile.domain.Member;
 import com.gym.profile.domain.MemberRepository;
@@ -59,6 +60,13 @@ class MemberService implements MemberProfiles, ProfileApi {
     @Transactional(readOnly = true)
     public Optional<Long> findMemberId(long userId) {
         return members.findByUserId(userId).map(Member::id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<MemberInfo> findMember(long memberId) {
+        return members.findById(memberId).map(member -> new MemberInfo(
+                member.id(), member.userId(), member.isAppEligible(calendar.today())));
     }
 
     @Override

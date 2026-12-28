@@ -12,6 +12,8 @@ public interface MemberRepository extends Repository<Member, Long> {
 
     Member save(Member member);
 
+    Optional<Member> findById(Long id);
+
     Optional<Member> findByUserId(Long userId);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

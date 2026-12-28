@@ -1,4 +1,9 @@
 # Bổ sung cho application.yaml của ứng dụng khi chạy kiểm thử. Khóa giả, không dùng ở nơi khác.
+spring:
+  datasource:
+    hikari:
+      # Mỗi context một pool và mọi context cùng sống tới cuối: không mở sẵn 10 kết nối, kẻo vượt giới hạn 100 của CSDL.
+      minimum-idle: 1
 gym:
   security:
     jwt-secret: khoa-gia-chi-dung-cho-kiem-thu-0123456789
@@ -9,6 +14,7 @@ gym:
     password: ""
   # Khóa giả hoặc để trống, để kiểm thử không gọi dịch vụ thật dù máy có đặt biến môi trường.
   vnpay:
+    query-url: http://127.0.0.1:1/khong-goi-that
     tmn-code: DEMOTMN1
     hash-secret: KHOA-GIA-CHI-DE-KIEM-THU
     return-url: https://demo.example.com/api/payments/vnpay/return

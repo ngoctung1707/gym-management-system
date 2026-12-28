@@ -5552,7 +5552,9 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
-            /** @description Mã lỗi: MEMBERSHIP_NOT_PAYABLE */
+            /** @description Mã lỗi: NOT_FOUND */
+            404: components["responses"]["Problem"];
+            /** @description Mã lỗi: MEMBERSHIP_NOT_PAYABLE. Gói sắp hết hạn, không đủ thời gian trả tiền thì meta.reason = NOT_ENOUGH_TIME */
             409: components["responses"]["Problem"];
             /** @description Mã lỗi: PROMOTION_INVALID */
             422: components["responses"]["Problem"];
@@ -5615,7 +5617,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Chuyển hướng về ứng dụng */
+            /** @description Chuyển hướng tới trang web /payment/return?ref={transactionRef}, trang này mở lại ứng dụng */
             302: {
                 headers: {
                     [name: string]: unknown;

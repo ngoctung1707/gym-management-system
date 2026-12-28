@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -19,7 +20,7 @@ public final class VnpaySignature {
     public static final String PARAMETER = "vnp_SecureHash";
 
     private static final String ALGORITHM = "HmacSHA512";
-    private static final Set<String> NOT_SIGNED = Set.of(PARAMETER, "vnp_SecureHashType");
+    static final Set<String> NOT_SIGNED = Set.of(PARAMETER, "vnp_SecureHashType");
 
     private final SecretKeySpec key;
 
@@ -37,19 +38,36 @@ public final class VnpaySignature {
     }
 
     public String sign(Map<String, String> params) {
+        return hmac(hashData(params));
+    }
+
+    public boolean matches(Map<String, String> params, String signature) {
+        return same(sign(params), signature);
+    }
+
+    /** Cách ký của {@code querydr}: nối giá trị theo thứ tự cố định bằng {@code |}, không mã hóa; thiếu thì để trống. */
+    public String signFields(Map<String, String> params, List<String> fields) {
+        return hmac(fields.stream().map(field -> params.getOrDefault(field, "")).collect(Collectors.joining("|")));
+    }
+
+    public boolean matchesFields(Map<String, String> params, List<String> fields, String signature) {
+        return same(signFields(params, fields), signature);
+    }
+
+    private String hmac(String data) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);
             mac.init(key);
-            return HexFormat.of().formatHex(mac.doFinal(hashData(params).getBytes(StandardCharsets.UTF_8)));
+            return HexFormat.of().formatHex(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
         } catch (GeneralSecurityException e) {
             throw new IllegalStateException("JDK không hỗ trợ " + ALGORITHM, e);
         }
     }
 
-    public boolean matches(Map<String, String> params, String signature) {
-        // Thời gian so không phụ thuộc số ký tự đúng, để không dò được chữ ký.
+    /** Thời gian so không phụ thuộc số ký tự đúng, để không dò được chữ ký. */
+    private static boolean same(String expected, String signature) {
         return signature != null && MessageDigest.isEqual(
-                sign(params).getBytes(StandardCharsets.UTF_8),
+                expected.getBytes(StandardCharsets.UTF_8),
                 signature.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
     }
 

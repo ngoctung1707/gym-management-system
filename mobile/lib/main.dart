@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api.dart';
 import 'core/brand.dart';
 import 'core/router/app_router.dart';
+import 'core/router/redirect.dart';
 import 'core/session/session_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'features/payment/last_payment_store.dart';
+import 'features/payment/payment_providers.dart';
 
 void main() {
   runApp(
@@ -21,9 +26,16 @@ void main() {
 /// Đăng xuất hoặc đổi tài khoản thì thay cả [ProviderScope] và mọi màn bên trong: dữ liệu đã tải, chữ đang nhập và lịch
 /// sử điều hướng của người trước đều mất.
 class GymApp extends StatefulWidget {
-  const GymApp({super.key, required this.client});
+  const GymApp({
+    super.key,
+    required this.client,
+    this.lastPayment = const SecureLastPaymentStore(),
+    this.openPage = openInBrowser,
+  });
 
   final ApiClient client;
+  final LastPaymentStore lastPayment;
+  final PageOpener openPage;
 
   @override
   State<GymApp> createState() => _GymAppState();
@@ -31,6 +43,10 @@ class GymApp extends StatefulWidget {
 
 class _GymAppState extends State<GymApp> {
   late int _generation = _session.credential.generation;
+
+  /// Chỉ phiên đầu tiên được mở bằng liên kết của hệ điều hành.
+  String _firstLocation =
+      WidgetsBinding.instance.platformDispatcher.defaultRouteName;
 
   Session get _session => widget.client.session;
 
@@ -55,7 +71,21 @@ class _GymAppState extends State<GymApp> {
     PaintingBinding.instance.imageCache
       ..clear()
       ..clearLiveImages();
-    setState(() => _generation = generation);
+    if (_session.state.value is SignedOut) {
+      unawaited(_forgetPayment());
+    }
+    setState(() {
+      _generation = generation;
+      _firstLocation = Routes.start;
+    });
+  }
+
+  Future<void> _forgetPayment() async {
+    try {
+      await widget.lastPayment.clear();
+    } on Object {
+      // Mã gắn với tài khoản nên người đăng nhập sau cũng không đọc được.
+    }
   }
 
   @override
@@ -63,7 +93,12 @@ class _GymAppState extends State<GymApp> {
     key: ValueKey(_generation),
     // Lỗi thì hiện nút Thử lại, không âm thầm gọi lại nhiều lần.
     retry: (_, _) => null,
-    overrides: [apiClientProvider.overrideWithValue(widget.client)],
+    overrides: [
+      apiClientProvider.overrideWithValue(widget.client),
+      lastPaymentStoreProvider.overrideWithValue(widget.lastPayment),
+      pageOpenerProvider.overrideWithValue(widget.openPage),
+      firstLocationProvider.overrideWithValue(_firstLocation),
+    ],
     child: const _App(),
   );
 }

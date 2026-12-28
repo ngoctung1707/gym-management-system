@@ -59,6 +59,7 @@ class VnpayGatewayAdapterTests {
                 Map.entry("vnp_CreateDate", "20261229003005"),
                 Map.entry("vnp_ExpireDate", "20261229004505")));
         assertThat(new VnpaySignature(SECRET).matches(params, signed)).isTrue();
+        assertThat(link.createdAt()).as("đúng giờ đã gửi, để hỏi lại sau").isEqualTo(Instant.parse("2026-12-28T17:30:05Z"));
         assertThat(link.expiresAt()).isEqualTo(Instant.parse("2026-12-28T17:45:05Z"));
     }
 
@@ -91,7 +92,8 @@ class VnpayGatewayAdapterTests {
     }
 
     private VnpayGatewayAdapter gateway(String tmnCode, String secret, String returnUrl) {
-        return new VnpayGatewayAdapter(realTime, "https://pay.example.com/vpcpay.html", tmnCode, secret, returnUrl);
+        return new VnpayGatewayAdapter(
+                realTime, "https://pay.example.com/vpcpay.html", "http://127.0.0.1:1", tmnCode, secret, returnUrl);
     }
 
     private static Order order(String transactionRef, long amount, String description, String clientIp) {

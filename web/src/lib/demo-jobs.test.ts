@@ -18,6 +18,7 @@ test("chỉ các tác vụ backend đã hiện thực mới bấm được", () 
   expect(demoJobs.filter(({ available }) => available).map(({ name }) => name)).toEqual([
     "membershipRollover",
     "expirePendingPayments",
+    "reconcilePayments",
   ]);
 });
 

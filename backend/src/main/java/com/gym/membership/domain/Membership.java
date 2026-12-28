@@ -2,6 +2,7 @@ package com.gym.membership.domain;
 
 import com.gym.config.ErrorCode;
 import com.gym.config.IllegalStateTransitionException;
+import com.gym.membership.MembershipStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

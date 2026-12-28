@@ -86,6 +86,26 @@ void main() {
     }
   });
 
+  test('chỉ nhận liên kết gym://payment/<mã giao dịch>', () {
+    expect(
+      paymentLinkOf(Uri.parse('gym://payment/GD300304ABC')),
+      '/member/payment/GD300304ABC',
+    );
+    for (final link in [
+      'gym://payment',
+      'gym://payment/',
+      'gym://payment/a/b',
+      'gym://payment/a%2Fb',
+      'gym://payment/a%20b',
+      'gym://payment/${'a' * 41}',
+      'gym://khac/GD-1',
+      'https://payment/GD-1',
+      '/member/payment/GD-1',
+    ]) {
+      expect(paymentLinkOf(Uri.parse(link)), isNull, reason: link);
+    }
+  });
+
   test('đường dẫn chỉ giống phần đầu thì không được vào', () {
     for (final path in ['/member', '/memberx/home', '/trainer', '//member/']) {
       expect(

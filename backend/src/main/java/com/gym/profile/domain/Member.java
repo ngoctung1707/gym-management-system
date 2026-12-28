@@ -59,6 +59,10 @@ public class Member {
         return id;
     }
 
+    public Long userId() {
+        return userId;
+    }
+
     public String memberCode() {
         return memberCode;
     }

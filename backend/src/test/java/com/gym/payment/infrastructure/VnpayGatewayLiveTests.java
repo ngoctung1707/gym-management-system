@@ -44,14 +44,18 @@ class VnpayGatewayLiveTests {
     /** Ghi URL ra tệp thay vì in, vì URL chứa giá trị trong {@code .env}. */
     @Test
     void taoUrlThanhToan() throws Exception {
-        VnpayGatewayAdapter gateway = new VnpayGatewayAdapter(
-                new RealTime(), PAY_URL, LiveReport.env("VNPAY_TMN_CODE"), LiveReport.env("VNPAY_HASH_SECRET"),
-                LiveReport.env("VNPAY_RETURN_URL"));
+        VnpayGatewayAdapter gateway = gateway();
         Path file = Path.of(LiveReport.env("LIVE_VNPAY_URL_FILE"));
         Order order = new Order(
                 LiveReport.env("LIVE_VNPAY_REF"), 10_000, "Thu ket noi T0 08", "127.0.0.1", Duration.ofMinutes(15));
 
         LiveReport.measure("VNPAY tao URL", () -> Files.writeString(file, gateway.createPaymentLink(order).url()));
+    }
+
+    static VnpayGatewayAdapter gateway() {
+        return new VnpayGatewayAdapter(
+                new RealTime(), PAY_URL, LiveReport.env("VNPAY_QUERY_URL"), LiveReport.env("VNPAY_TMN_CODE"),
+                LiveReport.env("VNPAY_HASH_SECRET"), LiveReport.env("VNPAY_RETURN_URL"));
     }
 
     /** Trả 01 nghĩa là chữ ký đúng: backend đang chạy mã mới và dùng cùng khóa. */

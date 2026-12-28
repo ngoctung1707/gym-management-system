@@ -15,6 +15,8 @@ public interface MembershipRepository extends Repository<Membership, Long> {
 
     void flush();
 
+    Optional<Membership> findById(Long id);
+
     /** Chỉ đọc id, không nạp entity: phải khóa {@code member} rồi mới được đọc gói để xét trạng thái. */
     @Query("select m.memberId from Membership m where m.id = :id")
     Optional<Long> findMemberId(Long id);
@@ -36,22 +38,22 @@ public interface MembershipRepository extends Repository<Membership, Long> {
 
     @Query("""
             select distinct m.memberId from Membership m
-            where (m.status = com.gym.membership.domain.MembershipStatus.ACTIVE and m.endDate < :date)
-               or (m.status = com.gym.membership.domain.MembershipStatus.UPCOMING and m.startDate <= :date)
+            where (m.status = com.gym.membership.MembershipStatus.ACTIVE and m.endDate < :date)
+               or (m.status = com.gym.membership.MembershipStatus.UPCOMING and m.startDate <= :date)
             order by m.memberId""")
     List<Long> findMembersToRollOver(LocalDate date);
 
     @Query("""
             select m.memberId from Membership m
-            where m.status = com.gym.membership.domain.MembershipStatus.PENDING_PAYMENT and m.paymentDeadline <= :now
+            where m.status = com.gym.membership.MembershipStatus.PENDING_PAYMENT and m.paymentDeadline <= :now
             order by m.memberId""")
     List<Long> findMembersWithOverduePayment(Instant now);
 
     /** Số hội viên đang dùng từng gói; gói không có ai thì không có dòng. */
     @Query("""
             select m.membershipPackage.id as packageId, count(m) as members from Membership m
-            where m.status in (com.gym.membership.domain.MembershipStatus.ACTIVE,
-                               com.gym.membership.domain.MembershipStatus.PAUSED)
+            where m.status in (com.gym.membership.MembershipStatus.ACTIVE,
+                               com.gym.membership.MembershipStatus.PAUSED)
             group by m.membershipPackage.id""")
     List<PackageUsage> countCurrentByPackage();
 
@@ -63,8 +65,8 @@ public interface MembershipRepository extends Repository<Membership, Long> {
     }
 
     String OPEN = """
-            (com.gym.membership.domain.MembershipStatus.PENDING_PAYMENT,
-             com.gym.membership.domain.MembershipStatus.UPCOMING,
-             com.gym.membership.domain.MembershipStatus.ACTIVE,
-             com.gym.membership.domain.MembershipStatus.PAUSED)""";
+            (com.gym.membership.MembershipStatus.PENDING_PAYMENT,
+             com.gym.membership.MembershipStatus.UPCOMING,
+             com.gym.membership.MembershipStatus.ACTIVE,
+             com.gym.membership.MembershipStatus.PAUSED)""";
 }

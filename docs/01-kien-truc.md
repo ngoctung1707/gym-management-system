@@ -134,6 +134,7 @@ together {
 [report] --> [plan]
 [report] --> [checkin]
 [report] --> [payment]
+[report] --> [membership]
 [report] --> [appointment]
 [notification] ..> [plan] : lắng nghe\nsự kiện
 [notification] ..> [appointment] : sự kiện
@@ -414,7 +415,7 @@ end
 
 | Giờ (Việt Nam) | Tác vụ, theo đúng thứ tự | Quy tắc |
 |---|---|---|
-| Mỗi phút | Hủy gói quá hạn thanh toán; đối soát VNPay với giao dịch `PENDING` quá 5 phút | BR-02, UC-PAY-01 E1 |
+| Mỗi phút | Hủy gói quá hạn thanh toán; đối soát VNPay với giao dịch `PENDING` quá 5 phút hoặc có link đã hết hạn (mốc theo giờ thật) | BR-02, UC-PAY-01 E1 |
 | Mỗi 5 giây | Gửi push từ `notification` (tối đa 3 lần thử) | FR-NOTI |
 | Mỗi 15 phút | Lịch hẹn: hết hạn chờ xác nhận, tự kết luận sau 24 giờ, nhắc trước giờ hẹn | BR-38 |
 | 00:05 hằng ngày | Chuyển trạng thái gói → phân công PT → nhắc gói sắp hết hạn | FR-PKG-07 |
@@ -437,7 +438,8 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 | Quét mặt hai lần liên tiếp | Khóa dòng `member` khi kiểm tra BR-07 |
 | Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
 | Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |
-| Gọi dịch vụ ngoài | Không gọi Gemini, FCM, SMTP bên trong transaction |
+| Hai giao dịch cho một gói cùng được trả | Khóa `payment` rồi `member`, xét gói sau khi khóa: khoản đến sau vẫn `SUCCESS` nhưng `refund_required`, không chạm `ux_payment_success` |
+| Gọi dịch vụ ngoài | Không gọi VNPay, Gemini, FCM, SMTP bên trong transaction. Đối soát: giành lượt hỏi, đóng transaction, hỏi VNPay, rồi mới khóa `payment` và xét lại trạng thái |
 
 ## 10. Bảo mật và quyền riêng tư
 
@@ -485,13 +487,14 @@ K --> W
 W --> B
 B --> F
 B --> D
-T --> B
+T --> W
 M --> T : HTTPS
 V --> T : IPN
 @enduml
 ```
 
 - Webcam chỉ hoạt động trên `localhost` hoặc HTTPS, nên Kiosk mở tại chính laptop.
+- Tunnel trỏ vào web (`ngrok http 3000`), web chuyển tiếp `/api` sang backend. Một tên miền dùng cho cả IPN, API của Mobile App và trang `/payment/return` mà VNPay đưa khách quay về.
 - Địa chỉ tunnel miễn phí thường đổi sau mỗi lần chạy, phải cập nhật lại URL IPN ở VNPay. Phương án dự phòng: backend tự truy vấn kết quả giao dịch sau 5 phút, hoặc ngay khi ứng dụng quay về từ trang thanh toán.
 - Chuẩn bị sẵn điểm phát Wi-Fi từ điện thoại phòng khi mạng hội trường chặn tunnel.
 

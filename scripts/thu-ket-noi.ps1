@@ -12,16 +12,17 @@ $root = Split-Path -Parent $PSScriptRoot
 if (-not $EnvFile) { $EnvFile = Join-Path $root ".env" }
 if (-not (Test-Path $EnvFile)) { Write-Host "Khong thay file .env"; exit 1 }
 
-$names = "VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL", "GEMINI_API_KEY", "GEMINI_MODEL",
+$names = "VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL", "VNPAY_QUERY_URL", "GEMINI_API_KEY", "GEMINI_MODEL",
     "MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_FROM"
-$cfg = @{ MAIL_PORT = "587"; BACKEND_PORT = "8080" }
+$cfg = @{ MAIL_PORT = "587"; BACKEND_PORT = "8080"; WEB_PORT = "3000"
+    VNPAY_QUERY_URL = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction" }
 foreach ($line in Get-Content $EnvFile -Encoding UTF8) {
     if ($line -match '^\s*([A-Z0-9_]+)\s*=(.*)$') {
         $name = $Matches[1]
         $value = $Matches[2].Trim()
         if ($value -match '^"(.*)"' -or $value -match "^'(.*)'") { $value = $Matches[1] }
         else { $value = ($value -replace '\s+#.*$', '').Trim() }
-        if (($names -contains $name -or $name -eq "BACKEND_PORT") -and $value) { $cfg[$name] = $value }
+        if (($names -contains $name -or "BACKEND_PORT", "WEB_PORT" -contains $name) -and $value) { $cfg[$name] = $value }
     }
 }
 
@@ -76,7 +77,7 @@ function Test-Vnpay {
     if (-not (Test-Configured "VNPay" @("VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL"))) { return }
     Write-Host "Kiem tra truoc khi thu:"
     Write-Host "  1. Backend da chay ban moi nhat va healthy: docker compose up --build -d"
-    Write-Host "  2. ngrok dang chay o cua so khac: ngrok http $($cfg['BACKEND_PORT'])"
+    Write-Host "  2. ngrok dang chay o cua so khac: ngrok http $($cfg['WEB_PORT'])"
     Write-Host "  3. Ten mien ngrok trung voi IPN URL da khai voi VNPay: https://<ten mien>/api/payments/vnpay/ipn"
     if (-not $KhongHoi) {
         if ((Read-Host "Da dung ca ba dieu? (c/k)") -ne "c") { Write-Host "VNPay: BO QUA, chua san sang"; return }
@@ -84,6 +85,12 @@ function Test-Vnpay {
     $ref = "TEST" + (Get-Date).ToString("yyyyMMddHHmmss")
     $urlFile = [IO.Path]::GetTempFileName()
     try {
+        # Hoi ket qua hong thi van thu thanh toan va IPN: hai viec nay khong phu thuoc nhau.
+        if (-not (Invoke-LiveTest "VnpayQueryLiveTests")) {
+            Write-Host "  VNPAY hoi ket qua: CHUA DAT. Doi soat khi mat IPN se khong chay duoc. Van thu tiep thanh toan va IPN."
+            Write-Host "  Ma 99 la loi phia VNPay sandbox; ma 97 la sai VNPAY_HASH_SECRET. May chu dat o VNPAY_QUERY_URL."
+            $script:ok = $false
+        }
         Set-LiveVariable "LIVE_BACKEND_URL" "http://127.0.0.1:$($cfg['BACKEND_PORT'])"
         Set-LiveVariable "LIVE_VNPAY_URL_FILE" $urlFile
         Set-LiveVariable "LIVE_VNPAY_REF" $ref
@@ -95,7 +102,7 @@ function Test-Vnpay {
             return
         }
         if ($KhongHoi) { Write-Host "VNPay: CHUA THU thanh toan (chay voi -KhongHoi)"; return }
-        Write-Host "Mo trang thanh toan 10.000 dong, ma giao dich $ref. Tra xong co the gap trang 404: khong sao."
+        Write-Host "Mo trang thanh toan 10.000 dong, ma giao dich $ref. Tra xong thi trang quay ve hien nut mo ung dung: khong can bam."
         Start-Process $url.Trim()
         [void](Read-Host "Thanh toan xong thi cho vai giay roi bam Enter")
         Push-Location $root

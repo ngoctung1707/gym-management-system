@@ -1,5 +1,6 @@
 package com.gym.membership.domain;
 
+import com.gym.membership.MembershipStatus;
 import java.time.LocalDate;
 
 /**

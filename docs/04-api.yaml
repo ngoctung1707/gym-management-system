@@ -703,7 +703,8 @@ paths:
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
-        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: MEMBERSHIP_NOT_PAYABLE'}
+        '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
+        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: MEMBERSHIP_NOT_PAYABLE. Gói sắp hết hạn, không đủ thời gian trả tiền thì meta.reason = NOT_ENOUGH_TIME'}
         '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PROMOTION_INVALID'}
     get:
       tags: [Thanh toán]
@@ -780,7 +781,7 @@ paths:
       x-permission: public
       security: []
       responses:
-        '302': {description: Chuyển hướng về ứng dụng}
+        '302': {description: 'Chuyển hướng tới trang web /payment/return?ref={transactionRef}, trang này mở lại ứng dụng'}
   /me/promotions/preview:
     post:
       tags: [Thanh toán]

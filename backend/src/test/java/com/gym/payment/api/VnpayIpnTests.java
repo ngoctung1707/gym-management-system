@@ -35,7 +35,7 @@ class VnpayIpnTests {
     @Value("${gym.vnpay.hash-secret}")
     private String secret;
 
-    /** Hai ca đầu của {@code ipnDecision}. Các ca còn lại cần giao dịch, làm ở T1-03. */
+    /** Hai ca đầu của {@code ipnDecision}. Đủ bảy ca trên giao dịch thật ở {@code IpnSettlementTests}. */
     @Test
     void khopHaiCaChuaCanGiaoDich() throws Exception {
         JsonNode cases = JsonMapper.shared()

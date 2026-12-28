@@ -2,6 +2,7 @@ package com.gym.membership.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gym.membership.MembershipStatus;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Tag;

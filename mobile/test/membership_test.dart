@@ -250,7 +250,10 @@ void main() {
       // Giờ hệ thống là năm 2030, khác hẳn đồng hồ điện thoại.
       expect(find.textContaining(RegExp(r'^1[45]:\d\d$')), findsOneWidget);
       expect(find.text('Hạn thanh toán: 09:15, 04/03/2030'), findsOneWidget);
-      expect(find.widgetWithText(FilledButton, 'Thanh toán'), findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, 'Thanh toán 1.500.000đ'),
+        findsOneWidget,
+      );
 
       await tap(tester, 'Hủy gói đang chờ');
       await tap(tester, 'Giữ lại');

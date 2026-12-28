@@ -2,9 +2,13 @@ package com.gym.payment.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gym.payment.domain.GatewayReport;
+import com.gym.payment.domain.IpnDecision;
 import com.gym.payment.domain.VnpayGateway;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class VnpayIpnServiceTests {
@@ -22,9 +26,14 @@ class VnpayIpnServiceTests {
             public boolean isAuthentic(Map<String, String> params) {
                 throw new IllegalStateException("Chưa cấu hình VNPAY_HASH_SECRET");
             }
-        });
 
-        assertThat(service.receive(Map.of("vnp_TxnRef", List.of("GD-1")))).isEqualTo(IpnResult.ERROR);
-        assertThat(IpnResult.ERROR.code()).isEqualTo("99");
+            @Override
+            public Optional<GatewayReport> query(String transactionRef, Instant createdAt) {
+                throw new UnsupportedOperationException();
+            }
+        }, null);
+
+        assertThat(service.receive(Map.of("vnp_TxnRef", List.of("GD-1")))).isEqualTo(IpnDecision.ERROR);
+        assertThat(IpnDecision.ERROR.rspCode()).isEqualTo("99");
     }
 }

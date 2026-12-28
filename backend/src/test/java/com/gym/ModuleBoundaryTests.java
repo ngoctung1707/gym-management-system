@@ -51,6 +51,7 @@ class ModuleBoundaryTests {
             "com.gym.identity.application.LoginLimiter",
             "com.gym.identity.application.OtpService",
             "com.gym.identity.application.SessionService",
+            "com.gym.payment.application.PaymentReconciler",
             "com.gym.payment.infrastructure.VnpayGatewayAdapter");
 
     /** Gồm cả tham chiếu phương thức như {@code Instant::now}. */

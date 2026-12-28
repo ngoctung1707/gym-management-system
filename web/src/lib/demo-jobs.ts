@@ -38,7 +38,7 @@ export const demoJobs: readonly DemoJob[] = [
     schedule: "Mỗi phút",
     available: true,
   },
-  { name: "reconcilePayments", label: "Đối soát VNPay", schedule: "Mỗi phút", available: false },
+  { name: "reconcilePayments", label: "Đối soát VNPay", schedule: "Mỗi phút", available: true },
   { name: "appointmentTick", label: "Xử lý lịch hẹn PT", schedule: "Mỗi 15 phút", available: false },
 ];
 

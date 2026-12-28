@@ -1,7 +1,7 @@
 package com.gym.membership.application;
 
+import com.gym.membership.MembershipStatus;
 import com.gym.membership.domain.Membership;
-import com.gym.membership.domain.MembershipStatus;
 import java.time.Instant;
 import java.time.LocalDate;
 
