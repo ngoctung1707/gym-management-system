@@ -4,11 +4,14 @@ Cập nhật 28/12/2026. Cách chạy: mục "Thử kết nối VNPay, Gemini, e
 
 | Phần | Kết quả | Ngày giờ | Thời gian phản hồi | Ghi chú |
 |---|---|---|---|---|
-| VNPay: tạo URL, trang thanh toán mở được | chưa thử | | | |
-| VNPay: IPN tới backend qua tunnel, đúng chữ ký | chưa thử | | | |
-| Gemini: JSON đúng schema ở 05 mục 7.3 | chưa thử | | | |
-| Gemini: đọc được phản hồi khi gửi header `Api-Revision: 2026-05-20` | chưa thử | | | Không đọc được thì bỏ header này |
-| Email: gửi được và thấy trong hộp thư | chưa thử | | | |
+| VNPay: tạo URL, trang thanh toán mở được | đạt | 28/12/2026, 16:03 | 8 ms (chỉ phần tạo URL) | Đơn 10.000 đồng, trả bằng thẻ thử NCB |
+| VNPay: gọi thử vào backend qua ngrok | đạt | 28/12/2026, khoảng 16:02 | 1.509 ms | Gọi thẳng vào máy, không qua ngrok: 43 ms |
+| VNPay: IPN tới backend qua tunnel, đúng chữ ký | đạt | 28/12/2026, 16:03–16:08 | không đo | `vnp_ResponseCode 00`, `vnp_TransactionStatus 00`. Địa chỉ IPN đã khai với VNPay là đúng |
+| Gemini: JSON đúng schema ở 05 mục 7.3 | đạt | 28/12/2026, 16:00 | 2.100 ms | Mô hình `gemini-3.5-flash-lite` |
+| Gemini: đọc được phản hồi khi gửi header `Api-Revision: 2026-05-20` | đạt | 28/12/2026, 16:00 | như trên | Giữ header |
+| Email: gửi được và thấy trong hộp thư | đạt | 28/12/2026, 16:00 | 4.050 ms (tới khi máy chủ thư nhận) | Người dùng xác nhận đã thấy thư |
+
+Mỗi phần thử một lần, bằng `scripts/thu-ket-noi.ps1` do người dùng chạy trên laptop. Thời gian trên chỉ để tham khảo, chưa đủ để kết luận về độ ổn định.
 
 ## Đã biết trước lần thử
 
