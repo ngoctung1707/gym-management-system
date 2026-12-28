@@ -16,8 +16,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-/** Ứng dụng đầy đủ trên PostgreSQL thật, không có Face Service. */
-@SpringBootTest(properties = "gym.face-service.url=http://127.0.0.1:1")
+/** Ứng dụng đầy đủ trên PostgreSQL thật, không có Face Service, không có khóa của VNPay, Gemini và email. */
+@SpringBootTest(properties = {
+    "gym.face-service.url=http://127.0.0.1:1",
+    "gym.vnpay.tmn-code=", "gym.vnpay.hash-secret=", "gym.vnpay.return-url="
+})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class GymApplicationTests {
@@ -40,7 +43,8 @@ class GymApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.components.db.status").value("UP"))
-                .andExpect(jsonPath("$.components.db.details").doesNotExist());
+                .andExpect(jsonPath("$.components.db.details").doesNotExist())
+                .andExpect(jsonPath("$.components.mail").doesNotExist());
     }
 
     /** Trỏ vào cổng không ai nghe: Face Service hỏng không được kéo trạng thái chung theo (01 mục 12). */

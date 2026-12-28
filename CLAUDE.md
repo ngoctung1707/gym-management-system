@@ -43,6 +43,7 @@ Module: `config identity profile membership payment checkin body exercise appoin
 | Chạy kèm chế độ demo | Đặt `SPRING_PROFILES_ACTIVE=demo`, `DEMO_PASSWORD` trong `.env` rồi `docker compose up --build` |
 | Kiểm thử backend | `cd backend && ./mvnw verify` |
 | Chỉ thuật toán | `cd backend && ./mvnw test -Dgroups=algorithm` |
+| Thử kết nối thật VNPay, Gemini, email (người dùng chạy, đọc `.env`) | `powershell -ExecutionPolicy Bypass -File .\scripts\thu-ket-noi.ps1` |
 | Web | `cd web && npm run lint && npm run typecheck && npm test` |
 | Mobile | `cd mobile && flutter analyze && flutter test` |
 | Face Service | `cd face-service && pip install -r requirements-dev.txt && python -m pytest` |

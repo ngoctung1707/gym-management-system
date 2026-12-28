@@ -49,7 +49,12 @@ class ApiPermissionTests {
             }
         });
 
-        assertThat(actual).isEqualTo(expected).hasSizeGreaterThanOrEqualTo(8);
+        assertThat(actual).isEqualTo(expected).hasSizeGreaterThanOrEqualTo(9);
+        // Không cần đăng nhập, chỉ dựa vào chữ ký: thêm endpoint vào nhóm này phải sửa cả ở đây.
+        assertThat(actual.entrySet().stream()
+                        .filter(entry -> entry.getValue().equals(EndpointPermission.GATEWAY))
+                        .map(Map.Entry::getKey))
+                .containsExactly("GET /api/payments/vnpay/ipn");
     }
 
     private static Map<String, Map<String, Map<String, Object>>> paths() throws Exception {

@@ -43,6 +43,24 @@ gym:
   face-service:
     # Chỉ có trong mạng nội bộ của Docker. Chạy backend ngoài Docker thì trạng thái là UNAVAILABLE.
     url: http://localhost:8000
+  # Ba dịch vụ dưới đây thiếu khóa thì backend vẫn chạy, chỉ chức năng đó báo lỗi.
+  vnpay:
+    pay-url: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+    tmn-code: ${VNPAY_TMN_CODE:}
+    hash-secret: ${VNPAY_HASH_SECRET:}
+    # Trình duyệt quay về đây sau khi thanh toán.
+    return-url: ${VNPAY_RETURN_URL:}
+  gemini:
+    url: https://generativelanguage.googleapis.com
+    api-key: ${GEMINI_API_KEY:}
+    model: ${GEMINI_MODEL:}
+  mail:
+    # Máy chủ phải hỗ trợ STARTTLS.
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    from: ${MAIL_FROM:}
 
 logging:
   pattern:

@@ -47,6 +47,20 @@ Script chỉ in số tổng hợp, không in tên, không ghi tệp. Đo xong th
 
 Kiểm thử với mô hình thật cần tải mô hình (289 MB) một lần: `cd face-service`, `python -m tools.download_models`, rồi `python -m pytest -m model`.
 
+## Thử kết nối VNPay, Gemini, email
+
+Gọi dịch vụ thật nên không nằm trong `./mvnw verify`. Điền `VNPAY_*`, `GEMINI_*`, `MAIL_*` vào `.env` rồi chạy trong PowerShell:
+
+```
+powershell -ExecutionPolicy Bypass -File .\scripts\thu-ket-noi.ps1 -Phan email
+```
+
+`-Phan` nhận `email`, `gemini`, `vnpay` hoặc `tatca`. Phần nào thiếu biến thì được bỏ qua. Script không in giá trị nào trong `.env`.
+
+Riêng VNPay cần backend chạy bản mới nhất (`docker compose up --build -d`) và tunnel mở ở cửa sổ khác: `ngrok http 8080`. Địa chỉ IPN khai với VNPay phải là `https://<tên miền ngrok>/api/payments/vnpay/ipn`. Tunnel đưa **cả** backend ra Internet, gồm tài khoản demo nếu đang bật `demo`: thử xong thì tắt.
+
+Kết quả đã ghi: [docs/ket-qua-thu-ket-noi.md](docs/ket-qua-thu-ket-noi.md).
+
 ## Phát triển
 
 Cần JDK 21, Node 22 (từ 22.22.2), Python 3.12, Flutter 3.50.x. Kiểm thử backend chạy trên PostgreSQL thật nên cần Docker đang chạy. Lệnh kiểm thử và quy tắc mã nằm ở [CLAUDE.md](CLAUDE.md), tài liệu thiết kế ở [docs/](docs/).

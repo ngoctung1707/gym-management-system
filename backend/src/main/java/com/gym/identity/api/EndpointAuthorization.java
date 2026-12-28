@@ -41,7 +41,8 @@ class EndpointAuthorization implements AuthorizationManager<RequestAuthorization
         if (permission == null) {
             return DENIED;
         }
-        if (permission.value().equals(EndpointPermission.PUBLIC)) {
+        if (permission.value().equals(EndpointPermission.PUBLIC)
+                || permission.value().equals(EndpointPermission.GATEWAY)) {
             return GRANTED;
         }
         Authentication caller = authentication.get();

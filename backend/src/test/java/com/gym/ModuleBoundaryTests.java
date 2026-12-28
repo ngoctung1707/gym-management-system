@@ -49,7 +49,8 @@ class ModuleBoundaryTests {
             "com.gym.config.application.ClockConfiguration",
             "com.gym.identity.application.AccessTokenService",
             "com.gym.identity.application.LoginLimiter",
-            "com.gym.identity.application.SessionService");
+            "com.gym.identity.application.SessionService",
+            "com.gym.payment.infrastructure.VnpayGatewayAdapter");
 
     /** Gồm cả tham chiếu phương thức như {@code Instant::now}. */
     private static final ArchRule TIME_ONLY_FROM_CLOCK = noClasses()
