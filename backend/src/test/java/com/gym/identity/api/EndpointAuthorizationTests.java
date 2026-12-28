@@ -40,7 +40,9 @@ class EndpointAuthorizationTests extends AuthApiTests {
         "ADMIN, member, 403", "ADMIN, trainer, 403", "ADMIN, admin, 200", "ADMIN, chung, 200",
         "MEMBER, dang-nhap, 200", "TRAINER, dang-nhap, 200", "ADMIN, dang-nhap, 200",
         "MEMBER, cong-khai, 200",
-        "ADMIN, quen-khai-bao, 403", "ADMIN, kiosk-dat-nham-cho, 403"
+        "MEMBER, cong-thanh-toan, 200",
+        "ADMIN, quen-khai-bao, 403", "ADMIN, kiosk-dat-nham-cho, 403",
+        "ADMIN, cong-viet-hoa, 403", "ADMIN, cong-them-duoi, 403"
     })
     void tungVaiTro(String role, String endpoint, int expected) throws Exception {
         accounts.create(role, "vai-tro@gym.test");
@@ -56,7 +58,8 @@ class EndpointAuthorizationTests extends AuthApiTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"member", "trainer", "admin", "dang-nhap", "quen-khai-bao"})
+    @ValueSource(strings = {"member", "trainer", "admin", "dang-nhap", "quen-khai-bao",
+        "cong-viet-hoa", "cong-them-duoi"})
     void chuaDangNhapTra401(String endpoint) throws Exception {
         expectProblem(mockMvc.perform(get("/api/mau/" + endpoint)), 401, "UNAUTHENTICATED");
         expectProblem(mockMvc.perform(get("/api/mau/" + endpoint).header("Authorization", "Bearer hong")),
@@ -67,6 +70,14 @@ class EndpointAuthorizationTests extends AuthApiTests {
     void endpointCongKhaiKhongCanDangNhap() throws Exception {
         mockMvc.perform(get("/api/mau/cong-khai")).andExpect(status().isOk());
         mockMvc.perform(get("/api/mau/cong-khai").header("Authorization", "Bearer hong")).andExpect(status().isOk());
+    }
+
+    /** Cổng thanh toán không có tài khoản, controller tự kiểm chữ ký. */
+    @Test
+    void endpointCuaCongThanhToanKhongCanDangNhap() throws Exception {
+        mockMvc.perform(get("/api/mau/cong-thanh-toan")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/mau/cong-thanh-toan").header("Authorization", "Bearer hong"))
+                .andExpect(status().isOk());
     }
 
     /** Người không có quyền không biết được dữ liệu gửi lên đúng hay sai. */
@@ -193,6 +204,21 @@ class EndpointAuthorizationTests extends AuthApiTests {
         @GetMapping("/cong-khai")
         @EndpointPermission(EndpointPermission.PUBLIC)
         void open() {
+        }
+
+        @GetMapping("/cong-thanh-toan")
+        @EndpointPermission(EndpointPermission.GATEWAY)
+        void gateway() {
+        }
+
+        @GetMapping("/cong-viet-hoa")
+        @EndpointPermission("Gateway")
+        void misspelledGateway() {
+        }
+
+        @GetMapping("/cong-them-duoi")
+        @EndpointPermission("gateway:x")
+        void suffixedGateway() {
         }
 
         @GetMapping("/tu-choi-ben-trong")

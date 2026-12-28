@@ -7,3 +7,16 @@ gym:
     initial-password: ""
   demo:
     password: ""
+  # Khóa giả hoặc để trống, để kiểm thử không gọi dịch vụ thật dù máy có đặt biến môi trường.
+  vnpay:
+    tmn-code: DEMOTMN1
+    hash-secret: KHOA-GIA-CHI-DE-KIEM-THU
+    return-url: https://demo.example.com/api/payments/vnpay/return
+  gemini:
+    api-key: ""
+    model: ""
+  mail:
+    host: ""
+    username: ""
+    password: ""
+    from: ""

@@ -23,7 +23,10 @@ public @interface EndpointPermission {
     /** Đăng nhập là đủ. */
     String AUTH = "auth";
 
-    /** {@link #PUBLIC}, {@link #AUTH}, {@code kiosk:checkin} hoặc mã trong bảng {@code permission}. */
+    /** VNPay gọi vào: không cần đăng nhập, controller phải tự kiểm chữ ký trước khi tin dữ liệu gửi kèm. */
+    String GATEWAY = "gateway";
+
+    /** {@link #PUBLIC}, {@link #AUTH}, {@link #GATEWAY}, {@code kiosk:checkin} hoặc mã trong bảng {@code permission}. */
     String value();
 
     /** Gọi được khi tài khoản còn dùng mật khẩu tạm. */
