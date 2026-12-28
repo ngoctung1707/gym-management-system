@@ -48,7 +48,9 @@ class PaymentTests {
     @Test
     void quaLauThiHoiThuaRaNhungKhongBoHan() {
         Payment payment = online();
-        Instant late = EXPIRES.plus(Duration.ofHours(1));
+        Instant late = EXPIRES.plus(Duration.ofHours(2));
+        payment.checkedAt(late.minusSeconds(60));
+        assertThat(payment.canCheck(late.minusSeconds(30))).as("lần hỏi để kết luận không bị giãn ra").isTrue();
         payment.checkedAt(late);
 
         assertThat(payment.canCheck(late.plus(Duration.ofMinutes(59)))).isFalse();
@@ -69,6 +71,17 @@ class PaymentTests {
     void choBaPhutSauKhiLinkHetHanMoiKetLuan() {
         assertThat(online().isAbandoned(EXPIRES.plusSeconds(179))).isFalse();
         assertThat(online().isAbandoned(EXPIRES.plusSeconds(180))).isTrue();
+    }
+
+    @Test
+    void khongHoiDuocThiCho60PhutMoiKetLuan() {
+        Instant limit = EXPIRES.plus(Duration.ofMinutes(60));
+        assertThat(online().isUnverifiable(limit.minusSeconds(1))).isFalse();
+        assertThat(online().isUnverifiable(limit)).isTrue();
+
+        Payment paid = online();
+        paid.succeed(REPORT, false, NOW);
+        assertThat(paid.isUnverifiable(limit)).isFalse();
     }
 
     @Test

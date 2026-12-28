@@ -12,9 +12,10 @@ $root = Split-Path -Parent $PSScriptRoot
 if (-not $EnvFile) { $EnvFile = Join-Path $root ".env" }
 if (-not (Test-Path $EnvFile)) { Write-Host "Khong thay file .env"; exit 1 }
 
-$names = "VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL", "GEMINI_API_KEY", "GEMINI_MODEL",
+$names = "VNPAY_TMN_CODE", "VNPAY_HASH_SECRET", "VNPAY_RETURN_URL", "VNPAY_QUERY_URL", "GEMINI_API_KEY", "GEMINI_MODEL",
     "MAIL_HOST", "MAIL_PORT", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_FROM"
-$cfg = @{ MAIL_PORT = "587"; BACKEND_PORT = "8080"; WEB_PORT = "3000" }
+$cfg = @{ MAIL_PORT = "587"; BACKEND_PORT = "8080"; WEB_PORT = "3000"
+    VNPAY_QUERY_URL = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction" }
 foreach ($line in Get-Content $EnvFile -Encoding UTF8) {
     if ($line -match '^\s*([A-Z0-9_]+)\s*=(.*)$') {
         $name = $Matches[1]
@@ -84,6 +85,12 @@ function Test-Vnpay {
     $ref = "TEST" + (Get-Date).ToString("yyyyMMddHHmmss")
     $urlFile = [IO.Path]::GetTempFileName()
     try {
+        # Hoi ket qua hong thi van thu thanh toan va IPN: hai viec nay khong phu thuoc nhau.
+        if (-not (Invoke-LiveTest "VnpayQueryLiveTests")) {
+            Write-Host "  VNPAY hoi ket qua: CHUA DAT. Doi soat khi mat IPN se khong chay duoc. Van thu tiep thanh toan va IPN."
+            Write-Host "  Ma 99 la loi phia VNPay sandbox; ma 97 la sai VNPAY_HASH_SECRET. May chu dat o VNPAY_QUERY_URL."
+            $script:ok = $false
+        }
         Set-LiveVariable "LIVE_BACKEND_URL" "http://127.0.0.1:$($cfg['BACKEND_PORT'])"
         Set-LiveVariable "LIVE_VNPAY_URL_FILE" $urlFile
         Set-LiveVariable "LIVE_VNPAY_REF" $ref

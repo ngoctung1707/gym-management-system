@@ -22,7 +22,6 @@ import org.junit.jupiter.api.Test;
 class VnpayGatewayLiveTests {
 
     private static final String PAY_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
-    private static final String QUERY_URL = "https://sandbox.vnpayment.vn/merchant_webapi/api/transaction";
 
     @Test
     void backendDangChayNhanDungKhoa() throws Exception {
@@ -53,20 +52,9 @@ class VnpayGatewayLiveTests {
         LiveReport.measure("VNPAY tao URL", () -> Files.writeString(file, gateway.createPaymentLink(order).url()));
     }
 
-    /** Hỏi mã chắc chắn không có: trả lời 91 nghĩa là VNPay nhận đúng mã website, chữ ký và máy được phép hỏi. */
-    @Test
-    void hoiKetQuaGiaoDich() throws Exception {
-        VnpayGatewayAdapter gateway = gateway();
-
-        LiveReport.measure("VNPAY hoi ket qua", () -> {
-            assertThat(gateway.query("KHONG-CO-" + System.currentTimeMillis(), new RealTime().now())).isEmpty();
-            return null;
-        });
-    }
-
-    private static VnpayGatewayAdapter gateway() {
+    static VnpayGatewayAdapter gateway() {
         return new VnpayGatewayAdapter(
-                new RealTime(), PAY_URL, QUERY_URL, LiveReport.env("VNPAY_TMN_CODE"),
+                new RealTime(), PAY_URL, LiveReport.env("VNPAY_QUERY_URL"), LiveReport.env("VNPAY_TMN_CODE"),
                 LiveReport.env("VNPAY_HASH_SECRET"), LiveReport.env("VNPAY_RETURN_URL"));
     }
 

@@ -23,6 +23,9 @@ class ReconcilePaymentsTests extends PaymentTestSupport {
     private static final Reconciliation NOTHING = new Reconciliation(0, 0);
     private static final Reconciliation ONE = new Reconciliation(1, 0);
 
+    /** Gói giữ 15 phút, link hết hạn sớm hơn 90 giây. */
+    private static final Duration LINK = Duration.ofSeconds(13 * 60 + 30);
+
     @Autowired
     private PaymentApi payments;
 
@@ -97,6 +100,7 @@ class ReconcilePaymentsTests extends PaymentTestSupport {
         assertThat(payments.reconcilePending()).isEqualTo(ONE);
 
         assertThat(paymentStatus(ref)).isEqualTo("FAILED");
+        assertThat(auditActions()).as("VNPay đã trả lời nên không cần người tra").isEmpty();
         assertThat(vnpay.requests).hasSize(4);
         assertThat(vnpay.requests.stream().map(request -> request.get("vnp_RequestId"))).doesNotHaveDuplicates();
         assertThat(paid(ref)).as("tiền về muộn vẫn được ghi nhận").isEqualTo("00");
@@ -119,7 +123,7 @@ class ReconcilePaymentsTests extends PaymentTestSupport {
         assertThat(auditActions()).hasSize(List.of("04", "07").contains(transactionStatus) ? 1 : 0);
     }
 
-    /** Không hỏi được thì chưa biết gì, kể cả khi link đã hết hạn từ lâu. */
+    /** Không hỏi được thì chưa biết gì, kể cả khi link đã hết hạn. */
     @ParameterizedTest
     @ValueSource(strings = {"02", "03", "94", "97", "99"})
     void hoiKhongDuocThiGiuNguyen(String responseCode) throws Exception {
@@ -135,6 +139,55 @@ class ReconcilePaymentsTests extends PaymentTestSupport {
         vnpay.transaction(PRICE, "00");
         assertThat(payments.reconcilePending()).isEqualTo(ONE);
         assertThat(paymentStatus(ref)).isEqualTo("SUCCESS");
+    }
+
+    /** Sandbox trả 99 không chữ ký cho mọi câu hỏi: không để giao dịch chờ mãi, nhưng phải để lại dấu cho Admin tra. */
+    @Test
+    void linkHetHan60PhutVanKhongHoiDuocThiKetLuanThatBai() throws Exception {
+        Person ha = member("ha");
+        long membershipId = pending(ha);
+        String ref = checkout(ha, membershipId);
+        vnpay.respond(request -> new Reply(200,
+                "{\"vnp_ResponseCode\":\"99\",\"vnp_Message\":\"Unexpected error\"}"));
+
+        age(ref, LINK.plusMinutes(59));
+        assertThat(payments.reconcilePending()).isEqualTo(NOTHING);
+        assertThat(paymentStatus(ref)).isEqualTo("PENDING");
+        assertThat(auditActions()).isEmpty();
+
+        age(ref, Duration.ofMinutes(1));
+        assertThat(payments.reconcilePending()).isEqualTo(ONE);
+        assertThat(paymentStatus(ref)).isEqualTo("FAILED");
+        assertThat(statusOf(membershipId)).as("gói có hạn riêng").isEqualTo("PENDING_PAYMENT");
+        assertThat(jdbc.queryForMap("SELECT action, target_id, detail ->> 'transactionRef' AS ref FROM audit_log"))
+                .containsEntry("action", "PAYMENT_UNVERIFIED")
+                .containsEntry("target_id", paymentOf(ref).get("id"))
+                .containsEntry("ref", ref);
+
+        assertThat(payments.reconcilePending()).as("đã kết luận").isEqualTo(NOTHING);
+        assertThat(paid(ref)).as("IPN tới muộn").isEqualTo("00");
+        assertThat(paymentStatus(ref)).isEqualTo("SUCCESS");
+        assertThat(statusOf(membershipId)).isEqualTo("ACTIVE");
+    }
+
+    /** IPN tới trong lúc hỏi hỏng: lời hỏi hỏng không được đè kết quả đã có. */
+    @Test
+    void hoiHongKhongDeKetQuaCuaIpn() throws Exception {
+        Person ha = member("ha");
+        String ref = checkout(ha, pending(ha));
+        age(ref, LINK.plusMinutes(61));
+        vnpay.respond(request -> {
+            try {
+                assertThat(paid(ref)).isEqualTo("00");
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+            return new Reply(500, "");
+        });
+
+        assertThat(payments.reconcilePending()).isEqualTo(NOTHING);
+        assertThat(paymentStatus(ref)).isEqualTo("SUCCESS");
+        assertThat(auditActions()).isEmpty();
     }
 
     @Test

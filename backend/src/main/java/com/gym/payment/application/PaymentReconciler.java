@@ -72,7 +72,7 @@ class PaymentReconciler implements PaymentApi {
             decision = report.map(settlement::settle).orElse(IpnDecision.STILL_PENDING);
         } catch (GatewayUnavailableException e) {
             log.warn("Chưa hỏi được VNPay về giao dịch {}: {}", transactionRef, e.getMessage());
-            return false;
+            return settlement.giveUpIfUnverifiable(transactionRef, realTime.now(), e.getMessage());
         }
         log.info("Đối soát giao dịch {}: {}", transactionRef, decision);
         return switch (decision) {

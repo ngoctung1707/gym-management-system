@@ -17,9 +17,11 @@ import org.hibernate.type.SqlTypes;
 public class Payment {
 
     private static final Duration CHECK_EVERY = Duration.ofSeconds(30);
-    private static final Duration CHECK_RARELY_AFTER = Duration.ofHours(1);
+    /** Phải muộn hơn {@link #UNVERIFIABLE_AFTER}, để lần hỏi dùng kết luận không bị giãn ra. */
+    private static final Duration CHECK_RARELY_AFTER = Duration.ofHours(2);
     private static final Duration CHECK_RARELY = Duration.ofHours(1);
     private static final Duration ABANDONED_AFTER = Duration.ofMinutes(3);
+    private static final Duration UNVERIFIABLE_AFTER = Duration.ofMinutes(60);
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -115,7 +117,7 @@ public class Payment {
         keep(report);
     }
 
-    /** Link đã hết hạn mà khách không trả tiền. */
+    /** Link đã hết hạn mà không thấy khách trả tiền. */
     public void abandon() {
         if (status != PaymentStatus.PENDING) {
             throw new IllegalStateException("Giao dịch " + status + " không thể thất bại");
@@ -136,7 +138,7 @@ public class Payment {
         if (status != PaymentStatus.PENDING || gatewayCreatedAt.plus(CHECK_EVERY).isAfter(realNow)) {
             return false;
         }
-        // Quá lâu mà VNPay vẫn không trả lời được (đổi khóa, đổi tài khoản): hỏi thưa ra, không bỏ hẳn.
+        // Quá lâu mà vẫn chưa kết luận được (sai số tiền, lỗi lặp lại): hỏi thưa ra, không bỏ hẳn.
         Duration interval = expiresAt.plus(CHECK_RARELY_AFTER).isAfter(realNow) ? CHECK_EVERY : CHECK_RARELY;
         return gatewayCheckedAt == null || !gatewayCheckedAt.plus(interval).isAfter(realNow);
     }
@@ -148,6 +150,11 @@ public class Payment {
     /** Link hết hạn đủ lâu để khách đang nhập OTP cũng đã xong: VNPay vẫn báo chưa trả thì kết luận được. */
     public boolean isAbandoned(Instant realNow) {
         return status == PaymentStatus.PENDING && !expiresAt.plus(ABANDONED_AFTER).isAfter(realNow);
+    }
+
+    /** Link hết hạn đã lâu mà vẫn không hỏi được VNPay: thôi chờ, để người tra. */
+    public boolean isUnverifiable(Instant realNow) {
+        return status == PaymentStatus.PENDING && !expiresAt.plus(UNVERIFIABLE_AFTER).isAfter(realNow);
     }
 
     public Long id() {

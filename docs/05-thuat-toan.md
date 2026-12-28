@@ -311,7 +311,7 @@ bột    = tròn((calo × 75 % − đạm × 4) ÷ 4)        # tính từ 25 % c
 - Link hết hạn trước gói 90 giây. Gói còn dưới 2,5 phút thì không tạo giao dịch nữa.
 - `vnp_ResponseCode = 00` chỉ nghĩa là hỏi được; đã trả tiền hay chưa nằm ở `vnp_TransactionStatus`.
 - Chưa trả (`01`) hoặc không có giao dịch (`91`): sau khi link hết hạn 3 phút mới chuyển `FAILED`.
-- Lỗi khi hỏi (`94`, `97`, `99`, quá thời gian, sai chữ ký): giữ `PENDING`, hỏi lại sau.
+- Lỗi khi hỏi (`94`, `97`, `99`, quá thời gian, sai chữ ký): giữ `PENDING`, hỏi lại sau. Link hết hạn đủ 60 phút mà vẫn không hỏi được thì chuyển `FAILED`, ghi log cảnh báo và `AuditLog` `PAYMENT_UNVERIFIED` để Admin tra trên trang quản lý của VNPay; IPN đến muộn vẫn xét theo bảng trên.
 
 **Mã QR** (đợt 3): `GYM1.{mã hội viên}.{khung}.{16 ký tự đầu của HMAC-SHA256 dạng hex}`, khung = giây Unix ÷ 30. Chấp nhận lệch một khung.
 

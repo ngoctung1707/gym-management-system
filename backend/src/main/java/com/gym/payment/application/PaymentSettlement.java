@@ -128,4 +128,21 @@ class PaymentSettlement {
         payment.abandon();
         return true;
     }
+
+    /**
+     * Không hỏi được VNPay quá lâu sau khi link hết hạn. Chưa biết khách đã trả tiền hay chưa nên để lại nhật ký cho Admin
+     * tra trên trang quản lý của VNPay; IPN đến muộn vẫn được ghi nhận.
+     */
+    @Transactional
+    boolean giveUpIfUnverifiable(String transactionRef, Instant realNow, String reason) {
+        Payment payment = payments.lockByTransactionRef(transactionRef).orElseThrow();
+        if (!payment.isUnverifiable(realNow)) {
+            return false;
+        }
+        payment.abandon();
+        log.warn("Giao dịch {} chuyển thất bại vì không hỏi được VNPay ({}), cần tra trên trang quản lý của VNPay",
+                transactionRef, reason);
+        record("PAYMENT_UNVERIFIED", payment, Map.of("reason", reason));
+        return true;
+    }
 }
