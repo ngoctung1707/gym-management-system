@@ -1,4 +1,4 @@
-import { CalendarClock, LayoutDashboard, type LucideIcon } from "lucide-react";
+import { CalendarClock, LayoutDashboard, type LucideIcon, Package } from "lucide-react";
 import type { Schemas } from "@/lib/api";
 
 export interface NavItem {
@@ -14,6 +14,7 @@ export interface NavItem {
 /** Menu theo thứ tự của Figma. Chỉ thêm mục khi màn đã làm xong (06 mục 1). */
 export const adminNav: readonly NavItem[] = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/admin/packages", label: "Gói tập", icon: Package, permission: "package:manage" },
   {
     href: "/admin/demo",
     label: "Bảng điều khiển demo",

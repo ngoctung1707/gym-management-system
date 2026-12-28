@@ -200,6 +200,31 @@ class ApiClient {
 
   Future<Me> getMe() => request('GET', '/me', decode: objectOf(Me.fromJson));
 
+  Future<List<MembershipPackage>> listPackages() =>
+      request('GET', '/packages', decode: listOf(MembershipPackage.fromJson));
+
+  Future<PackageDetail> getPackage(int id) =>
+      request('GET', '/packages/$id', decode: objectOf(PackageDetail.fromJson));
+
+  Future<CurrentMembership> getCurrentMembership() => request(
+    'GET',
+    '/me/memberships/current',
+    decode: objectOf(CurrentMembership.fromJson),
+  );
+
+  Future<Membership> registerMembership(int packageId) => request(
+    'POST',
+    '/me/memberships',
+    body: RegisterMembershipRequest(packageId: packageId).toJson(),
+    decode: objectOf(Membership.fromJson),
+  );
+
+  Future<Membership> cancelPendingMembership(int id) => request(
+    'POST',
+    '/me/memberships/$id/cancel',
+    decode: objectOf(Membership.fromJson),
+  );
+
   bool get _signedOut => session.state.value is SignedOut;
 
   /// Gửi bằng access token hiện tại; bị từ chối vì token hết hạn thì đợi token mới rồi gửi lại đúng một lần. [exclusive]

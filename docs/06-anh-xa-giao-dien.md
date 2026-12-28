@@ -87,9 +87,9 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | MB-16 | Nhập chỉ số | `/member/body/new` | `createBodyMetric`, `saveWeightLog` (đợt 2) | 1 | Thêm chiều cao (bắt buộc), bỏ vòng eo. Đợt 2 thêm lối "Chỉ cân nặng" dùng `saveWeightLog` |
 | MB-16b | Ước lượng % mỡ bằng hình | `/member/body/estimate` | `listBodyFatReferences` | 3 | 9 hình theo giới tính. Hình phải tự vẽ |
 | MB-17 | Chuyên cần và chuỗi tuần | `/member/attendance` | `getMyAttendance` | 3 | Mục tiêu tuần theo BR-45, không cố định 2 buổi |
-| MB-18, MB-18x | Danh sách gói tập | `/member/packages` | `listPackages` | 1 |  |
-| MB-19 | Chi tiết gói | `/member/packages/:id` | `getPackage`, `registerMembership`, `listPublicTrainers` (đợt 2) | 1 | "PT duyệt kế hoạch" chỉ ghi ở gói kèm PT. Gói kèm PT: chọn PT mong muốn từ `listPublicTrainers` (đợt 2). Chỉ hiện dòng bảo lưu nếu quầy có xử lý tay |
-| MB-20, MB-20x | Thanh toán | `/member/checkout/:membershipId` | `createPayment`, `previewPromotion` (đợt 3), `cancelPendingMembership` | 1 | Chỉ còn một phương thức VNPay. Ô mã khuyến mãi có ở đợt 3 |
+| MB-18, MB-18x | Danh sách gói tập | `/member/packages` | `listPackages` | 1 | Lọc "Tất cả", "Có PT". Không có dữ liệu cho nhãn "Phổ biến", "Tiết kiệm …" và bộ lọc "Theo tháng" nên bỏ |
+| MB-19 | Chi tiết gói | `/member/packages/:id` | `getPackage`, `registerMembership`, `listPublicTrainers` (đợt 2) | 1 | "PT duyệt kế hoạch" chỉ ghi ở gói kèm PT. Gói kèm PT: chọn PT mong muốn từ `listPublicTrainers` (đợt 2). Không hiện dòng bảo lưu: chưa có chỗ nào xử lý. Có gói đang chờ thì thay nút đăng ký bằng lối sang MB-20 |
+| MB-20, MB-20x | Thanh toán | `/member/checkout/:membershipId` | `createPayment`, `previewPromotion` (đợt 3), `cancelPendingMembership` | 1 | Chỉ còn một phương thức VNPay. Ô mã khuyến mãi có ở đợt 3. Đồng hồ giữ gói về 0 thì hỏi lại `getCurrentMembership`, không tự kết luận gói đã hủy |
 | MB-21, MB-21v2, MB-21x | Đang xác nhận thanh toán | `/member/payment/:ref` | `getMyPayment` | 1 | Dùng bản v2. Mở lại bằng liên kết `gym://payment/:ref` khi quay về từ VNPay |
 | MB-22, MB-22b | Kết quả thanh toán | `/member/payment/:ref` | `getMyPayment` | 1 |  |
 | MB-23, MB-23c | Mã QR check-in | `/member/check-in` | `getFaceDataStatus`, `getCheckInSecret` (đợt 3) | 1 | Đợt 1–2: tab này hiện trạng thái khuôn mặt và hướng dẫn ra Kiosk |
@@ -150,7 +150,7 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | AD-04 | Check-in trực tiếp | `/admin/check-ins` | `listCheckIns`, `getCheckInSummary` | 1 | Nghe `/topic/admin/check-ins`; mất kết nối thì tải lại mỗi 10 giây |
 | AD-04m | Check-in thủ công | hộp thoại trên AD-04 | `checkInManually`, `listMembers` | 3 |  |
 | AD-05, AD-05v2 | Thu tiền tại quầy | `/admin/counter` | `recordCounterPayment`, `listMembers`, `listPackages` | 1 | Dùng bản v2 có bước xác nhận. Tiền mặt hoặc chuyển khoản, bỏ quẹt thẻ, mã khuyến mãi và "hủy trong 10 phút" |
-| AD-06 | Quản lý gói tập | `/admin/packages` | `listAdminPackages`, `createPackage`, `updatePackage`, `setPackageStatus` | 1 |  |
+| AD-06 | Quản lý gói tập | `/admin/packages` | `listAdminPackages`, `createPackage`, `updatePackage`, `setPackageStatus` | 1 | Hỏi lại trước khi ẩn gói. Hộp thoại sửa ghi rõ không đổi giá của gói đã bán |
 | AD-07 | Quản lý thiết bị | `/admin/equipment` | `listEquipment`, `createEquipment`, `updateEquipment`, `removeEquipment` | 2 | Chỉ là danh mục: bỏ trạng thái hỏng, bảo trì, khu vực |
 | AD-08 | Báo cáo doanh thu | `/admin/reports/revenue` | `getRevenueReport` | 2 | Bỏ xuất Excel và hoàn tiền |
 | AD-09 | Nhập InBody, tải file | `/admin/inbody` | `uploadInBodyFile`, `listInBodyImports`, `downloadInBodyReport` | 2 |  |

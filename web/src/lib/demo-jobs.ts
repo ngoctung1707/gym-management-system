@@ -22,7 +22,7 @@ export const demoJobs: readonly DemoJob[] = [
     name: "membershipRollover",
     label: "Chuyển trạng thái gói tập",
     schedule: "00:05 hằng ngày",
-    available: false,
+    available: true,
   },
   {
     name: "weeklyCycle",
@@ -36,7 +36,7 @@ export const demoJobs: readonly DemoJob[] = [
     name: "expirePendingPayments",
     label: "Hủy gói quá hạn thanh toán",
     schedule: "Mỗi phút",
-    available: false,
+    available: true,
   },
   { name: "reconcilePayments", label: "Đối soát VNPay", schedule: "Mỗi phút", available: false },
   { name: "appointmentTick", label: "Xử lý lịch hẹn PT", schedule: "Mỗi 15 phút", available: false },

@@ -2,6 +2,7 @@ package com.gym.job.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gym.AdjustableClock;
 import com.gym.TestcontainersConfiguration;
 import com.gym.job.domain.JobName;
 import com.gym.job.domain.JobRunRepository;

@@ -11,6 +11,10 @@ test("mục Bảng điều khiển demo cần cả quyền và backend bật dem
   expect(labels([], true)).toEqual(["Tổng quan"]);
 });
 
+test("mục Gói tập cần quyền quản lý gói", () => {
+  expect(labels(["package:manage"], false)).toEqual(["Tổng quan", "Gói tập"]);
+});
+
 test("mỗi lúc chỉ một mục đang mở", () => {
   expect(activeHref(adminNav, "/admin")).toBe("/admin");
   expect(activeHref(adminNav, "/admin/demo")).toBe("/admin/demo");

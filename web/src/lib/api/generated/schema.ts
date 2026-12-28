@@ -3124,6 +3124,7 @@ export interface components {
             status: components["schemas"]["PackageStatus"];
             activeMemberCount: number;
         };
+        /** @description Các khoảng giá trị là giới hạn của hệ thống */
         PackageRequest: {
             name: string;
             description?: string | null;
@@ -3138,7 +3139,10 @@ export interface components {
         RegisterMembershipRequest: {
             /** Format: int64 */
             packageId: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Tới khi có danh sách PT (T1-04), giá trị khác null trả VALIDATION_FAILED
+             */
             preferredTrainerId?: number | null;
         };
         Membership: {

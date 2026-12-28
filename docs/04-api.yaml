@@ -30,7 +30,7 @@ info:
 
     | Tên | Lịch chạy | Việc làm |
     |---|---|---|
-    | `expirePendingPayments` | Mỗi phút | Hủy gói quá hạn thanh toán (BR-02) |
+    | `expirePendingPayments` | Mỗi phút | Hủy gói quá hạn thanh toán (BR-02). So với giờ hiện tại của hệ thống (kể cả giờ giả lập), bỏ qua `businessDate` |
     | `reconcilePayments` | Mỗi phút | Đối soát VNPay với giao dịch `PENDING` quá 5 phút |
     | `appointmentTick` | Mỗi 15 phút | Hết hạn chờ xác nhận, tự kết luận sau 24 giờ, nhắc trước giờ hẹn (BR-38) |
     | `membershipRollover` | 00:05 hằng ngày | Chuyển trạng thái gói, phân công PT, nhắc sắp hết hạn, lưu trữ bản nháp quá hạn, đóng đề xuất quá hạn |
@@ -5076,15 +5076,17 @@ components:
         activeMemberCount: {type: integer}
     PackageRequest:
       type: object
+      description: Các khoảng giá trị là giới hạn của hệ thống
       required: [name, durationDays, price, ptSessionCount, maxFreezeDays]
       properties:
-        name: {type: string}
+        name: {type: string, minLength: 1, maxLength: 120}
         description:
           type: [string, 'null']
-        durationDays: {type: integer}
-        price: {type: integer}
-        ptSessionCount: {type: integer}
-        maxFreezeDays: {type: integer}
+          maxLength: 1000
+        durationDays: {type: integer, minimum: 1, maximum: 3650}
+        price: {type: integer, minimum: 5000, maximum: 999999999}
+        ptSessionCount: {type: integer, minimum: 0, maximum: 365}
+        maxFreezeDays: {type: integer, minimum: 0, maximum: 365}
     PackageStatusRequest:
       type: object
       required: [status]
@@ -5098,6 +5100,7 @@ components:
         preferredTrainerId:
           type: [integer, 'null']
           format: int64
+          description: Tới khi có danh sách PT (T1-04), giá trị khác null trả VALIDATION_FAILED
     Membership:
       type: object
       required: [id, package, status, price, startDate, endDate, createdAt]

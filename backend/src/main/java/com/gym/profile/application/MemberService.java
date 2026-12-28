@@ -7,6 +7,7 @@ import com.gym.config.SecretToken;
 import com.gym.identity.Gender;
 import com.gym.identity.MemberProfiles;
 import com.gym.identity.MemberSummary;
+import com.gym.profile.ProfileApi;
 import com.gym.profile.domain.Member;
 import com.gym.profile.domain.MemberRepository;
 import java.time.Clock;
@@ -18,7 +19,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class MemberService implements MemberProfiles {
+class MemberService implements MemberProfiles, ProfileApi {
 
     private final MemberRepository members;
     private final GymCalendar calendar;
@@ -52,6 +53,18 @@ class MemberService implements MemberProfiles {
     public Optional<MemberSummary> find(long userId) {
         return members.findByUserId(userId).map(member -> new MemberSummary(
                 member.id(), member.memberCode(), member.gender(), member.dateOfBirth()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Long> findMemberId(long userId) {
+        return members.findByUserId(userId).map(Member::id);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void lockMember(long memberId) {
+        members.lockById(memberId).orElseThrow();
     }
 
     /** Khác dạng {@code HVD001} của dữ liệu demo nên không bao giờ trùng. */

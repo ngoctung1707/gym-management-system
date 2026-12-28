@@ -14,6 +14,13 @@ test("đủ sáu tác vụ của docs/04-api.yaml, mỗi tên một lần", () =
   ]);
 });
 
+test("chỉ các tác vụ backend đã hiện thực mới bấm được", () => {
+  expect(demoJobs.filter(({ available }) => available).map(({ name }) => name)).toEqual([
+    "membershipRollover",
+    "expirePendingPayments",
+  ]);
+});
+
 test.each(["", "2026-12", "1999-12-31", "2101-01-01"])("ngày %j không dùng được", (date) => {
   expect(businessDateError(job("closeDay"), date)).toMatch(/năm từ 2000 đến 2100/);
 });
