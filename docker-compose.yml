@@ -55,6 +55,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Chưa có JWT_SECRET, xem .env.example}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:-}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       GYM_STORAGE_DIR: /data/files
       GYM_FACE_SERVICE_URL: http://face-service:8000
       TZ: Asia/Ho_Chi_Minh

@@ -5,3 +5,5 @@ gym:
   admin:
     email: ""
     initial-password: ""
+  demo:
+    password: ""

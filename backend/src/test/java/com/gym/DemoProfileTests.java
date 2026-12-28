@@ -167,10 +167,13 @@ class DemoProfileTests {
         assertThat(clock.instant()).isCloseTo(OffsetDateTime.parse(now).toInstant(), within(1, ChronoUnit.MINUTES));
     }
 
-    /** T0-09 nối phần chạy thật; tới lúc đó tên hợp lệ không còn trả 404. */
+    /** Tên hợp lệ mà chưa hiện thực cũng coi như chưa có; việc nào làm tác vụ thì bỏ tên đó khỏi danh sách. */
     @ParameterizedTest
-    @ValueSource(strings = {"closeDay", "khongCo"})
-    void chuaCoTacVuNaoDeChay(String jobName) throws Exception {
+    @ValueSource(strings = {
+        "expirePendingPayments", "reconcilePayments", "appointmentTick", "membershipRollover", "weeklyCycle",
+        "closeDay", "khongCo"
+    })
+    void tacVuChuaHienThucTraJobUnknown(String jobName) throws Exception {
         runJob(jobName, "{\"businessDate\": \"2030-01-01\"}")
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentType("application/problem+json"))

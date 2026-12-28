@@ -18,7 +18,11 @@ Cần Docker Desktop.
 
 Cổng bị chiếm thì đổi `WEB_PORT`, `BACKEND_PORT`, `POSTGRES_PORT` trong `.env`.
 
-Bật chế độ demo: đặt `SPRING_PROFILES_ACTIVE=demo` trong `.env` rồi chạy lại lệnh trên.
+Bật chế độ demo: đặt `SPRING_PROFILES_ACTIVE=demo` và `DEMO_PASSWORD` (từ 8 ký tự) trong `.env` rồi chạy lại lệnh trên.
+
+- Lần chạy đầu tạo dữ liệu demo, mọi ngày tính theo ngày đó. Các tài khoản dùng chung mật khẩu `DEMO_PASSWORD`: PT `minh@example.com`, `lan@example.com`; hội viên `ha@`, `an@`, `khang@`, `nam@`, `mai@`, `binh@example.com` và `hoivien01@` tới `hoivien40@example.com`. Bùi Khoa 17 tuổi nên không đăng nhập được.
+- Chạy lại không tạo thêm và không dời ngày. Muốn làm mới thì xóa CSDL bằng `docker compose down -v`: lệnh này xóa **mọi** dữ liệu và tệp đã tải lên.
+- Tác vụ theo ngày (chuyển trạng thái gói, lịch tuần, chuyên cần) không tự chạy ở chế độ demo, Admin chạy tay ở `/admin/demo`.
 
 Admin đầu tiên được tạo khi CSDL chưa có Admin nào và phải đổi mật khẩu ở lần đăng nhập đầu. Đổi `ADMIN_*` sau đó không có tác dụng.
 
