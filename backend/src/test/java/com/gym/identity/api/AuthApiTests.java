@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.gym.AdjustableRealTime;
+import com.gym.RecordingEmailSender;
 import com.gym.TestAccounts;
 import com.gym.TestcontainersConfiguration;
 import com.jayway.jsonpath.JsonPath;
@@ -32,7 +33,11 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import({TestcontainersConfiguration.class, AdjustableRealTime.Configuration.class})
+@Import({
+    TestcontainersConfiguration.class,
+    AdjustableRealTime.Configuration.class,
+    RecordingEmailSender.Configuration.class
+})
 abstract class AuthApiTests {
 
     static final String PASSWORD = TestAccounts.PASSWORD;
@@ -46,6 +51,9 @@ abstract class AuthApiTests {
     @Autowired
     AdjustableRealTime realTime;
 
+    @Autowired
+    RecordingEmailSender emails;
+
     TestAccounts accounts;
 
     @BeforeEach
@@ -56,6 +64,8 @@ abstract class AuthApiTests {
     @AfterEach
     void cleanUp() {
         realTime.reset();
+        emails.reset();
+        jdbc.update("DELETE FROM otp_code");
         accounts.deleteAll();
     }
 

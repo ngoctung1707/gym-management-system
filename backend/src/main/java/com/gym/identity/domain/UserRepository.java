@@ -1,8 +1,11 @@
 package com.gym.identity.domain;
 
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
@@ -29,4 +32,14 @@ public interface UserRepository extends Repository<User, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.id = :id")
     Optional<User> lockById(Long id);
+
+    /** Khóa mọi tài khoản đang dùng email hoặc SĐT này, theo thứ tự cố định để không khóa chéo nhau. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from User u where u.email = :email or u.phone = :phone order by u.id")
+    List<User> lockByEmailOrPhone(String email, String phone);
+
+    /** Nơi gọi đã khóa dòng, xét trạng thái và xóa hồ sơ hội viên trước. */
+    @Modifying(flushAutomatically = true)
+    @Query("delete from User u where u.id in :ids and u.status = com.gym.identity.domain.UserStatus.PENDING_VERIFICATION")
+    void deleteUnverified(Collection<Long> ids);
 }

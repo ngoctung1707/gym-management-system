@@ -9,8 +9,17 @@ import '../../support/fake_backend.dart';
 
 const password = 'mat-khau-bi-mat';
 
-/// Đợi mọi việc bất đồng bộ đang có thể chạy tiếp chạy xong.
-Future<void> settle() => Future<void>.delayed(const Duration(milliseconds: 10));
+/// Đợi tới khi [condition] đúng. Máy chậm thì đợi lâu hơn, quá hạn thì báo đang đợi gì.
+Future<void> until(String what, bool Function() condition) async {
+  const limit = Duration(seconds: 10);
+  final watch = Stopwatch()..start();
+  while (!condition()) {
+    if (watch.elapsed > limit) {
+      fail('Quá ${limit.inSeconds} giây vẫn chưa: $what');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 1));
+  }
+}
 
 void main() {
   late FakeBackend backend;
@@ -36,6 +45,16 @@ void main() {
       api.request('GET', '/packages', decode: (body) => body);
   void expire() => backend.valid = 'expired-elsewhere';
   SessionState state() => api.session.state.value;
+
+  /// Gọi trước khi khẳng định một việc không xảy ra. Hai yêu cầu thăm dò lần lượt đi và về cùng đường với yêu cầu thật,
+  /// nên yêu cầu nào đã bị gửi sai thì backend giả nhận được trước khi hàm này xong.
+  Future<void> probe() async {
+    backend.handlers['/probe'] = (_) => json(200, null);
+    for (var i = 0; i < 2; i++) {
+      await api.request('GET', '/probe', decode: (_) => null);
+    }
+  }
+
   Future<ResponseBody> offline(Call _) =>
       throw const FormatException('Mất mạng giả');
 
@@ -143,9 +162,14 @@ void main() {
       };
 
       final waiting = Future.wait([api.getMe(), packages()]);
-      await settle();
+      await until(
+        'bắt đầu ghi token mới vào kho, backend đã nhận /packages',
+        () =>
+            store.operations.where((name) => name == 'ghi').length == 2 &&
+            backend.count('/packages') == 1,
+      );
       slow401.complete();
-      await settle();
+      await probe();
       expect(backend.count('/auth/refresh'), 1);
       expect(store.token, 'refresh-1');
       expect([backend.count('/me'), backend.count('/packages')], [1, 1]);
@@ -365,6 +389,8 @@ void main() {
 
   final exclusiveCalls = <String, Future<Object?> Function()>{
     '/auth/login': login,
+    '/auth/register/verify': () =>
+        api.verifyRegistration(email: 'a@example.com', code: '123456'),
     '/auth/password/change': changePassword,
     '/auth/logout': () => api.logout(),
   };
@@ -380,9 +406,12 @@ void main() {
       };
 
       final waiting = codeOf(api.getMe());
-      await settle();
+      await until(
+        'backend nhận /auth/refresh',
+        () => backend.count('/auth/refresh') == 1,
+      );
       final running = call();
-      await settle();
+      await probe();
       expect(backend.count('/auth/refresh'), 1);
       expect(backend.count(path), 0);
 
@@ -403,11 +432,13 @@ void main() {
             : backend.issue();
       };
 
+      final before = backend.count(path);
       final running = call();
-      await settle();
+      await until('backend nhận $path', () => backend.count(path) > before);
       expire();
       final other = codeOf(api.getMe());
-      await settle();
+      await until('backend nhận /me', () => backend.count('/me') == 1);
+      await probe();
       expect(backend.count('/me'), 1);
       expect(backend.count('/auth/refresh'), 0);
 
@@ -454,7 +485,10 @@ void main() {
     backend.handlers['/auth/login'] = (_) => backend.issue(2);
 
     final change = codeOf(changePassword());
-    await settle();
+    await until(
+      'backend nhận /auth/refresh',
+      () => backend.count('/auth/refresh') == 1,
+    );
     final other = login();
     slow.complete();
     await other;
@@ -493,7 +527,8 @@ void main() {
     );
 
     expect(await codeOf(packages()), 'PASSWORD_CHANGE_REQUIRED');
-    await settle();
+    await until('có sự kiện', () => events > 0);
+    await probe();
     expect(events, 1);
     expect(state(), isA<SignedIn>());
     expect(store.token, 'refresh-1');

@@ -56,7 +56,7 @@ Các lệnh này do việc T0-01, T0-05 tạo ra. Đổi lệnh thì sửa bản
 **Kiến trúc**
 1. Phụ thuộc một chiều `api → application → domain ← infrastructure`. Module khác chỉ gọi qua `<Module>Api` hoặc sự kiện. Ngoại lệ: `config` không có `ConfigApi`, module khác gọi thẳng `SettingService`, `GymCalendar`, `AuditService`, `FileStorage` ở gói gốc `com.gym.config`. Kiểm thử ranh giới module phải luôn xanh.
 2. Lớp thuật toán là Java thuần: không Spring, không `Instant.now()`, không repository.
-3. Lấy giờ qua bean `java.time.Clock` của module `config`. Cấm `LocalDate.now()`, `new Date()`, `now()` của SQL trong mã nghiệp vụ. Mọi entity tự gán `created_at`, `updated_at` từ `Clock`, không dựa vào `DEFAULT now()` của CSDL: cột đó không theo giờ giả lập. Ngoại lệ: phiên đăng nhập (mọi cột của `refresh_token`, hạn access token), giới hạn đăng nhập và thời gian gửi VNPay dùng giờ thật qua `com.gym.config.RealTime`; lớp nào được dùng phải có tên trong `ModuleBoundaryTests`.
+3. Lấy giờ qua bean `java.time.Clock` của module `config`. Cấm `LocalDate.now()`, `new Date()`, `now()` của SQL trong mã nghiệp vụ. Mọi entity tự gán `created_at`, `updated_at` từ `Clock`, không dựa vào `DEFAULT now()` của CSDL: cột đó không theo giờ giả lập. Ngoại lệ: phiên đăng nhập (mọi cột của `refresh_token`, hạn access token), giới hạn đăng nhập, mã OTP (mọi cột của `otp_code`, khoảng cách 60 giây và giới hạn 24 giờ khi gửi mã) và thời gian gửi VNPay dùng giờ thật qua `com.gym.config.RealTime`; lớp nào được dùng phải có tên trong `ModuleBoundaryTests`.
 4. Đổi trạng thái chỉ qua phương thức của entity, không gán `status` từ service.
 5. Không gọi Gemini, VNPay, FCM, SMTP, Face Service khi đang mở transaction.
 6. Không trả entity ra ngoài API.

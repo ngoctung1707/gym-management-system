@@ -96,9 +96,9 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | MB-24 | Đăng ký khuôn mặt | `/member/face/enroll` | `enrollFace` | 1 | Chụp 3 ảnh. Ô đồng ý **không** đánh dấu sẵn |
 | MB-24d, MB-24x | Dữ liệu khuôn mặt, xóa | `/member/face` | `getFaceDataStatus`, `deleteFaceData` | 2 | Trước đợt 3, câu "vẫn check-in được bằng mã QR" đổi thành "vẫn check-in được tại quầy" |
 | MB-25, MB-25v2 | Thông báo | `/member/notifications` | `listNotifications`, `markNotificationsRead`, `countUnreadNotifications`, `registerDeviceToken` | 2 | Dùng bản v2 với đủ 3 mức nhắc |
-| MB-26 | Tài khoản | `/member/account` | `getMe`, `updateMe` (đợt 2), `uploadAvatar` (đợt 2), `logout`, `listMyMemberships` (đợt 2) | 1 | Đợt 1 chỉ có thông tin và đăng xuất; sửa hồ sơ, lịch sử gói ở đợt 2. Bỏ nút Bảo lưu |
+| MB-26 | Tài khoản | `/member/account` | `getMe`, `updateMe` (đợt 2), `uploadAvatar` (đợt 2), `logout`, `listMyMemberships` (đợt 2) | 1 | Đợt 1 chỉ có thông tin, đổi mật khẩu và đăng xuất; sửa hồ sơ, lịch sử gói ở đợt 2. Bỏ nút Bảo lưu |
 | MB-26s | Bảo mật và quyền riêng tư | `/member/account/security` | — | 2 | Bỏ dòng ảnh tiến trình và các công tắc loại thông báo (chưa có yêu cầu) |
-| MB-26p | Đổi mật khẩu | `/member/account/password` | `changePassword` | 1 | Bắt buộc mở khi `mustChangePassword = true`; mục trong Tài khoản có ở đợt 3 |
+| MB-26p | Đổi mật khẩu | `/member/account/password` | `changePassword` | 1 | Bắt buộc mở khi `mustChangePassword = true`; có mục trong Tài khoản từ đợt 1 |
 | MB-28 | Checkpoint giữa kỳ | `/member/plan/checkpoint/:id` | `listMyCheckpoints`, `completeCheckpoint` | 3 | Bỏ việc chụp ảnh |
 | MB-29 | Lịch hẹn PT | `/member/appointments` | `listMyAppointments`, `getMyTrainer` | 2 |  |
 | MB-29b | Đặt lịch hẹn PT | `/member/appointments/new` | `listFreeSlots`, `bookAppointment` | 2 | Ngày có buổi tự tập: báo "buổi này sẽ tập cùng PT" (BR-39) |

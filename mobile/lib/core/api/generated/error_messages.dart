@@ -21,6 +21,7 @@ const Map<String, String> errorMessages = {
   "EMAIL_REQUIRED": "Hội viên từ 18 tuổi cần có email",
   "GUARDIAN_REQUIRED": "Hội viên 16–17 tuổi cần thông tin và sự đồng ý của người giám hộ",
   "ACCOUNT_EXISTS": "Hội viên đã có tài khoản ứng dụng",
+  "EMAIL_UNAVAILABLE": "Chưa gửi được email, hãy thử lại sau ít phút",
   "OTP_INVALID": "Mã xác thực không đúng",
   "OTP_EXPIRED": "Mã xác thực đã hết hạn",
   "OTP_TOO_MANY_ATTEMPTS": "Bạn đã nhập sai quá số lần cho phép, hãy gửi mã mới",

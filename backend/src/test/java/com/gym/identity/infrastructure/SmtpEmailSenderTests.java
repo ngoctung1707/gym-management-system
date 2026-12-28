@@ -67,6 +67,25 @@ class SmtpEmailSenderTests {
         assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(5));
     }
 
+    /** Máy chủ trả lời từng chút nên không bước nào quá hạn, nhưng cả lần gửi vẫn phải dừng. */
+    @Test
+    void coHanChungChoCaLanGui() throws IOException {
+        startSlowServer();
+        long started = System.nanoTime();
+        SmtpEmailSender sender = new SmtpEmailSender("127.0.0.1", server.getLocalPort(), "gym", PASSWORD,
+                "gym@example.com", Duration.ofSeconds(5), Duration.ofSeconds(1));
+
+        assertFails(sender);
+
+        assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(4));
+    }
+
+    /** Lớn hơn hạn chờ của ứng dụng mobile (30 giây) thì người dùng thấy lỗi mạng dù tài khoản đã tạo. */
+    @Test
+    void hanChungNhoHonHanChoCuaMobile() {
+        assertThat(SmtpEmailSender.TOTAL_TIMEOUT).isLessThanOrEqualTo(Duration.ofSeconds(20));
+    }
+
     @Test
     void khongLoNguoiNhanMatKhauNoiDungKhiLoi(CapturedOutput output) throws IOException {
         startServer(true);
@@ -114,7 +133,7 @@ class SmtpEmailSenderTests {
     @Test
     void thieuCauHinhThiBaoDungTenBien() {
         assertThatExceptionOfType(EmailDeliveryException.class)
-                .isThrownBy(() -> new SmtpEmailSender("", 587, "gym", "", "", Duration.ofSeconds(1)).send(TO, "a", "b"))
+                .isThrownBy(() -> new SmtpEmailSender("", 587, "gym", "", "", Duration.ofSeconds(1), Duration.ofSeconds(2)).send(TO, "a", "b"))
                 .withMessageContainingAll("MAIL_HOST", "MAIL_PASSWORD", "MAIL_FROM")
                 .withMessageNotContaining("MAIL_USERNAME");
     }
@@ -134,7 +153,22 @@ class SmtpEmailSenderTests {
     }
 
     private static SmtpEmailSender sender(int port) {
-        return new SmtpEmailSender("127.0.0.1", port, "gym", PASSWORD, "gym@example.com", Duration.ofSeconds(1));
+        return new SmtpEmailSender("127.0.0.1", port, "gym", PASSWORD, "gym@example.com", Duration.ofSeconds(1),
+                Duration.ofSeconds(4));
+    }
+
+    private void startSlowServer() throws IOException {
+        server = new ServerSocket(0, 5, InetAddress.getLoopbackAddress());
+        Thread.ofVirtual().start(() -> {
+            try (Socket socket = server.accept()) {
+                while (true) {
+                    socket.getOutputStream().write("220-cho\r\n".getBytes(StandardCharsets.US_ASCII));
+                    Thread.sleep(200);
+                }
+            } catch (IOException | InterruptedException e) {
+                // Phía gửi đóng kết nối.
+            }
+        });
     }
 
     /** Không quảng bá STARTTLS. Khi {@code answer} là sai thì nhận kết nối rồi im lặng. */

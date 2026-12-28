@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 public class Role {
 
     public static final String ADMIN = "ADMIN";
+    public static final String MEMBER = "MEMBER";
 
     @Id
     private Long id;

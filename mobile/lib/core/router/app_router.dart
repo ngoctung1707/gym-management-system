@@ -5,8 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../features/account/presentation/account_screen.dart';
 import '../../features/account/presentation/change_password_screen.dart';
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
 import '../../features/auth/presentation/start_screen.dart';
+import '../../features/auth/presentation/terms_screen.dart';
 import '../../features/auth/presentation/use_web_screen.dart';
+import '../../features/auth/presentation/verify_email_screen.dart';
+import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/home/presentation/coming_soon_tab.dart';
 import '../../features/home/presentation/member_shell.dart';
 import '../session/session_providers.dart';
@@ -28,7 +32,20 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (_, _) => const _NotFoundScreen(),
     routes: [
       GoRoute(path: Routes.start, builder: (_, _) => const StartScreen()),
+      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomeScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
+      GoRoute(
+        path: Routes.verifyEmail,
+        builder: (_, state) => VerifyEmailScreen(
+          args: switch (state.extra) {
+            final VerifyEmailArgs args => args,
+            // Mở thẳng bằng đường dẫn: màn này sẽ hỏi email.
+            _ => const VerifyEmailArgs(),
+          },
+        ),
+      ),
+      GoRoute(path: Routes.terms, builder: (_, _) => const TermsScreen()),
       GoRoute(
         path: Routes.useWeb,
         builder: (_, _) => const UseWebScreen(

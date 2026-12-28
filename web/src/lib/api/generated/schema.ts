@@ -14,7 +14,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đăng ký tài khoản Member, gửi OTP qua email */
+        /**
+         * Đăng ký tài khoản Member, gửi OTP qua email
+         * @description Tài khoản chưa xác thực không giữ chỗ email, SĐT: đăng ký lại thì thay bằng tài khoản mới. RATE_LIMITED khi vừa gửi mã cho cùng email chưa đủ 60 giây, hoặc đã gửi 10 mã trong 24 giờ. EMAIL_UNAVAILABLE thì mã vừa tạo bị hủy, gửi lại được ngay
+         */
         post: operations["registerMember"];
         delete?: never;
         options?: never;
@@ -31,7 +34,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Xác thực OTP đăng ký, trả về phiên đăng nhập */
+        /**
+         * Xác thực OTP đăng ký, trả về phiên đăng nhập
+         * @description Năm lần sai đầu trả OTP_INVALID, từ lần thứ sáu trả OTP_TOO_MANY_ATTEMPTS kể cả khi mã đúng. Chỉ mã gửi gần nhất có giá trị
+         */
         post: operations["verifyRegistration"];
         delete?: never;
         options?: never;
@@ -48,7 +54,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Gửi lại OTP, cách lần trước ít nhất 60 giây */
+        /**
+         * Gửi lại OTP, cách lần trước ít nhất 60 giây
+         * @description Tối đa 10 mã trong 24 giờ cho mỗi email. Email không có tài khoản chờ xác thực vẫn trả 202, không gửi gì
+         */
         post: operations["resendOtp"];
         delete?: never;
         options?: never;
@@ -2959,11 +2968,14 @@ export interface components {
             fullName: string;
             /** Format: email */
             email: string;
+            /** @description Số di động Việt Nam 10 chữ số, nhận cả dạng +84 */
             phone: string;
+            /** @description Không quá 72 byte UTF-8 */
             password: string;
             gender: components["schemas"]["Gender"];
             /** Format: date */
             dateOfBirth: string;
+            /** @description Phải là true */
             acceptTerms: boolean;
         };
         OtpSent: {
@@ -4701,12 +4713,17 @@ export interface operations {
             422: components["responses"]["Problem"];
             /** @description Mã lỗi: RATE_LIMITED */
             429: components["responses"]["Problem"];
+            /** @description Mã lỗi: EMAIL_UNAVAILABLE */
+            503: components["responses"]["Problem"];
         };
     };
     verifyRegistration: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                /** @description Gửi `mobile` để nhận refresh token trong nội dung; thiếu hoặc khác thì chỉ nhận qua cookie */
+                "X-Client-Type"?: "mobile" | "web";
+            };
             path?: never;
             cookie?: never;
         };
@@ -4759,6 +4776,8 @@ export interface operations {
             400: components["responses"]["Problem"];
             /** @description Mã lỗi: RATE_LIMITED */
             429: components["responses"]["Problem"];
+            /** @description Mã lỗi: EMAIL_UNAVAILABLE */
+            503: components["responses"]["Problem"];
         };
     };
     login: {

@@ -138,6 +138,33 @@ class ApiClient {
     return next.user;
   });
 
+  /// Gửi mã xác thực tới email. Chưa có phiên cho tới khi [verifyRegistration].
+  Future<OtpSent> registerMember(RegisterRequest request) async => _decode(
+    await _send('POST', '/auth/register', body: request.toJson()),
+    objectOf(OtpSent.fromJson),
+  );
+
+  Future<OtpSent> resendOtp(String email) async => _decode(
+    await _send(
+      'POST',
+      '/auth/otp/resend',
+      body: OtpResendRequest(email: email).toJson(),
+    ),
+    objectOf(OtpSent.fromJson),
+  );
+
+  Future<Me> verifyRegistration({
+    required String email,
+    required String code,
+  }) => session.runExclusive(() async {
+    final next = await _sendAuth(
+      '/auth/register/verify',
+      OtpVerifyRequest(email: email, code: code).toJson(),
+    );
+    await session.start(next);
+    return next.user;
+  });
+
   Future<Me> changePassword({
     required String currentPassword,
     required String newPassword,

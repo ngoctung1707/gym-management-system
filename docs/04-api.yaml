@@ -14,7 +14,7 @@ info:
 
     **Lỗi** theo RFC 9457 (`application/problem+json`), thêm `code`, `traceId`, `fieldErrors`. Ứng dụng chọn câu chữ theo `code`, danh sách đầy đủ ở `x-error-codes`. Endpoint nào cần đăng nhập đều có thể trả `UNAUTHENTICATED`, `PASSWORD_CHANGE_REQUIRED` và `INTERNAL_ERROR`. Tài nguyên của người khác trả `NOT_FOUND`, không trả `FORBIDDEN`, để không lộ sự tồn tại.
 
-    **Refresh token** đi bằng đúng một đường. Web: cookie `refresh_token` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/auth`), không bao giờ có trong nội dung JSON. Mobile: gửi `X-Client-Type: mobile` khi `login` và `changePassword` để nhận trong nội dung JSON. `changePassword` kèm cookie `refresh_token` thì luôn trả qua cookie, kể cả khi có header này. `refreshSession` trả token mới theo đúng đường token cũ đã đến, không xét header này. `login` và `refreshSession` bỏ qua header `Authorization`.
+    **Refresh token** đi bằng đúng một đường. Web: cookie `refresh_token` (`HttpOnly`, `Secure`, `SameSite=Lax`, `Path=/api/auth`), không bao giờ có trong nội dung JSON. Mobile: gửi `X-Client-Type: mobile` khi `login`, `verifyRegistration` và `changePassword` để nhận trong nội dung JSON. `changePassword` kèm cookie `refresh_token` thì luôn trả qua cookie, kể cả khi có header này. `refreshSession` trả token mới theo đúng đường token cũ đã đến, không xét header này. `login`, `verifyRegistration` và `refreshSession` bỏ qua header `Authorization`.
 
     **WebSocket** (STOMP) tại `/ws`, gửi access token trong header `Authorization` của khung CONNECT:
 
@@ -66,6 +66,7 @@ paths:
       tags: [Xác thực]
       operationId: registerMember
       summary: Đăng ký tài khoản Member, gửi OTP qua email
+      description: 'Tài khoản chưa xác thực không giữ chỗ email, SĐT: đăng ký lại thì thay bằng tài khoản mới. RATE_LIMITED khi vừa gửi mã cho cùng email chưa đủ 60 giây, hoặc đã gửi 10 mã trong 24 giờ. EMAIL_UNAVAILABLE thì mã vừa tạo bị hủy, gửi lại được ngay'
       x-use-cases: [UC-AUTH-01]
       x-wave: 1
       x-permission: public
@@ -85,15 +86,23 @@ paths:
         '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: EMAIL_TAKEN, PHONE_TAKEN'}
         '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNDER_AGE_APP'}
         '429': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: RATE_LIMITED'}
+        '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: EMAIL_UNAVAILABLE'}
   /auth/register/verify:
     post:
       tags: [Xác thực]
       operationId: verifyRegistration
       summary: Xác thực OTP đăng ký, trả về phiên đăng nhập
+      description: Năm lần sai đầu trả OTP_INVALID, từ lần thứ sáu trả OTP_TOO_MANY_ATTEMPTS kể cả khi mã đúng. Chỉ mã gửi gần nhất có giá trị
       x-use-cases: [UC-AUTH-01, UC-AUTH-09]
       x-wave: 1
       x-permission: public
       security: []
+      parameters:
+      - name: X-Client-Type
+        in: header
+        required: false
+        description: Gửi `mobile` để nhận refresh token trong nội dung; thiếu hoặc khác thì chỉ nhận qua cookie
+        schema: {type: string, enum: [mobile, web]}
       requestBody:
         required: true
         content:
@@ -113,6 +122,7 @@ paths:
       tags: [Xác thực]
       operationId: resendOtp
       summary: Gửi lại OTP, cách lần trước ít nhất 60 giây
+      description: Tối đa 10 mã trong 24 giờ cho mỗi email. Email không có tài khoản chờ xác thực vẫn trả 202, không gửi gì
       x-use-cases: [UC-AUTH-09]
       x-wave: 1
       x-permission: public
@@ -130,6 +140,7 @@ paths:
               schema: {$ref: '#/components/schemas/OtpSent'}
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '429': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: RATE_LIMITED'}
+        '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: EMAIL_UNAVAILABLE'}
   /auth/login:
     post:
       tags: [Xác thực]
@@ -4839,13 +4850,13 @@ components:
       type: object
       required: [fullName, email, phone, password, gender, dateOfBirth, acceptTerms]
       properties:
-        fullName: {type: string}
-        email: {type: string, format: email}
-        phone: {type: string}
-        password: {type: string, minLength: 8, maxLength: 72}
+        fullName: {type: string, maxLength: 120}
+        email: {type: string, format: email, maxLength: 160}
+        phone: {type: string, maxLength: 20, description: 'Số di động Việt Nam 10 chữ số, nhận cả dạng +84'}
+        password: {type: string, minLength: 8, maxLength: 72, description: Không quá 72 byte UTF-8}
         gender: {$ref: '#/components/schemas/Gender'}
         dateOfBirth: {type: string, format: date}
-        acceptTerms: {type: boolean}
+        acceptTerms: {type: boolean, description: Phải là true}
     OtpSent:
       type: object
       required: [maskedEmail, expiresAt, resendAfter]
@@ -4857,15 +4868,16 @@ components:
       type: object
       required: [email, code]
       properties:
-        email: {type: string}
+        email: {type: string, maxLength: 160}
         code: {type: string, pattern: '^\d{6}$'}
         deviceName:
           type: [string, 'null']
+          maxLength: 120
     OtpResendRequest:
       type: object
       required: [email]
       properties:
-        email: {type: string}
+        email: {type: string, maxLength: 160}
     LoginRequest:
       type: object
       required: [identifier, password]
@@ -7338,6 +7350,7 @@ x-error-codes:
   EMAIL_REQUIRED: {status: 422, message: Hội viên từ 18 tuổi cần có email}
   GUARDIAN_REQUIRED: {status: 422, message: Hội viên 16–17 tuổi cần thông tin và sự đồng ý của người giám hộ}
   ACCOUNT_EXISTS: {status: 409, message: Hội viên đã có tài khoản ứng dụng}
+  EMAIL_UNAVAILABLE: {status: 503, message: 'Chưa gửi được email, hãy thử lại sau ít phút'}
   OTP_INVALID: {status: 422, message: Mã xác thực không đúng}
   OTP_EXPIRED: {status: 422, message: Mã xác thực đã hết hạn}
   OTP_TOO_MANY_ATTEMPTS: {status: 429, message: 'Bạn đã nhập sai quá số lần cho phép, hãy gửi mã mới'}

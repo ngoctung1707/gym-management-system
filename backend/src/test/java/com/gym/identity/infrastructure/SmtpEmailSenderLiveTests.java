@@ -1,7 +1,6 @@
 package com.gym.identity.infrastructure;
 
 import com.gym.LiveReport;
-import java.time.Duration;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -13,8 +12,7 @@ class SmtpEmailSenderLiveTests {
     void guiMotEmail() throws Exception {
         SmtpEmailSender sender = new SmtpEmailSender(
                 LiveReport.env("MAIL_HOST"), Integer.parseInt(LiveReport.env("MAIL_PORT")),
-                LiveReport.env("MAIL_USERNAME"), LiveReport.env("MAIL_PASSWORD"), LiveReport.env("MAIL_FROM"),
-                Duration.ofSeconds(10));
+                LiveReport.env("MAIL_USERNAME"), LiveReport.env("MAIL_PASSWORD"), LiveReport.env("MAIL_FROM"));
         String to = LiveReport.env("LIVE_MAIL_TO");
 
         LiveReport.measure("EMAIL (may chu thu da nhan)", () -> {

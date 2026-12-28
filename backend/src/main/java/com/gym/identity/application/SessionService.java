@@ -23,13 +23,19 @@ public class SessionService {
     private final UserRepository users;
     private final RefreshTokenRepository tokens;
     private final AccessTokenService accessTokens;
+    private final AccountReader accounts;
     private final RealTime realTime;
 
     SessionService(
-            UserRepository users, RefreshTokenRepository tokens, AccessTokenService accessTokens, RealTime realTime) {
+            UserRepository users,
+            RefreshTokenRepository tokens,
+            AccessTokenService accessTokens,
+            AccountReader accounts,
+            RealTime realTime) {
         this.users = users;
         this.tokens = tokens;
         this.accessTokens = accessTokens;
+        this.accounts = accounts;
         this.realTime = realTime;
     }
 
@@ -117,6 +123,6 @@ public class SessionService {
         String refreshToken = SecretToken.generate();
         tokens.save(new RefreshToken(user.id(), SecretToken.hash(refreshToken), familyId, deviceName, now));
         AccessToken accessToken = accessTokens.issue(user.id(), familyId);
-        return new Session(accessToken.value(), accessToken.expiresAt(), refreshToken, Account.of(user));
+        return new Session(accessToken.value(), accessToken.expiresAt(), refreshToken, accounts.read(user));
     }
 }
