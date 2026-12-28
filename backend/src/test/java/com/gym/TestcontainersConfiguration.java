@@ -17,13 +17,25 @@ import org.yaml.snakeyaml.Yaml;
 public class TestcontainersConfiguration {
 
     /** Dùng chung cho mọi context của một lượt kiểm thử; Testcontainers tự xóa khi JVM kết thúc. */
-    private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer(
-            DockerImageName.parse(composeImage()).asCompatibleSubstituteFor("postgres"));
+    private static final PostgreSQLContainer POSTGRES = new SharedPostgres();
 
     @Bean(destroyMethod = "")
     @ServiceConnection
     PostgreSQLContainer postgres() {
         return POSTGRES;
+    }
+
+    /** Spring Boot dừng container khi một context đóng ({@code @DirtiesContext}), làm mất CSDL của context khác. */
+    private static final class SharedPostgres extends PostgreSQLContainer {
+
+        SharedPostgres() {
+            super(DockerImageName.parse(composeImage()).asCompatibleSubstituteFor("postgres"));
+        }
+
+        @Override
+        public void stop() {
+            // Cố ý bỏ trống.
+        }
     }
 
     static String composeImage() {

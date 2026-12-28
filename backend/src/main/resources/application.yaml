@@ -16,6 +16,13 @@ spring:
       ddl-auto: validate
     # Không đặt hibernate.jdbc.time_zone: làm lệch cột time (08:00 lưu thành 00:00). timestamptz vẫn đúng khi không đặt.
 
+  task:
+    scheduling:
+      thread-name-prefix: job-
+      pool:
+        # Ba tác vụ chạy lặp và phần chạy bù mỗi thứ một luồng, để tác vụ chậm không giữ chân tác vụ khác.
+        size: 4
+
 server:
   port: 8080
 
@@ -27,6 +34,9 @@ gym:
     # Chỉ dùng khi chưa có Admin nào.
     email: ${ADMIN_EMAIL:}
     initial-password: ${ADMIN_INITIAL_PASSWORD:}
+  demo:
+    # Mật khẩu chung của tài khoản demo, chỉ dùng ở cấu hình demo. Để trống thì không tạo dữ liệu demo.
+    password: ${DEMO_PASSWORD:}
   storage:
     # Thư mục kho tệp, tính từ nơi chạy backend. docker-compose.yml ghi đè bằng GYM_STORAGE_DIR.
     dir: data/files

@@ -44,7 +44,7 @@ test("giờ thật và giờ giả lập được ghi rõ bằng chữ, đặt g
   expect(screen.getByText("08:30")).toBeDefined();
   expect(screen.getByText("27/12/2026")).toBeDefined();
   expect(screen.queryByRole("button", { name: "Về giờ thật" })).toBeNull();
-  expect(screen.getByRole("link", { name: "Đồng hồ demo" }).getAttribute("aria-current")).toBe("page");
+  expect(screen.getByRole("link", { name: "Bảng điều khiển demo" }).getAttribute("aria-current")).toBe("page");
 
   fireEvent.change(screen.getByLabelText("Ngày giờ (giờ Việt Nam)"), { target: { value: "2027-01-05T18:02" } });
   expect(screen.getByText("Sẽ đặt: 05/01/2027, 18:02")).toBeDefined();
@@ -72,7 +72,7 @@ test("tắt demo: ẩn mục menu, màn báo đang tắt", async () => {
   open();
   expect(await screen.findByText("Chế độ demo đang tắt")).toBeDefined();
   expect(screen.getByRole("link", { name: "Tổng quan" })).toBeDefined();
-  expect(screen.queryByRole("link", { name: "Đồng hồ demo" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Bảng điều khiển demo" })).toBeNull();
 });
 
 test("lỗi khi tải: Admin thấy mã tra cứu, thử lại được", async () => {

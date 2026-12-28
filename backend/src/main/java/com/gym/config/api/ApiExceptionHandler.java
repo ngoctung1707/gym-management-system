@@ -41,7 +41,10 @@ class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<Object> handleBusiness(BusinessException ex, HttpServletRequest request) {
-        return respond(ex.code(), ex.detail(), null, ex.meta(), ex, request);
+        List<FieldError> fieldErrors = ex.fieldErrors() == null ? null : ex.fieldErrors().entrySet().stream()
+                .map(error -> new FieldError(error.getKey(), error.getValue()))
+                .toList();
+        return respond(ex.code(), ex.detail(), fieldErrors, ex.meta(), ex, request);
     }
 
     /** Lỗi phân quyền phát sinh trong controller, service. Phần kiểm tra ở bộ lọc cũng đi qua lớp này. */

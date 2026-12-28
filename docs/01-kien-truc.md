@@ -421,7 +421,7 @@ end
 | 00:15 thứ Hai | Chốt streak tuần trước *(S)* → sinh lịch tuần (BR-51) → xử lý ngày lễ → đánh giá BR-08 → điều chỉnh calo | BR-08, 13, 15, 45, 48 |
 | 23:00 hằng ngày | Chốt chuyên cần: `AttendanceService.closeDay(date)` | UC-PLAN-12 |
 
-Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.yaml`. Mỗi tác vụ theo ngày ghi `job_run (job_name, business_date)`. Khi khởi động, `JobRunner` chạy bù những ngày bị lỡ do máy tắt, theo đúng thứ tự ngày. Ở môi trường demo có endpoint cho Admin đổi ngày hệ thống và chạy tác vụ của ngày bất kỳ; endpoint này không tồn tại ở cấu hình thường.
+Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.yaml`. Mỗi tác vụ theo ngày ghi `job_run (job_name, business_date)`. Khi khởi động, `JobRunner` chạy bù những ngày bị lỡ do máy tắt, theo đúng thứ tự ngày. Ở môi trường demo có endpoint cho Admin đổi ngày hệ thống và chạy tác vụ của ngày bất kỳ; endpoint này không tồn tại ở cấu hình thường. Cũng ở môi trường demo, tác vụ theo ngày không tự chạy và không chạy bù, để tua giờ xong Admin còn chạy được từng ngày.
 
 ## 9. Transaction và xử lý đồng thời
 

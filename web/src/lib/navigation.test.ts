@@ -5,8 +5,8 @@ import { activeHref, adminNav, visibleNav } from "./navigation";
 const labels = (permissions: string[], demo: boolean) =>
   visibleNav(adminNav, user({ permissions }), demo).map(({ label }) => label);
 
-test("mục Đồng hồ demo cần cả quyền và backend bật demo", () => {
-  expect(labels(["demo:control"], true)).toEqual(["Tổng quan", "Đồng hồ demo"]);
+test("mục Bảng điều khiển demo cần cả quyền và backend bật demo", () => {
+  expect(labels(["demo:control"], true)).toEqual(["Tổng quan", "Bảng điều khiển demo"]);
   expect(labels(["demo:control"], false)).toEqual(["Tổng quan"]);
   expect(labels([], true)).toEqual(["Tổng quan"]);
 });

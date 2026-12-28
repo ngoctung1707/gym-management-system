@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarOff } from "lucide-react";
 import { useEffect, useState } from "react";
+import { DemoJobsCard } from "@/components/demo-jobs-card";
 import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,18 +14,21 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { TextField } from "@/components/ui/text-field";
 import { useToast } from "@/components/ui/toast";
 import { ApiError, describeError, getApi, type Schemas } from "@/lib/api";
-import { demoClockQuery, toVietnamDateTime } from "@/lib/demo-clock";
+import { demoClockQuery, refreshAfterDemoChange, toVietnamDateTime } from "@/lib/demo-clock";
 import { formatDate, formatTime } from "@/lib/format";
 import { useFormSubmit } from "@/lib/use-form-submit";
 
 export function DemoClockScreen() {
   const clock = useQuery(demoClockQuery);
   return (
-    <Page title="Đồng hồ demo">
+    <Page title="Bảng điều khiển demo">
       {clock.data ? (
         <div className="grid items-start gap-6 lg:grid-cols-2">
           <CurrentTime clock={clock.data} receivedAt={clock.dataUpdatedAt} />
           <SetTime />
+          <div className="lg:col-span-2">
+            <DemoJobsCard now={clock.data.now} />
+          </div>
         </div>
       ) : clock.data === null ? (
         <EmptyState
@@ -46,16 +50,13 @@ export function DemoClockScreen() {
   );
 }
 
-/** Đổi đồng hồ. Mọi dữ liệu đã tải đều có thể phụ thuộc ngày hiện tại nên phải tải lại. */
 function useSetClock() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (now: string | null) => getApi().request("put", "/demo/clock", { body: { now } }),
     onSuccess: (clock) => {
       queryClient.setQueryData(demoClockQuery.queryKey, clock);
-      void queryClient.invalidateQueries({
-        predicate: ({ queryKey }) => queryKey[0] !== demoClockQuery.queryKey[0],
-      });
+      refreshAfterDemoChange(queryClient);
     },
   });
 }

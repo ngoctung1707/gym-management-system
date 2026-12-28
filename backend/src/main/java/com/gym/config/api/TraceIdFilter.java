@@ -1,12 +1,11 @@
 package com.gym.config.api;
 
+import com.gym.config.TraceId;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.UUID;
-import org.slf4j.MDC;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
@@ -17,7 +16,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 @Order(Ordered.HIGHEST_PRECEDENCE)
 class TraceIdFilter extends OncePerRequestFilter {
 
-    static final String TRACE_ID = "traceId";
     private static final String ATTRIBUTE = TraceIdFilter.class.getName() + ".traceId";
 
     static String of(HttpServletRequest request) {
@@ -28,13 +26,10 @@ class TraceIdFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         if (of(request) == null) {
-            request.setAttribute(ATTRIBUTE, UUID.randomUUID().toString().replace("-", ""));
+            request.setAttribute(ATTRIBUTE, TraceId.generate());
         }
-        MDC.put(TRACE_ID, of(request));
-        try {
+        try (TraceId.Scope ignored = TraceId.open(of(request))) {
             chain.doFilter(request, response);
-        } finally {
-            MDC.remove(TRACE_ID);
         }
     }
 

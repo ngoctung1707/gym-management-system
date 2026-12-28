@@ -16,7 +16,7 @@ export const adminNav: readonly NavItem[] = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
   {
     href: "/admin/demo",
-    label: "Đồng hồ demo",
+    label: "Bảng điều khiển demo",
     icon: CalendarClock,
     permission: "demo:control",
     demoOnly: true,

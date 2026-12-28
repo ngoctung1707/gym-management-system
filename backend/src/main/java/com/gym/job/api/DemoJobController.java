@@ -1,11 +1,12 @@
 package com.gym.job.api;
 
-import com.gym.config.BusinessException;
 import com.gym.config.EndpointPermission;
-import com.gym.config.ErrorCode;
+import com.gym.job.application.JobRunView;
+import com.gym.job.application.JobRunner;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import org.springframework.context.annotation.Profile;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,13 +17,33 @@ import org.springframework.web.bind.annotation.RestController;
 @Profile("demo")
 class DemoJobController {
 
-    /** Chưa có tác vụ nào nên mọi tên đều là tên lạ. T0-09 nối {@code JobRunner} vào đây và trả {@code JobRun}. */
-    @PostMapping("/api/demo/jobs/{jobName}/run")
-    @EndpointPermission("demo:control")
-    void runDemoJob(@PathVariable String jobName, @Valid @RequestBody RunJobRequest request) {
-        throw new BusinessException(ErrorCode.JOB_UNKNOWN);
+    private final JobRunner runner;
+    private final Clock clock;
+
+    DemoJobController(JobRunner runner, Clock clock) {
+        this.runner = runner;
+        this.clock = clock;
     }
 
-    record RunJobRequest(@NotNull(message = "Bắt buộc") LocalDate businessDate) {
+    @PostMapping("/api/demo/jobs/{jobName}/run")
+    @EndpointPermission("demo:control")
+    JobRunResponse runDemoJob(@PathVariable String jobName, @Valid @RequestBody RunJobRequest request) {
+        JobRunView run = runner.runOnDemand(jobName, request.businessDate());
+        return new JobRunResponse(
+                run.jobName(),
+                run.businessDate(),
+                run.status().name(),
+                run.processedCount(),
+                run.failedCount(),
+                run.finishedAt() == null ? null : run.finishedAt().atZone(clock.getZone()).toOffsetDateTime());
+    }
+
+    record JobRunResponse(
+            String jobName,
+            LocalDate businessDate,
+            String status,
+            int processedCount,
+            int failedCount,
+            OffsetDateTime finishedAt) {
     }
 }

@@ -40,7 +40,7 @@ Module: `config identity profile membership payment checkin body exercise appoin
 | Việc | Lệnh |
 |---|---|
 | Chạy tất cả | `docker compose up --build` |
-| Chạy kèm chế độ demo | Đặt `SPRING_PROFILES_ACTIVE=demo` trong `.env` rồi `docker compose up --build` |
+| Chạy kèm chế độ demo | Đặt `SPRING_PROFILES_ACTIVE=demo`, `DEMO_PASSWORD` trong `.env` rồi `docker compose up --build` |
 | Kiểm thử backend | `cd backend && ./mvnw verify` |
 | Chỉ thuật toán | `cd backend && ./mvnw test -Dgroups=algorithm` |
 | Web | `cd web && npm run lint && npm run typecheck && npm test` |

@@ -26,7 +26,7 @@ info:
 
     Gửi tin nhắn dùng HTTP, WebSocket chỉ để nhận.
 
-    **Tác vụ định kỳ** (tên dùng trong `job_run.job_name` và `runDemoJob`):
+    **Tác vụ định kỳ** (tên dùng trong `runDemoJob`). Ba tác vụ theo ngày (`membershipRollover`, `weeklyCycle`, `closeDay`) ghi `job_run`, mỗi ngày nghiệp vụ một dòng, chạy lại thì cập nhật dòng đó. Tác vụ mỗi phút, mỗi 15 phút không ghi `job_run`. Ở cấu hình `demo`, tác vụ theo ngày chỉ chạy khi Admin gọi `runDemoJob`. `runDemoJob` trả `JOB_UNKNOWN` cho tác vụ chưa hiện thực, `status: RUNNING` khi đúng ngày đó đang chạy, `VALIDATION_FAILED` khi `businessDate` ngoài năm 2000–2100 hoặc gọi `weeklyCycle` cho ngày không phải thứ Hai:
 
     | Tên | Lịch chạy | Việc làm |
     |---|---|---|
