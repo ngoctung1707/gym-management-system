@@ -3,6 +3,7 @@ package com.gym.job.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.gym.AdjustableClock;
 import com.gym.TestcontainersConfiguration;
 import com.gym.config.BusinessException;
 import com.gym.config.ErrorCode;

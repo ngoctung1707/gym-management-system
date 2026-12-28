@@ -4,6 +4,8 @@
 class RegisterMembershipRequest {
   const RegisterMembershipRequest({
     required this.packageId,
+
+    /// Tới khi có danh sách PT (T1-04), giá trị khác null trả VALIDATION_FAILED
     this.preferredTrainerId,
     this.additionalProperties = const {},
   });
@@ -22,6 +24,7 @@ class RegisterMembershipRequest {
 
   final int packageId;
 
+  /// Tới khi có danh sách PT (T1-04), giá trị khác null trả VALIDATION_FAILED
   final int? preferredTrainerId;
 
   static const _knownKeys = <String>{"packageId", "preferredTrainerId"};

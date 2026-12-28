@@ -61,6 +61,8 @@ class _GymAppState extends State<GymApp> {
   @override
   Widget build(BuildContext context) => ProviderScope(
     key: ValueKey(_generation),
+    // Lỗi thì hiện nút Thử lại, không âm thầm gọi lại nhiều lần.
+    retry: (_, _) => null,
     overrides: [apiClientProvider.overrideWithValue(widget.client)],
     child: const _App(),
   );

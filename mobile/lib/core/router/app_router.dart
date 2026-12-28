@@ -12,7 +12,11 @@ import '../../features/auth/presentation/use_web_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
 import '../../features/home/presentation/coming_soon_tab.dart';
+import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/member_shell.dart';
+import '../../features/membership/presentation/checkout_screen.dart';
+import '../../features/membership/presentation/package_detail_screen.dart';
+import '../../features/membership/presentation/packages_screen.dart';
 import '../session/session_providers.dart';
 import '../widgets/app_button.dart';
 import '../widgets/state_block.dart';
@@ -63,16 +67,28 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: Routes.memberPassword,
         builder: (_, _) => const ChangePasswordScreen(),
       ),
+      GoRoute(
+        path: Routes.memberPackages,
+        builder: (_, _) => const PackagesScreen(),
+      ),
+      GoRoute(
+        path: '${Routes.memberPackages}/:id',
+        builder: (_, state) => switch (_idOf(state, 'id')) {
+          final id? => PackageDetailScreen(packageId: id),
+          _ => const _NotFoundScreen(),
+        },
+      ),
+      GoRoute(
+        path: '/member/checkout/:membershipId',
+        builder: (_, state) => switch (_idOf(state, 'membershipId')) {
+          final id? => CheckoutScreen(membershipId: id),
+          _ => const _NotFoundScreen(),
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MemberShell(shell: shell),
         branches: [
-          _tab(
-            Routes.memberHome,
-            const ComingSoonTab(
-              title: 'Hôm nay',
-              description: 'Buổi tập trong ngày của bạn sẽ hiện ở đây.',
-            ),
-          ),
+          _tab(Routes.memberHome, const HomeScreen()),
           _tab(
             Routes.memberSchedule,
             const ComingSoonTab(
@@ -102,6 +118,10 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+/// `null` khi đường dẫn mở từ bên ngoài không có số.
+int? _idOf(GoRouterState state, String name) =>
+    int.tryParse(state.pathParameters[name] ?? '');
 
 StatefulShellBranch _tab(String path, Widget screen) => StatefulShellBranch(
   routes: [GoRoute(path: path, builder: (_, _) => screen)],

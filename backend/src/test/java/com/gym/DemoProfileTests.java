@@ -170,8 +170,7 @@ class DemoProfileTests {
     /** Tên hợp lệ mà chưa hiện thực cũng coi như chưa có; việc nào làm tác vụ thì bỏ tên đó khỏi danh sách. */
     @ParameterizedTest
     @ValueSource(strings = {
-        "expirePendingPayments", "reconcilePayments", "appointmentTick", "membershipRollover", "weeklyCycle",
-        "closeDay", "khongCo"
+        "reconcilePayments", "appointmentTick", "weeklyCycle", "closeDay", "khongCo"
     })
     void tacVuChuaHienThucTraJobUnknown(String jobName) throws Exception {
         runJob(jobName, "{\"businessDate\": \"2030-01-01\"}")

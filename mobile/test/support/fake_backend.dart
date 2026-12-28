@@ -112,6 +112,8 @@ class FakeBackend implements HttpClientAdapter {
         return ResponseBody.fromString('', 204);
       case '/me':
         return json(200, me(1));
+      case '/me/memberships/current':
+        return json(200, <String, Object?>{});
       default:
         return json(200, <Object?>[]);
     }

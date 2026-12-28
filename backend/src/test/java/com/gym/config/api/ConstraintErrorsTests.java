@@ -22,7 +22,10 @@ class ConstraintErrorsTests {
 
     @Test
     void moiTenTrongBangDeuCoTrongCsdl() {
-        assertThat(jdbc.queryForList("SELECT conname FROM pg_constraint", String.class))
+        // Chỉ mục duy nhất có điều kiện không nằm trong pg_constraint nhưng PostgreSQL vẫn báo tên như ràng buộc.
+        assertThat(jdbc.queryForList("""
+                SELECT conname FROM pg_constraint
+                UNION SELECT indexrelid::regclass::text FROM pg_index WHERE indisunique""", String.class))
                 .containsAll(ConstraintErrors.CODES.keySet());
     }
 
@@ -30,6 +33,10 @@ class ConstraintErrorsTests {
     void doiTenRangBuocThanhMaLoi() {
         assertThat(ConstraintErrors.codeOf(violation("app_user_email_key"))).isEqualTo(ErrorCode.EMAIL_TAKEN);
         assertThat(ConstraintErrors.codeOf(violation("app_user_phone_key"))).isEqualTo(ErrorCode.PHONE_TAKEN);
+        assertThat(ConstraintErrors.codeOf(violation("ux_membership_pending")))
+                .isEqualTo(ErrorCode.PENDING_MEMBERSHIP_EXISTS);
+        assertThat(ConstraintErrors.codeOf(violation("ux_membership_upcoming")))
+                .isEqualTo(ErrorCode.UPCOMING_MEMBERSHIP_EXISTS);
         assertThat(ConstraintErrors.codeOf(violation("rang_buoc_la"))).isEqualTo(ErrorCode.INTERNAL_ERROR);
         assertThat(ConstraintErrors.codeOf(violation(null))).isEqualTo(ErrorCode.INTERNAL_ERROR);
         assertThat(ConstraintErrors.codeOf(new DataIntegrityViolationException("a"))).isEqualTo(ErrorCode.INTERNAL_ERROR);

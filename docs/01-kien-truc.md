@@ -164,7 +164,7 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 | `config` | ADM | Tham số, ngày nghỉ lễ, nhật ký thao tác, `Clock`, kho tệp, lỗi chung | `SettingService`, `GymCalendar`, `AuditService` |
 | `identity` | AUTH | Đăng nhập, token, OTP, vai trò và quyền | `AuthService`, `OtpService`, `TokenService` |
 | `profile` | AUTH, ADM | Hồ sơ Member, Trainer, người giám hộ, đồng ý, khuôn mặt | `MemberService`, `TrainerService`, `FaceEnrollmentService` |
-| `membership` | PKG | Gói tập, vòng đời `Membership`, số buổi PT | `MembershipService`, `PackageService` |
+| `membership` | PKG | Gói tập, vòng đời `Membership`, số buổi PT | `MembershipService`, `PackageService`, `MembershipLifecycle` |
 | `payment` | PAY | VNPay, thu tại quầy, đối soát | `PaymentService`, `VnpayGateway` |
 | `checkin` | CHK | Kiosk, QR, thủ công, chống quét lặp | `CheckInService` |
 | `body` | BODY | CSV InBody, chỉ số, đánh giá thể trạng | `BodyMetricService`, `InBodyImportService`, `BodyAssessmentService` |
@@ -425,9 +425,13 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 
 ## 9. Transaction và xử lý đồng thời
 
+**Thứ tự khóa chung: `payment` → `member` → `membership`.** Mọi thao tác đổi trạng thái gói (đăng ký, kích hoạt, hủy, quá hạn, chuyển ngày) đọc `member_id` không khóa, khóa dòng `member` bằng `ProfileApi.lockMember`, rồi mới khóa và đọc `membership` để xét trạng thái. Đi ngược thứ tự này có thể gây khóa chéo.
+
 | Tình huống | Cách xử lý |
 |---|---|
 | VNPay gửi IPN trùng hoặc gửi cùng lúc với đối soát | Khóa dòng `payment` (`SELECT … FOR UPDATE`), xét trạng thái rồi mới đổi; chỉ mục `ux_payment_success` chặn lần cuối |
+| Đăng ký, trả tiền, hủy và chuyển ngày cùng lúc trên một hội viên | Khóa dòng `member` nên chạy lần lượt; `ux_membership_current`, `ux_membership_upcoming`, `ux_membership_pending` chặn lần cuối |
+| Gói nối tiếp bắt đầu đúng ngày gói cũ hết hạn | Ghi `EXPIRED` xuống CSDL (flush) trước khi ghi `ACTIVE`, vì chỉ mục duy nhất kiểm tra ngay từng câu lệnh |
 | Hai người đặt cùng một giờ PT | Ràng buộc `ex_appointment_trainer`; backend đổi lỗi CSDL thành mã `SLOT_TAKEN` |
 | Member đặt nhiều lịch cùng lúc khi chỉ còn một buổi | Khóa lạc quan ở `pt_session_balance.version` và `CHECK used + reserved <= total` |
 | Quét mặt hai lần liên tiếp | Khóa dòng `member` khi kiểm tra BR-07 |

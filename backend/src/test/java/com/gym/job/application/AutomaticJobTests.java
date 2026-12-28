@@ -53,7 +53,7 @@ class AutomaticJobTests {
     private FakeJob closeDay;
 
     @Autowired
-    private FakeJob expirePendingPayments;
+    private FakeJob reconcilePayments;
 
     @AfterAll
     static void cleanUp(@Autowired JdbcTemplate jdbc) {
@@ -73,12 +73,13 @@ class AutomaticJobTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("UP"));
         // Tác vụ chạy lặp có luồng riêng, không chờ phần chạy bù.
-        await().atMost(Duration.ofSeconds(10)).until(() -> !expirePendingPayments.dates.isEmpty());
+        await().atMost(Duration.ofSeconds(10)).until(() -> !reconcilePayments.dates.isEmpty());
 
         RELEASE.countDown();
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> assertThat(statusOf(due)).isEqualTo("SUCCEEDED"));
         assertThat(closeDay.dates).containsExactly(due);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM job_run", Integer.class)).isOne();
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM job_run WHERE job_name = 'closeDay'", Integer.class)).isOne();
     }
 
     private String statusOf(LocalDate date) {
@@ -104,8 +105,8 @@ class AutomaticJobTests {
         }
 
         @Bean
-        FakeJob expirePendingPayments() {
-            return new FakeJob(JobName.EXPIRE_PENDING_PAYMENTS);
+        FakeJob reconcilePayments() {
+            return new FakeJob(JobName.RECONCILE_PAYMENTS);
         }
     }
 }
