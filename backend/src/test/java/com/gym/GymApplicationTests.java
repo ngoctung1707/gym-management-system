@@ -17,7 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /** Ứng dụng đầy đủ trên PostgreSQL thật, không có Face Service. */
-@SpringBootTest
+@SpringBootTest(properties = "gym.face-service.url=http://127.0.0.1:1")
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 class GymApplicationTests {
@@ -41,6 +41,16 @@ class GymApplicationTests {
                 .andExpect(jsonPath("$.status").value("UP"))
                 .andExpect(jsonPath("$.components.db.status").value("UP"))
                 .andExpect(jsonPath("$.components.db.details").doesNotExist());
+    }
+
+    /** Trỏ vào cổng không ai nghe: Face Service hỏng không được kéo trạng thái chung theo (01 mục 12). */
+    @Test
+    void faceServiceHongThiHealthChungVanUp() throws Exception {
+        mockMvc.perform(get("/actuator/health"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("UP"))
+                .andExpect(jsonPath("$.components.faceService.status").value("UNAVAILABLE"))
+                .andExpect(jsonPath("$.components.faceService.details").doesNotExist());
     }
 
     @Test
