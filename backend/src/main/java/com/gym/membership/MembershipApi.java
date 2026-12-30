@@ -40,6 +40,9 @@ public interface MembershipApi {
      */
     Optional<MembershipInfo> lockActive(long memberId);
 
+    /** Như {@link #lockActive}, kèm lý do khi không có gói đang hiệu lực. */
+    MembershipStanding lockStanding(long memberId);
+
     /** Theo số buổi PT giữ lúc đăng ký, không theo gói đang bán: Admin có thể đã sửa gói sau đó. */
     boolean includesTrainer(long membershipId);
 

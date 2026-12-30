@@ -71,7 +71,7 @@ class FaceServiceHealthIndicatorTests {
     }
 
     private static Health check(String url) {
-        return new FaceServiceHealthIndicator(url).health();
+        return new FaceServiceHealthIndicator(new FaceServiceClient(url)).health();
     }
 
     private String startServer(int status, String body) throws IOException {

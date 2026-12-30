@@ -1,15 +1,10 @@
 package com.gym.profile.infrastructure;
 
-import java.net.http.HttpClient;
-import java.time.Duration;
-import java.util.Map;
-import org.springframework.beans.factory.annotation.Value;
+import com.gym.profile.domain.FaceAnalyzer;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.health.contributor.Status;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
 
 /**
  * Phần {@code faceService} trong {@code /actuator/health} (01 mục 12).
@@ -22,30 +17,14 @@ class FaceServiceHealthIndicator implements HealthIndicator {
 
     static final Status UNAVAILABLE = new Status("UNAVAILABLE");
 
-    /** Ngắn hơn hạn 3 giây của healthcheck trong docker-compose.yml, kể cả khi cộng cả hai. */
-    private static final Duration TIMEOUT = Duration.ofSeconds(1);
+    private final FaceAnalyzer faceService;
 
-    private final RestClient client;
-
-    FaceServiceHealthIndicator(@Value("${gym.face-service.url}") String url) {
-        // HTTP/1.1: uvicorn không hỗ trợ nâng cấp lên HTTP/2.
-        HttpClient http = HttpClient.newBuilder()
-                .version(HttpClient.Version.HTTP_1_1)
-                .connectTimeout(TIMEOUT)
-                .build();
-        JdkClientHttpRequestFactory requests = new JdkClientHttpRequestFactory(http);
-        requests.setReadTimeout(TIMEOUT);
-        this.client = RestClient.builder().baseUrl(url).requestFactory(requests).build();
+    FaceServiceHealthIndicator(FaceAnalyzer faceService) {
+        this.faceService = faceService;
     }
 
     @Override
     public Health health() {
-        try {
-            Map<?, ?> body = client.get().uri("/health").retrieve().body(Map.class);
-            boolean up = body != null && "UP".equals(body.get("status"));
-            return Health.status(up ? Status.UP : UNAVAILABLE).build();
-        } catch (RuntimeException error) {
-            return Health.status(UNAVAILABLE).build();
-        }
+        return Health.status(faceService.isUp() ? Status.UP : UNAVAILABLE).build();
     }
 }

@@ -24,7 +24,7 @@ info:
     | `/user/queue/notifications` | Mọi người dùng | `Notification` |
     | `/topic/admin/check-ins` | Có quyền `checkin:read:any` | `CheckInFeedItem` |
 
-    Gửi tin nhắn dùng HTTP, WebSocket chỉ để nhận.
+    Gửi tin nhắn dùng HTTP, WebSocket chỉ để nhận: client gửi khung SEND thì bị từ chối. Phiên và quyền được kiểm tra lại trước mỗi tin gửi đi. Từ chối thì máy chủ gửi khung ERROR có header `message` là mã lỗi (`UNAUTHENTICATED`, `FORBIDDEN`, `PASSWORD_CHANGE_REQUIRED`) rồi đóng kết nối.
 
     **Tác vụ định kỳ** (tên dùng trong `runDemoJob`). Ba tác vụ theo ngày (`membershipRollover`, `weeklyCycle`, `closeDay`) ghi `job_run`, mỗi ngày nghiệp vụ một dòng, chạy lại thì cập nhật dòng đó. Tác vụ mỗi phút, mỗi 15 phút không ghi `job_run`. Ở cấu hình `demo`, tác vụ theo ngày chỉ chạy khi Admin gọi `runDemoJob`. `runDemoJob` trả `JOB_UNKNOWN` cho tác vụ chưa hiện thực, `status: RUNNING` khi đúng ngày đó đang chạy, `VALIDATION_FAILED` khi `businessDate` ngoài năm 2000–2100 hoặc gọi `weeklyCycle` cho ngày không phải thứ Hai:
 
@@ -367,6 +367,7 @@ paths:
       tags: [Tài khoản]
       operationId: enrollFace
       summary: Đăng ký 3 ảnh khuôn mặt, thay dữ liệu cũ nếu có. Ghi ConsentRecord loại BIOMETRIC
+      description: Mỗi ảnh là JPEG hoặc PNG, tối đa 8 MB. `FACE_NOT_DETECTED` có `meta.faceCount`, là số khuôn mặt trong ảnh bị từ chối.
       x-use-cases: [UC-AUTH-07]
       x-wave: 1
       x-permission: face_data:manage:own
@@ -393,7 +394,8 @@ paths:
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
-        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: CONSENT_REQUIRED, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH'}
+        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FACE_ALREADY_REGISTERED'}
+        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: CONSENT_REQUIRED, FILE_INVALID, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH'}
         '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FACE_SERVICE_UNAVAILABLE'}
     delete:
       tags: [Tài khoản]
@@ -926,6 +928,7 @@ paths:
       tags: [Check-in]
       operationId: checkInByFace
       summary: Check-in bằng một khung hình JPEG cạnh dài 640 px. Ảnh không được lưu
+      description: Ảnh tối đa 8 MB. `FACE_NOT_DETECTED` có `meta.faceCount`; từ 2 trở lên là còn người khác trong khung hình, Kiosk không tính vào `maxFaceAttempts`.
       x-use-cases: [UC-CHK-01, UC-CHK-03]
       x-wave: 1
       x-permission: kiosk:checkin
@@ -949,7 +952,7 @@ paths:
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: KIOSK_KEY_INVALID'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: ACCOUNT_LOCKED'}
-        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FACE_NOT_DETECTED, NOT_RECOGNIZED, SPOOF_SUSPECTED, NO_MEMBERSHIP, MEMBERSHIP_EXPIRED,
+        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FILE_INVALID, FACE_NOT_DETECTED, NOT_RECOGNIZED, SPOOF_SUSPECTED, NO_MEMBERSHIP, MEMBERSHIP_EXPIRED,
             MEMBERSHIP_PAUSED, MEMBERSHIP_UPCOMING'}
         '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FACE_SERVICE_UNAVAILABLE'}
   /kiosk/check-ins/qr:
@@ -1023,6 +1026,7 @@ paths:
       tags: [Check-in]
       operationId: listCheckIns
       summary: Nhật ký check-in, gồm cả lượt bị từ chối. Cập nhật trực tiếp qua /topic/admin/check-ins
+      description: Một ngày theo giờ Việt Nam, mới nhất đứng trước. Không gửi `date` thì lấy hôm nay.
       x-use-cases: [UC-CHK-05]
       x-wave: 1
       x-permission: checkin:read:any
@@ -3887,7 +3891,8 @@ paths:
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
-        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: CONSENT_REQUIRED, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH'}
+        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FACE_ALREADY_REGISTERED'}
+        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: CONSENT_REQUIRED, FILE_INVALID, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH'}
         '503': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FACE_SERVICE_UNAVAILABLE'}
   /admin/members/{memberId}/app-account:
     post:
@@ -5399,7 +5404,7 @@ components:
       type: object
       required: [name]
       properties:
-        name: {type: string}
+        name: {type: string, minLength: 1, maxLength: 80}
     KioskDeviceCreated:
       type: object
       required: [id, name, apiKey]
@@ -5412,6 +5417,8 @@ components:
       properties:
         name:
           type: [string, 'null']
+          minLength: 1
+          maxLength: 80
         isActive:
           type: [boolean, 'null']
     BodyMetricRequest:
@@ -7383,6 +7390,7 @@ x-error-codes:
   FACE_NOT_DETECTED: {status: 422, message: Không thấy khuôn mặt hoặc có nhiều hơn một người trong khung hình}
   FACE_LOW_QUALITY: {status: 422, message: 'Ảnh mờ hoặc thiếu sáng, hãy chụp lại'}
   FACE_MISMATCH: {status: 422, message: Các ảnh không cùng một người}
+  FACE_ALREADY_REGISTERED: {status: 409, message: Khuôn mặt này đã được đăng ký ở tài khoản khác. Vui lòng liên hệ quầy}
   FACE_SERVICE_UNAVAILABLE: {status: 503, message: 'Nhận diện khuôn mặt tạm gián đoạn, vui lòng check-in tại quầy'}
   NOT_RECOGNIZED: {status: 422, message: 'Chưa nhận diện được, hãy thử lại'}
   SPOOF_SUSPECTED: {status: 422, message: 'Không xác minh được, vui lòng gặp lễ tân'}

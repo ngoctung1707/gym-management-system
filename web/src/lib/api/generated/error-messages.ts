@@ -30,6 +30,7 @@ export const errorMessages = {
   FACE_NOT_DETECTED: "Không thấy khuôn mặt hoặc có nhiều hơn một người trong khung hình",
   FACE_LOW_QUALITY: "Ảnh mờ hoặc thiếu sáng, hãy chụp lại",
   FACE_MISMATCH: "Các ảnh không cùng một người",
+  FACE_ALREADY_REGISTERED: "Khuôn mặt này đã được đăng ký ở tài khoản khác. Vui lòng liên hệ quầy",
   FACE_SERVICE_UNAVAILABLE: "Nhận diện khuôn mặt tạm gián đoạn, vui lòng check-in tại quầy",
   NOT_RECOGNIZED: "Chưa nhận diện được, hãy thử lại",
   SPOOF_SUSPECTED: "Không xác minh được, vui lòng gặp lễ tân",

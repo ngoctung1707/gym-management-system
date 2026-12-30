@@ -47,6 +47,34 @@ Script chỉ in số tổng hợp, không in tên, không ghi tệp. Đo xong th
 
 Kiểm thử với mô hình thật cần tải mô hình (289 MB) một lần: `cd face-service`, `python -m tools.download_models`, rồi `python -m pytest -m model`.
 
+## Máy Kiosk ở quầy
+
+1. Admin mở **Check-in trực tiếp → Thiết bị Kiosk**, tạo thiết bị và sao chép khóa. Khóa chỉ hiện một lần; mất khóa thì tạo thiết bị mới và vô hiệu hóa thiết bị cũ.
+2. Trên máy ở quầy, tạo **hồ sơ trình duyệt riêng**, không đăng nhập Admin ở hồ sơ đó: hội viên đứng ngay trước máy. Mở `/kiosk/setup`, dán khóa, chọn webcam.
+3. Mở `/kiosk` ở chế độ toàn màn hình.
+
+Trình duyệt chỉ cho dùng webcam ở `http://localhost` hoặc địa chỉ `https://`. Khuôn mặt được phát hiện ngay trên máy Kiosk; khung hình chỉ gửi về backend, không lưu lại.
+
+## Xóa dữ liệu khuôn mặt theo yêu cầu
+
+Tới khi ứng dụng có chức năng tự xóa (T2-12), người quản trị xóa bằng tay. Hỏi đúng mã hội viên, rồi mở CSDL:
+
+```
+docker compose exec postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB'
+```
+
+Thay `HV0001` ở **cả hai** câu rồi chạy cả khối. Dữ liệu đặc trưng bị xóa hẳn, bản đồng ý được đóng lại; hai việc nằm trong một transaction nên không bao giờ chỉ xong một nửa. Kết quả đúng là `DELETE 3` và `UPDATE 1`; `DELETE 0` là sai mã hoặc người này chưa đăng ký.
+
+```sql
+BEGIN;
+DELETE FROM face_data
+WHERE member_id = (SELECT id FROM member WHERE member_code = 'HV0001');
+UPDATE consent_record SET revoked_at = now()
+WHERE member_id = (SELECT id FROM member WHERE member_code = 'HV0001')
+  AND type = 'BIOMETRIC' AND revoked_at IS NULL;
+COMMIT;
+```
+
 ## Thử kết nối VNPay, Gemini, email
 
 Gọi dịch vụ thật nên không nằm trong `./mvnw verify`. Điền `VNPAY_*`, `GEMINI_*`, `MAIL_*` vào `.env` rồi chạy trong PowerShell:
