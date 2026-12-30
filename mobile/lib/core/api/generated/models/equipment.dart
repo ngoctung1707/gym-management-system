@@ -7,6 +7,8 @@ class Equipment {
     required this.name,
     this.description,
     this.imageUrl,
+
+    /// Số bài đã công khai dùng thiết bị này
     required this.exerciseCount,
     this.additionalProperties = const {},
   });
@@ -33,6 +35,7 @@ class Equipment {
 
   final String? imageUrl;
 
+  /// Số bài đã công khai dùng thiết bị này
   final int exerciseCount;
 
   static const _knownKeys = <String>{

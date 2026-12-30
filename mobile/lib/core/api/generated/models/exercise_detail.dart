@@ -14,6 +14,8 @@ class ExerciseDetail {
     required this.secondaryMuscles,
     required this.contraindications,
     this.videoSource,
+
+    /// Liên kết YouTube, hoặc `/api/files/…` khi `videoSource` là `UPLOAD`
     this.videoUrl,
     this.additionalProperties = const {},
   });
@@ -52,6 +54,7 @@ class ExerciseDetail {
 
   final VideoSource? videoSource;
 
+  /// Liên kết YouTube, hoặc `/api/files/…` khi `videoSource` là `UPLOAD`
   final String? videoUrl;
 
   static const _knownKeys = <String>{

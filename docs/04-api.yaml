@@ -445,10 +445,12 @@ paths:
     get:
       tags: [Tài khoản]
       operationId: getFile
-      summary: Tải tệp đã lưu. Ảnh chat chỉ hai người trong hội thoại xem được; ảnh, video bài tập và ảnh đại diện PT xem công khai
-      x-use-cases: []
+      summary: Tải tệp đã lưu. Ảnh, video bài tập xem công khai; ảnh chat chỉ hai người trong hội thoại xem được
+      description: 'Thẻ ảnh và video của trình duyệt không gửi được access token nên nhóm `exercises` không cần đăng nhập, kể cả tệp của bài chưa duyệt: tên tệp ngẫu nhiên, không đoán được. Nhóm khác: chưa đăng nhập trả UNAUTHENTICATED, không được xem trả NOT_FOUND. Hỗ trợ `Range` để tua video'
+      x-use-cases: [UC-EXE-01]
       x-wave: 1
-      x-permission: auth
+      x-permission: public
+      security: []
       parameters:
       - name: category
         in: path
@@ -460,10 +462,15 @@ paths:
         schema: {type: string}
       responses:
         '200':
-          description: Nội dung tệp
+          description: Nội dung tệp, `Content-Type` theo loại đã nhận dạng lúc tải lên
           content:
-            application/octet-stream:
+            image/jpeg:
               schema: {type: string, format: binary}
+            image/png:
+              schema: {type: string, format: binary}
+            video/mp4:
+              schema: {type: string, format: binary}
+        '206': {description: Một phần của tệp theo header `Range`}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
   /packages:
@@ -3014,10 +3021,12 @@ paths:
       - name: q
         in: query
         required: false
-        schema: {type: string}
+        description: Một phần tên tiếng Anh hoặc tiếng Việt, không phân biệt hoa thường và dấu
+        schema: {type: string, maxLength: 160}
       - name: muscleGroup
         in: query
         required: false
+        description: Mã nhóm cơ (`MuscleGroup.code`), chỉ xét cơ chính
         schema: {type: string}
       - name: category
         in: query
@@ -3059,6 +3068,7 @@ paths:
       tags: [Thư viện bài tập]
       operationId: createExercise
       summary: 'Đăng bài. Trainer: DRAFT hoặc PENDING_REVIEW; Admin: PUBLISHED ngay (BR-35)'
+      description: '`DUPLICATE_NAME_UNCONFIRMED` kèm các bài trùng ở `meta.duplicateOf` (danh sách `ExerciseRef`). Trùng khi `name` hoặc `nameVi` giống nhau, không phân biệt hoa thường, dấu và khoảng trắng thừa. Trainer được so với bài đã công khai, đã ẩn và bài của mình; Admin được so thêm với bài chờ duyệt của mọi người'
       x-use-cases: [UC-EXE-03]
       x-wave: 1
       x-permission: exercise:create
@@ -3104,6 +3114,7 @@ paths:
       tags: [Thư viện bài tập]
       operationId: updateExercise
       summary: Sửa bài. Trainer chỉ sửa bài của mình khi chưa công khai
+      description: 'Trainer sửa bài đang chờ duyệt thì bài vẫn chờ duyệt và `submittedAt` được đặt lại. Admin sửa không làm đổi trạng thái; với bài đang chờ duyệt phải gửi `submittedAt` đang thấy, lệch hoặc thiếu thì trả EXERCISE_STATE_CHANGED. Trùng tên chỉ hỏi lại khi tên thay đổi, cách trả như `createExercise`'
       x-use-cases: [UC-EXE-05, UC-EXE-04]
       x-wave: 1
       x-permission: exercise:create
@@ -3202,7 +3213,7 @@ paths:
       - name: q
         in: query
         required: false
-        schema: {type: string}
+        schema: {type: string, maxLength: 160}
       - {$ref: '#/components/parameters/Page'}
       - {$ref: '#/components/parameters/Size'}
       responses:
@@ -3227,7 +3238,7 @@ paths:
     post:
       tags: [Thư viện bài tập]
       operationId: uploadExerciseMedia
-      summary: Tải ảnh (5 MB) hoặc video MP4 (100 MB)
+      summary: Tải ảnh JPEG, PNG (5 MB) hoặc video MP4 (100 MB)
       x-use-cases: [UC-EXE-03]
       x-wave: 1
       x-permission: exercise:create
@@ -3301,6 +3312,7 @@ paths:
       tags: [Thư viện bài tập]
       operationId: approveExercise
       summary: Duyệt bài
+      description: Gửi `submittedAt` của bản đang xem. Bài vừa được sửa hoặc không còn chờ duyệt thì trả EXERCISE_STATE_CHANGED
       x-use-cases: [UC-EXE-04]
       x-wave: 1
       x-permission: exercise:approve
@@ -3309,12 +3321,18 @@ paths:
         in: path
         required: true
         schema: {type: integer, format: int64}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ExerciseApproveRequest'}
       responses:
         '200':
           description: Thành công
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ManagedExercise'}
+        '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
@@ -4862,8 +4880,8 @@ components:
       type: object
       required: [path, url]
       properties:
-        path: {type: string}
-        url: {type: string}
+        path: {type: string, description: 'Gửi lại ở `imagePath`, hoặc `videoUrl` khi `videoSource` là `UPLOAD`'}
+        url: {type: string, description: 'Để hiển thị: `/api/files/` + `path`, tính từ gốc của máy chủ'}
     RegisterRequest:
       type: object
       required: [fullName, email, phone, password, gender, dateOfBirth, acceptTerms]
@@ -6444,6 +6462,7 @@ components:
           items: {type: string}
         imageUrl:
           type: [string, 'null']
+          description: '`/api/files/…`, tính từ gốc của máy chủ'
         hasVideo: {type: boolean}
         isFavorite: {type: boolean}
     ExerciseDetail:
@@ -6465,6 +6484,7 @@ components:
           - {type: 'null'}
         videoUrl:
           type: [string, 'null']
+          description: 'Liên kết YouTube, hoặc `/api/files/…` khi `videoSource` là `UPLOAD`'
     ManagedExercise:
       type: object
       required: [detail, status, createdByName, duplicateOf, canEdit]
@@ -6497,11 +6517,12 @@ components:
       required: [name, nameVi, instructions, category, difficulty, impactLevel, measurementType, perSide, primaryMuscleIds, secondaryMuscleIds, contraindications,
         equipmentIds, submit, confirmDuplicateName]
       properties:
-        name: {type: string}
-        nameVi: {type: string}
-        instructions: {type: string}
+        name: {type: string, minLength: 1, maxLength: 160}
+        nameVi: {type: string, minLength: 1, maxLength: 160}
+        instructions: {type: string, minLength: 1, maxLength: 5000}
         category: {$ref: '#/components/schemas/ExerciseCategory'}
         mechanic:
+          description: Bắt buộc khi `category` là `STRENGTH`
           oneOf:
           - {$ref: '#/components/schemas/Mechanic'}
           - {type: 'null'}
@@ -6511,6 +6532,7 @@ components:
         perSide: {type: boolean}
         primaryMuscleIds:
           type: array
+          minItems: 1
           items: {type: integer, format: int64}
         secondaryMuscleIds:
           type: array
@@ -6523,14 +6545,25 @@ components:
           items: {type: integer, format: int64}
         imagePath:
           type: [string, 'null']
+          description: '`StoredFile.path` của ảnh'
         videoSource:
           oneOf:
           - {$ref: '#/components/schemas/VideoSource'}
           - {type: 'null'}
         videoUrl:
           type: [string, 'null']
-        submit: {type: boolean}
+          description: '`StoredFile.path` của video khi `videoSource` là `UPLOAD`, liên kết YouTube khi là `YOUTUBE`'
+        submit: {type: boolean, description: 'Gửi duyệt bài nháp. Admin gửi thì bỏ qua'}
         confirmDuplicateName: {type: boolean}
+        submittedAt:
+          type: [string, 'null']
+          format: date-time
+          description: '`ManagedExercise.submittedAt` đang thấy. Chỉ cần khi Admin sửa bài chờ duyệt'
+    ExerciseApproveRequest:
+      type: object
+      required: [submittedAt]
+      properties:
+        submittedAt: {type: string, format: date-time, description: '`ManagedExercise.submittedAt` của bản đang xem'}
     Conversation:
       type: object
       required: [id, counterpartName, unreadCount, isOpen]
@@ -6844,7 +6877,7 @@ components:
           type: [string, 'null']
         imageUrl:
           type: [string, 'null']
-        exerciseCount: {type: integer}
+        exerciseCount: {type: integer, description: Số bài đã công khai dùng thiết bị này}
     EquipmentRequest:
       type: object
       required: [name]

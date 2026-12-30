@@ -69,6 +69,7 @@ export 'models/effort.dart';
 export 'models/equipment.dart';
 export 'models/equipment_removed.dart';
 export 'models/equipment_request.dart';
+export 'models/exercise_approve_request.dart';
 export 'models/exercise_category.dart';
 export 'models/exercise_detail.dart';
 export 'models/exercise_ref.dart';

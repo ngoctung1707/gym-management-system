@@ -2,7 +2,7 @@ package com.gym.body.domain;
 
 import com.gym.body.BodyFatMethod;
 import com.gym.body.BodyMeasurement;
-import com.gym.body.ImpactLevel;
+import com.gym.exercise.ImpactLevel;
 import com.gym.identity.Gender;
 import java.math.BigDecimal;
 import java.math.RoundingMode;

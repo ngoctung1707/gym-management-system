@@ -1,6 +1,6 @@
 package com.gym.body.domain;
 
-import com.gym.body.ImpactLevel;
+import com.gym.exercise.ImpactLevel;
 import java.math.BigDecimal;
 import java.util.List;
 

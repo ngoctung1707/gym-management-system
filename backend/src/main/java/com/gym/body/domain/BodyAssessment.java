@@ -1,6 +1,6 @@
 package com.gym.body.domain;
 
-import com.gym.body.ImpactLevel;
+import com.gym.exercise.ImpactLevel;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;

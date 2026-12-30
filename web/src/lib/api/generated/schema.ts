@@ -274,7 +274,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tải tệp đã lưu. Ảnh chat chỉ hai người trong hội thoại xem được; ảnh, video bài tập và ảnh đại diện PT xem công khai */
+        /**
+         * Tải tệp đã lưu. Ảnh, video bài tập xem công khai; ảnh chat chỉ hai người trong hội thoại xem được
+         * @description Thẻ ảnh và video của trình duyệt không gửi được access token nên nhóm `exercises` không cần đăng nhập, kể cả tệp của bài chưa duyệt: tên tệp ngẫu nhiên, không đoán được. Nhóm khác: chưa đăng nhập trả UNAUTHENTICATED, không được xem trả NOT_FOUND. Hỗ trợ `Range` để tua video
+         */
         get: operations["getFile"];
         put?: never;
         post?: never;
@@ -1929,7 +1932,10 @@ export interface paths {
         /** Tra cứu bài đã công khai */
         get: operations["searchExercises"];
         put?: never;
-        /** Đăng bài. Trainer: DRAFT hoặc PENDING_REVIEW; Admin: PUBLISHED ngay (BR-35) */
+        /**
+         * Đăng bài. Trainer: DRAFT hoặc PENDING_REVIEW; Admin: PUBLISHED ngay (BR-35)
+         * @description `DUPLICATE_NAME_UNCONFIRMED` kèm các bài trùng ở `meta.duplicateOf` (danh sách `ExerciseRef`). Trùng khi `name` hoặc `nameVi` giống nhau, không phân biệt hoa thường, dấu và khoảng trắng thừa. Trainer được so với bài đã công khai, đã ẩn và bài của mình; Admin được so thêm với bài chờ duyệt của mọi người
+         */
         post: operations["createExercise"];
         delete?: never;
         options?: never;
@@ -1946,7 +1952,10 @@ export interface paths {
         };
         /** Chi tiết bài. Bài chưa công khai chỉ người đăng và Admin xem được */
         get: operations["getExercise"];
-        /** Sửa bài. Trainer chỉ sửa bài của mình khi chưa công khai */
+        /**
+         * Sửa bài. Trainer chỉ sửa bài của mình khi chưa công khai
+         * @description Trainer sửa bài đang chờ duyệt thì bài vẫn chờ duyệt và `submittedAt` được đặt lại. Admin sửa không làm đổi trạng thái; với bài đang chờ duyệt phải gửi `submittedAt` đang thấy, lệch hoặc thiếu thì trả EXERCISE_STATE_CHANGED. Trùng tên chỉ hỏi lại khi tên thay đổi, cách trả như `createExercise`
+         */
         put: operations["updateExercise"];
         post?: never;
         /** Xóa bài nháp chưa từng được dùng */
@@ -2000,7 +2009,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Tải ảnh (5 MB) hoặc video MP4 (100 MB) */
+        /** Tải ảnh JPEG, PNG (5 MB) hoặc video MP4 (100 MB) */
         post: operations["uploadExerciseMedia"];
         delete?: never;
         options?: never;
@@ -2051,7 +2060,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Duyệt bài */
+        /**
+         * Duyệt bài
+         * @description Gửi `submittedAt` của bản đang xem. Bài vừa được sửa hoặc không còn chờ duyệt thì trả EXERCISE_STATE_CHANGED
+         */
         post: operations["approveExercise"];
         delete?: never;
         options?: never;
@@ -2979,7 +2991,9 @@ export interface components {
             message: string;
         };
         StoredFile: {
+            /** @description Gửi lại ở `imagePath`, hoặc `videoUrl` khi `videoSource` là `UPLOAD` */
             path: string;
+            /** @description Để hiển thị: `/api/files/` + `path`, tính từ gốc của máy chủ */
             url: string;
         };
         RegisterRequest: {
@@ -4043,6 +4057,7 @@ export interface components {
             measurementType: components["schemas"]["MeasurementType"];
             primaryMuscles: components["schemas"]["MuscleGroup"][];
             equipmentNames: string[];
+            /** @description `/api/files/…`, tính từ gốc của máy chủ */
             imageUrl?: string | null;
             hasVideo: boolean;
             isFavorite: boolean;
@@ -4054,6 +4069,7 @@ export interface components {
             secondaryMuscles: components["schemas"]["MuscleGroup"][];
             contraindications: components["schemas"]["BodyRegion"][];
             videoSource?: components["schemas"]["VideoSource"] | null;
+            /** @description Liên kết YouTube, hoặc `/api/files/…` khi `videoSource` là `UPLOAD` */
             videoUrl?: string | null;
         };
         ManagedExercise: {
@@ -4079,6 +4095,7 @@ export interface components {
             nameVi: string;
             instructions: string;
             category: components["schemas"]["ExerciseCategory"];
+            /** @description Bắt buộc khi `category` là `STRENGTH` */
             mechanic?: components["schemas"]["Mechanic"] | null;
             difficulty: components["schemas"]["Level"];
             impactLevel: components["schemas"]["ImpactLevel"];
@@ -4088,11 +4105,26 @@ export interface components {
             secondaryMuscleIds: number[];
             contraindications: components["schemas"]["BodyRegion"][];
             equipmentIds: number[];
+            /** @description `StoredFile.path` của ảnh */
             imagePath?: string | null;
             videoSource?: components["schemas"]["VideoSource"] | null;
+            /** @description `StoredFile.path` của video khi `videoSource` là `UPLOAD`, liên kết YouTube khi là `YOUTUBE` */
             videoUrl?: string | null;
+            /** @description Gửi duyệt bài nháp. Admin gửi thì bỏ qua */
             submit: boolean;
             confirmDuplicateName: boolean;
+            /**
+             * Format: date-time
+             * @description `ManagedExercise.submittedAt` đang thấy. Chỉ cần khi Admin sửa bài chờ duyệt
+             */
+            submittedAt?: string | null;
+        };
+        ExerciseApproveRequest: {
+            /**
+             * Format: date-time
+             * @description `ManagedExercise.submittedAt` của bản đang xem
+             */
+            submittedAt: string;
         };
         Conversation: {
             /** Format: int64 */
@@ -4319,6 +4351,7 @@ export interface components {
             name: string;
             description?: string | null;
             imageUrl?: string | null;
+            /** @description Số bài đã công khai dùng thiết bị này */
             exerciseCount: number;
         };
         EquipmentRequest: {
@@ -5230,14 +5263,23 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Nội dung tệp */
+            /** @description Nội dung tệp, `Content-Type` theo loại đã nhận dạng lúc tải lên */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": string;
+                    "image/jpeg": string;
+                    "image/png": string;
+                    "video/mp4": string;
                 };
+            };
+            /** @description Một phần của tệp theo header `Range` */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Mã lỗi: UNAUTHENTICATED */
             401: components["responses"]["Problem"];
@@ -8422,7 +8464,9 @@ export interface operations {
     searchExercises: {
         parameters: {
             query?: {
+                /** @description Một phần tên tiếng Anh hoặc tiếng Việt, không phân biệt hoa thường và dấu */
                 q?: string;
+                /** @description Mã nhóm cơ (`MuscleGroup.code`), chỉ xét cơ chính */
                 muscleGroup?: string;
                 category?: components["schemas"]["ExerciseCategory"];
                 difficulty?: components["schemas"]["Level"];
@@ -8778,7 +8822,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExerciseApproveRequest"];
+            };
+        };
         responses: {
             /** @description Thành công */
             200: {
@@ -8789,6 +8837,8 @@ export interface operations {
                     "application/json": components["schemas"]["ManagedExercise"];
                 };
             };
+            /** @description Mã lỗi: VALIDATION_FAILED */
+            400: components["responses"]["Problem"];
             /** @description Mã lỗi: UNAUTHENTICATED */
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN */
