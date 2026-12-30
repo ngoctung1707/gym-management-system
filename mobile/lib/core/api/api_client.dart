@@ -241,6 +241,38 @@ class ApiClient {
     decode: objectOf(PaymentDetail.fromJson),
   );
 
+  Future<FaceDataStatus> getFaceDataStatus() => request(
+    'GET',
+    '/me/face-data',
+    decode: objectOf(FaceDataStatus.fromJson),
+  );
+
+  /// [images] là ba ảnh JPEG.
+  Future<FaceDataStatus> enrollFace(
+    List<Uint8List> images, {
+    required bool consentAccepted,
+  }) {
+    final body = FormData.fromMap({'consentAccepted': consentAccepted});
+    for (final (index, image) in images.indexed) {
+      body.files.add(
+        MapEntry(
+          'images',
+          MultipartFile.fromBytes(
+            image,
+            filename: 'anh-${index + 1}.jpg',
+            contentType: DioMediaType('image', 'jpeg'),
+          ),
+        ),
+      );
+    }
+    return request(
+      'POST',
+      '/me/face-data',
+      body: body,
+      decode: objectOf(FaceDataStatus.fromJson),
+    );
+  }
+
   bool get _signedOut => session.state.value is SignedOut;
 
   /// Gửi bằng access token hiện tại; bị từ chối vì token hết hạn thì đợi token mới rồi gửi lại đúng một lần. [exclusive]

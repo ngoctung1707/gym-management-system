@@ -1,5 +1,13 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Chỉ dùng để đăng ký khuôn mặt, máy không có camera vẫn cài được. -->
+    <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
+    <!-- Thư viện camera khai báo thêm để quay phim và lưu ra bộ nhớ chung, ứng dụng không làm hai việc đó. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove"/>
     <!-- allowBackup=false: khóa của kho bảo mật không đi theo bản sao lưu, khôi phục về là không đọc được. -->
     <application
         android:allowBackup="false"

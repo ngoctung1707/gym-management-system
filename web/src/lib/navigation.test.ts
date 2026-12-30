@@ -23,6 +23,10 @@ test("mục Huấn luyện viên cần quyền quản lý PT", () => {
   expect(labels(["trainer:manage"], false)).toEqual(["Tổng quan", "Huấn luyện viên"]);
 });
 
+test("mục Check-in trực tiếp cần quyền xem nhật ký", () => {
+  expect(labels(["checkin:read:any"], false)).toEqual(["Tổng quan", "Check-in trực tiếp"]);
+});
+
 test("mỗi lúc chỉ một mục đang mở", () => {
   expect(activeHref(adminNav, "/admin")).toBe("/admin");
   expect(activeHref(adminNav, "/admin/demo")).toBe("/admin/demo");

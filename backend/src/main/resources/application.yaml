@@ -16,6 +16,15 @@ spring:
       ddl-auto: validate
     # Không đặt hibernate.jdbc.time_zone: làm lệch cột time (08:00 lưu thành 00:00). timestamptz vẫn đúng khi không đặt.
 
+  servlet:
+    multipart:
+      # Ảnh khuôn mặt không được chạm đĩa: hai giá trị đầu phải bằng nhau, để tệp nào được nhận cũng nằm trong bộ nhớ.
+      # Bằng giới hạn một ảnh của Face Service.
+      file-size-threshold: 8MB
+      max-file-size: 8MB
+      # Ba ảnh của một lần đăng ký và phần bao ngoài.
+      max-request-size: 25MB
+
   task:
     scheduling:
       thread-name-prefix: job-
@@ -25,6 +34,9 @@ spring:
 
 server:
   port: 8080
+  tomcat:
+    # Đọc bỏ phần còn lại của yêu cầu quá lớn, để người gửi nhận được mã lỗi thay vì bị ngắt kết nối.
+    max-swallow-size: 32MB
 
 gym:
   security:

@@ -1,5 +1,6 @@
 package com.gym.membership.domain;
 
+import com.gym.membership.MembershipStatus;
 import com.gym.membership.TrainerMembership;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
@@ -31,6 +32,8 @@ public interface MembershipRepository extends Repository<Membership, Long> {
             select m from Membership m join fetch m.membershipPackage
             where m.memberId = :memberId and m.status in\s""" + OPEN)
     List<Membership> findOpen(Long memberId);
+
+    boolean existsByMemberIdAndStatus(Long memberId, MembershipStatus status);
 
     /** Gọi sau khi đã khóa {@code member}. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)

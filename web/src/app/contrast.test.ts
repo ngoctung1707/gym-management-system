@@ -42,6 +42,8 @@ const text: Record<string, string[]> = {
   "status-expired-fg": ["status-expired-bg", "bg-surface", "bg-canvas"],
   "status-paused-fg": ["status-paused-bg"],
   "status-neutral-fg": ["status-neutral-bg"],
+  "kiosk-text-primary": ["kiosk-bg", "kiosk-surface", "kiosk-surface-raised"],
+  "kiosk-text-secondary": ["kiosk-bg", "kiosk-surface"],
 };
 
 /** Viền ô nhập, viền focus, biểu tượng và hình có ý nghĩa, cần 3:1. */
@@ -55,10 +57,13 @@ const graphics: Record<string, string[]> = {
   "chart-weight": ["bg-surface"],
   "chart-fat": ["bg-surface"],
   "chart-muscle": ["bg-surface"],
+  "kiosk-success": ["kiosk-bg"],
+  "kiosk-warning": ["kiosk-bg"],
+  "kiosk-error": ["kiosk-bg"],
 };
 
 /** WCAG không đòi tương phản: đường trang trí và thành phần bị khóa. */
-const exempt = ["border-default", "border-strong", "text-disabled", "bg-disabled"];
+const exempt = ["border-default", "border-strong", "text-disabled", "bg-disabled", "kiosk-border"];
 
 const pairs = (table: Record<string, string[]>, min: number) =>
   Object.entries(table).flatMap(([fg, backgrounds]) => backgrounds.map((bg) => [fg, bg, min] as const));

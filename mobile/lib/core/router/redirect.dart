@@ -14,6 +14,7 @@ abstract final class Routes {
   static const memberHome = '/member/home';
   static const memberSchedule = '/member/schedule';
   static const memberCheckIn = '/member/check-in';
+  static const memberFaceEnroll = '/member/face/enroll';
   static const memberBody = '/member/body';
   static const memberAccount = '/member/account';
   static const memberPassword = '/member/account/password';

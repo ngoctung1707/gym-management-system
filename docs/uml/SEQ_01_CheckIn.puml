@@ -7,7 +7,7 @@ control "CheckInService" as S
 participant "Face Service" as F
 control "MembershipService" as M
 database "PostgreSQL" as DB
-K -> K : Phát hiện đúng một khuôn mặt,\nchụp khung hình (JPEG, cạnh dài 640 px)
+K -> K : Chọn người đứng trước, đợi đứng yên,\ncắt quanh khuôn mặt (JPEG, cạnh dài tối đa 640 px)
 K -> C : POST /api/kiosk/check-ins/face\n(X-Kiosk-Key, ảnh)
 C -> S : checkInByFace(image, kioskId)
 S -> F : POST /embed (ảnh)
@@ -17,12 +17,13 @@ alt Không đạt ngưỡng hoặc nghi giả mạo
   S -> DB : INSERT check_in_rejection
   S --> K : 422 NOT_RECOGNIZED / SPOOF_SUSPECTED
 else Nhận ra Member
-  S -> M : requireActiveMembership(memberId)
+  S -> DB : Khóa dòng member
+  S -> M : lockStanding(memberId)\n(chuyển ngày nếu tác vụ chưa chạy, khóa gói)
   alt Không có gói ACTIVE hoặc tài khoản bị khóa
     S -> DB : INSERT check_in_rejection
     S --> K : 422 kèm mã lý do
   else Hợp lệ
-    S -> DB : Khóa dòng member, tìm check-in\ntrong khoảng chống lặp (BR-07)
+    S -> DB : Tìm check-in trong khoảng\nchống lặp (BR-07)
     alt Đã check-in gần đây
       S --> K : 200 alreadyCheckedIn = true
     else

@@ -32,6 +32,7 @@ public enum ErrorCode {
     FACE_NOT_DETECTED(422, "Không thấy khuôn mặt hoặc có nhiều hơn một người trong khung hình"),
     FACE_LOW_QUALITY(422, "Ảnh mờ hoặc thiếu sáng, hãy chụp lại"),
     FACE_MISMATCH(422, "Các ảnh không cùng một người"),
+    FACE_ALREADY_REGISTERED(409, "Khuôn mặt này đã được đăng ký ở tài khoản khác. Vui lòng liên hệ quầy"),
     FACE_SERVICE_UNAVAILABLE(503, "Nhận diện khuôn mặt tạm gián đoạn, vui lòng check-in tại quầy"),
     NOT_RECOGNIZED(422, "Chưa nhận diện được, hãy thử lại"),
     SPOOF_SUSPECTED(422, "Không xác minh được, vui lòng gặp lễ tân"),

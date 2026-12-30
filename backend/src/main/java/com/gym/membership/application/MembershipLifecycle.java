@@ -6,6 +6,7 @@ import com.gym.config.GymCalendar;
 import com.gym.membership.MembershipActivated;
 import com.gym.membership.MembershipApi;
 import com.gym.membership.MembershipInfo;
+import com.gym.membership.MembershipStanding;
 import com.gym.membership.MembershipStatus;
 import com.gym.membership.TrainerMembership;
 import com.gym.membership.domain.Membership;
@@ -186,12 +187,24 @@ class MembershipLifecycle implements MembershipApi {
     @Override
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<MembershipInfo> lockActive(long memberId) {
+        return Optional.ofNullable(lockStanding(memberId).active());
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public MembershipStanding lockStanding(long memberId) {
         profiles.lockMember(memberId);
         transitions.advance(memberId, calendar.today());
-        return memberships.lockOpen(memberId).stream()
-                .filter(m -> m.status() == MembershipStatus.ACTIVE)
-                .findFirst()
-                .map(MembershipLifecycle::infoOf);
+        List<Membership> open = memberships.lockOpen(memberId);
+        for (MembershipStatus status :
+                List.of(MembershipStatus.ACTIVE, MembershipStatus.PAUSED, MembershipStatus.UPCOMING)) {
+            Membership found = open.stream().filter(m -> m.status() == status).findFirst().orElse(null);
+            if (found != null) {
+                return new MembershipStanding(status, status == MembershipStatus.ACTIVE ? infoOf(found) : null);
+            }
+        }
+        boolean expired = memberships.existsByMemberIdAndStatus(memberId, MembershipStatus.EXPIRED);
+        return new MembershipStanding(expired ? MembershipStatus.EXPIRED : null, null);
     }
 
     @Override

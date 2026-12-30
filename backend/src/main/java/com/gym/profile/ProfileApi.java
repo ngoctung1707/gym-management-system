@@ -36,4 +36,14 @@ public interface ProfileApi {
 
     /** Tên huấn luyện viên đang phụ trách hội viên này. */
     Optional<String> currentTrainerName(long memberId);
+
+    /**
+     * Nhận ra hội viên trong ảnh. Gọi Face Service nên không gọi khi đang mở transaction. Ảnh không được lưu.
+     *
+     * @throws com.gym.config.BusinessException {@code FACE_SERVICE_UNAVAILABLE}
+     */
+    FaceIdentification identifyFace(byte[] image);
+
+    /** Hỏi thẳng Face Service, chờ tối đa khoảng 2 giây. Không gọi khi đang mở transaction. */
+    boolean isFaceServiceUp();
 }

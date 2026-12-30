@@ -47,11 +47,12 @@ Chọn nhánh còn được hỗ trợ tại thời điểm 12/2026. Khi khởi 
 | CSDL | **PostgreSQL 16 trở lên**, pgvector 0.8, btree_gist | Ảnh Docker `pgvector/pgvector:0.8.7-pg16`. Lược đồ đã chạy thử trên bản 16 |
 | Web | **Next.js 16.x** (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Query | Next.js 15 đã hết hạn hỗ trợ theo chính sách |
 | Thành phần giao diện web | radix-ui, class-variance-authority, clsx, tailwind-merge, lucide-react | Bộ thư viện nền của shadcn/ui, khóa đúng phiên bản, người dùng đã duyệt (27/12/2026). Màu và kiểu chữ khai báo một lần trong `web/src/app/tokens.css` và `mobile/lib/core/theme/app_tokens.dart`, theo tên biến Figma |
-| Mobile | **Flutter 3.50.x**, Riverpod, go_router, dio, flutter_secure_storage, firebase_messaging, flutter_localizations | Bản trình diễn chạy Android. `flutter_localizations` (có sẵn trong Flutter SDK, người dùng đã duyệt 27/12/2026) để chữ có sẵn của Flutter là tiếng Việt; bản dịch của Material lấy từ `GlobalMaterialLocalizations` trong `material_ui`, không lấy lớp cùng tên trong `flutter_localizations`. iOS cần máy Mac để đóng gói nên chưa kiểm thử (NFR-06) |
+| Check-in và thời gian thực trên web | `@mediapipe/tasks-vision` 1.4.0, `@stomp/stompjs` 7.5.0 | Phát hiện khuôn mặt ở Kiosk; nối `/ws`. Người dùng đã duyệt (12/2026). MediaPipe có gửi số liệu sử dụng về Google nên Kiosk chạy dưới `Content-Security-Policy` riêng, xem mục 10 |
+| Mobile | **Flutter 3.50.x**, Riverpod, go_router, dio, flutter_secure_storage, firebase_messaging, flutter_localizations, camera | Bản trình diễn chạy Android. `flutter_localizations` (có sẵn trong Flutter SDK, người dùng đã duyệt 27/12/2026) để chữ có sẵn của Flutter là tiếng Việt; bản dịch của Material lấy từ `GlobalMaterialLocalizations` trong `material_ui`, không lấy lớp cùng tên trong `flutter_localizations`. iOS cần máy Mac để đóng gói nên chưa kiểm thử (NFR-06) |
 | Sinh mã từ `04-api.yaml` | openapi-typescript, yaml (gói npm trong `web/`), swagger_parser (gói Dart trong `mobile/`) | Chỉ dùng lúc phát triển, qua `scripts/gen-api.sh`; không có trong bản chạy. `yaml` còn dùng trong kiểm thử web |
 | Face Service | Python 3.12, FastAPI, InsightFace `buffalo_l`, onnxruntime (CPU) | Vector 512 chiều. **Mô hình chỉ được phép dùng cho nghiên cứu phi thương mại**: hợp lệ cho đồ án, muốn kinh doanh thật phải mua giấy phép hoặc đổi mô hình |
 | AI | Gemini API, đầu ra JSON theo schema | Tên mô hình để trong cấu hình `GEMINI_MODEL`, không ghi cứng. Đến 10/2026 tài liệu Google khuyên dùng `gemini-3.8-flash` hoặc `gemini-3.5-flash-lite` cho dự án mới; các bản 2.5 đã có lịch dừng |
-| Thời gian thực | WebSocket + STOMP, broker trong tiến trình | Chat, nhật ký check-in |
+| Thời gian thực | WebSocket + STOMP, broker trong tiến trình | Chat, nhật ký check-in. Backend dùng `spring-boot-starter-websocket` |
 | Đóng gói | Docker Compose, công cụ tunnel (cloudflared hoặc ngrok) | |
 
 Nơi kiểm tra lại phiên bản trước khi khởi tạo: spring.io/projects/spring-boot, nextjs.org/support-policy, docs.flutter.dev/release, ai.google.dev/gemini-api/docs/models. Giấy phép mô hình khuôn mặt: github.com/deepinsight/insightface.
@@ -164,10 +165,10 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 |---|---|---|---|
 | `config` | ADM | Tham số, ngày nghỉ lễ, nhật ký thao tác, `Clock`, kho tệp, lỗi chung | `SettingService`, `GymCalendar`, `AuditService` |
 | `identity` | AUTH | Đăng nhập, token, OTP, vai trò và quyền | `AuthService`, `OtpService`, `TokenService` |
-| `profile` | AUTH, ADM | Hồ sơ Member, Trainer, người giám hộ, đồng ý, khuôn mặt | `MemberService`, `TrainerService`, `FaceEnrollmentService` |
+| `profile` | AUTH, ADM | Hồ sơ Member, Trainer, người giám hộ, đồng ý, khuôn mặt | `MemberService`, `TrainerService`, `FaceEnrollmentService`, `FaceMatcher` |
 | `membership` | PKG | Gói tập, vòng đời `Membership`, số buổi PT | `MembershipService`, `PackageService`, `MembershipLifecycle` |
 | `payment` | PAY | VNPay, thu tại quầy, đối soát | `PaymentService`, `VnpayGateway` |
-| `checkin` | CHK | Kiosk, QR, thủ công, chống quét lặp | `CheckInService` |
+| `checkin` | CHK | Kiosk, QR, thủ công, chống quét lặp | `CheckInService` (nhận ra ai), `CheckInRecorder` (xét gói và ghi, dùng chung cho mọi cách check-in) |
 | `body` | BODY | CSV InBody, chỉ số, đánh giá thể trạng | `BodyMetricService`, `InBodyImportService`, `BodyAssessmentService` |
 | `exercise` | EXE | Bài tập, thiết bị, quy trình duyệt | `ExerciseService`, `EquipmentService` |
 | `appointment` | APPT, ADM | Phân công PT, khung giờ, lịch hẹn | `TrainerAssignmentService`, `AppointmentService` |
@@ -181,6 +182,7 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 **Các chỗ đảo chiều phụ thuộc:**
 
 - Kiosk cần hiện "buổi tập hôm nay", nhưng `checkin` không được phụ thuộc `plan`. Vì vậy `checkin` khai báo giao diện `TodaySessionProvider`, `plan` cài đặt.
+- Kênh WebSocket: module có kênh khai báo một bean `TopicPermission` (tên kênh, permission); `identity` xác thực kết nối và chặn kênh không được khai báo, không biết module nào đang dùng.
 - `appointment` không biết tới `plan`. Khi lịch hẹn đổi trạng thái, nó phát sự kiện; `plan` lắng nghe và cập nhật buổi tập trong cùng transaction (BR-39).
 - `profile` cần số học viên và PT hiện tại (danh sách PT, khóa PT, `Me`, tên PT ở thẻ gói) nhưng không được phụ thuộc `appointment`: `profile` khai báo `TrainerAssignments`, `appointment` cài đặt. Lớp cài đặt không gọi `ProfileApi`, để tránh vòng bean.
 - `Me` do `identity` trả, nhưng hồ sơ nằm ở `profile`: `identity` khai báo `MemberProfiles`, `TrainerProfiles`, `profile` cài đặt. Các lớp cài đặt không gọi `IdentityApi`.
@@ -298,7 +300,7 @@ control "CheckInService" as S
 participant "Face Service" as F
 control "MembershipService" as M
 database "PostgreSQL" as DB
-K -> K : Phát hiện đúng một khuôn mặt,\nchụp khung hình (JPEG, cạnh dài 640 px)
+K -> K : Chọn người đứng trước, đợi đứng yên,\ncắt quanh khuôn mặt (JPEG, cạnh dài tối đa 640 px)
 K -> C : POST /api/kiosk/check-ins/face\n(X-Kiosk-Key, ảnh)
 C -> S : checkInByFace(image, kioskId)
 S -> F : POST /embed (ảnh)
@@ -308,12 +310,13 @@ alt Không đạt ngưỡng hoặc nghi giả mạo
   S -> DB : INSERT check_in_rejection
   S --> K : 422 NOT_RECOGNIZED / SPOOF_SUSPECTED
 else Nhận ra Member
-  S -> M : requireActiveMembership(memberId)
+  S -> DB : Khóa dòng member
+  S -> M : lockStanding(memberId)\n(chuyển ngày nếu tác vụ chưa chạy, khóa gói)
   alt Không có gói ACTIVE hoặc tài khoản bị khóa
     S -> DB : INSERT check_in_rejection
     S --> K : 422 kèm mã lý do
   else Hợp lệ
-    S -> DB : Khóa dòng member, tìm check-in\ntrong khoảng chống lặp (BR-07)
+    S -> DB : Tìm check-in trong khoảng\nchống lặp (BR-07)
     alt Đã check-in gần đây
       S --> K : 200 alreadyCheckedIn = true
     else
@@ -325,6 +328,12 @@ else Nhận ra Member
 end
 @enduml
 ```
+
+**Chọn khuôn mặt ở Kiosk.** Mặt lớn nhất phải cao ít nhất 17% khung hình và gấp 1,5 lần mặt thứ hai thì là người đang check-in; ảnh gửi đi chỉ gồm vùng quanh mặt đó. Hai mặt gần bằng nhau thì hiện "Mời từng người một", không gửi ảnh. Mô hình của MediaPipe báo khung của mặt nhỏ to hơn thật gần gấp đôi, nên mỗi mặt được phát hiện lại trong vùng cắt quanh nó rồi mới so chiều cao. Face Service vẫn thấy nhiều mặt (`FACE_NOT_DETECTED`, `faceCount > 1`) thì cũng mời từng người một và không tính vào `maxFaceAttempts`.
+
+**Sau mỗi kết quả cuối** (vào được, đã check-in, bị từ chối, hết lượt thử), khung hình phải trống 0,6 giây thì Kiosk mới nhận lượt mới. Không có quy tắc này, người bị từ chối còn đứng đó sẽ bị quét và ghi `check_in_rejection` liên tục.
+
+**Ghi lượt bị từ chối.** Kết quả từ chối được trả về từ transaction, sau khi lưu xong mới ném lỗi; ném trong transaction thì dòng `check_in_rejection` cũng bị hủy. Gọi Face Service và so khớp nằm ngoài transaction.
 
 Phân bổ 2 giây của NFR-01 (mục tiêu thiết kế, phải đo lại trên máy demo): chụp và gửi ảnh 300 ms, tính vector 1.000 ms, so khớp và ghi CSDL 200 ms, hiển thị 200 ms, còn dư 300 ms.
 
@@ -429,7 +438,7 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 
 ## 9. Transaction và xử lý đồng thời
 
-**Thứ tự khóa chung: `payment` → `member` → `membership` → `trainer` → `app_user`.** Mọi thao tác đổi trạng thái gói (đăng ký, kích hoạt, hủy, quá hạn, chuyển ngày) đọc `member_id` không khóa, khóa dòng `member` bằng `ProfileApi.lockMember`, rồi mới khóa và đọc `membership` để xét trạng thái. Đi ngược thứ tự này có thể gây khóa chéo.
+**Thứ tự khóa chung: `payment` → `member` → khóa đăng ký khuôn mặt → `membership` → `trainer` → `app_user`.** Mọi thao tác đổi trạng thái gói (đăng ký, kích hoạt, hủy, quá hạn, chuyển ngày) đọc `member_id` không khóa, khóa dòng `member` bằng `ProfileApi.lockMember`, rồi mới khóa và đọc `membership` để xét trạng thái. Đi ngược thứ tự này có thể gây khóa chéo.
 
 | Tình huống | Cách xử lý |
 |---|---|
@@ -439,6 +448,7 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 | Hai người đặt cùng một giờ PT | Ràng buộc `ex_appointment_trainer`; backend đổi lỗi CSDL thành mã `SLOT_TAKEN` |
 | Member đặt nhiều lịch cùng lúc khi chỉ còn một buổi | Khóa lạc quan ở `pt_session_balance.version` và `CHECK used + reserved <= total` |
 | Quét mặt hai lần liên tiếp | Khóa dòng `member` khi kiểm tra BR-07 |
+| Hai tài khoản cùng lúc đăng ký một khuôn mặt | `pg_advisory_xact_lock` chung cho mọi lần đăng ký khuôn mặt, lấy sau khi khóa `member`, rồi mới tìm khuôn mặt trùng và ghi. Người đến sau nhận `FACE_ALREADY_REGISTERED` |
 | Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
 | Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |
 | Hai giao dịch cho một gói cùng được trả | Khóa `payment` rồi `member`, xét gói sau khi khóa: khoản đến sau vẫn `SUCCESS` nhưng `refund_required`, không chạm `ux_payment_success` |
@@ -460,6 +470,11 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 - **Phân quyền hai lớp:** permission ở endpoint, rồi kiểm tra quyền sở hữu dữ liệu ở service (Member chỉ thấy dữ liệu của mình, Trainer chỉ thấy Member đang được phân công).
 - **Độ tuổi:** backend tính tuổi từ ngày sinh. Tài khoản `NO_LOGIN` không cấp token, không vào được luồng AI (BR-49, 50).
 - **Khuôn mặt:** phải có `ConsentRecord` loại `BIOMETRIC` trước khi lưu. Rút đồng ý thì xóa cứng `face_data` ngay trong transaction. Không API nào trả vector ra ngoài.
+- **Ảnh khuôn mặt không chạm đĩa:** ngưỡng ghi tạm của multipart bằng cỡ tệp tối đa (8 MB) nên ảnh được nhận luôn nằm trong bộ nhớ, có kiểm thử. Trên điện thoại, thư viện camera ghi ảnh ra bộ nhớ đệm của ứng dụng: đọc xong xóa ngay, ứng dụng dọn lại mỗi lần mở. Khi không nhận ra, log chỉ có con số độ tương đồng.
+- **Một khuôn mặt, một tài khoản:** ảnh khớp với người khác thì từ chối `FACE_ALREADY_REGISTERED` và ghi `audit_log`.
+- **Chưa chống giả mạo:** `spoofScore` luôn `null`, nên giơ ảnh hội viên trước Kiosk vẫn check-in được, và ai có ảnh của người khác cũng đăng ký được khuôn mặt đó vào tài khoản của mình nếu người kia chưa đăng ký.
+- **Trang Kiosk:** `Content-Security-Policy` của `/kiosk/**` chỉ cho nối tới chính web (`connect-src 'self'`, `img-src 'self' blob: data:`). Quy tắc gắn với tài liệu được tải, nên lối vào từ khu vực khác phải tải lại cả trang. Yêu cầu của Kiosk chỉ mang `X-Kiosk-Key`, không gửi cookie hay access token của người đăng nhập trên máy đó.
+- **WebSocket:** `/ws` xác thực access token ở khung CONNECT, xét permission của từng kênh khi SUBSCRIBE, từ chối SEND. Trước mỗi tin gửi đi, phiên và quyền được đọc lại từ CSDL; không còn được nghe thì đóng kết nối.
 - **IPN:** kiểm tra chữ ký HMAC-SHA512, mã giao dịch, số tiền trước khi đổi trạng thái.
 - **QR check-in:** mã = mã hội viên + khung thời gian 30 giây + HMAC bằng `qr_secret`. Điện thoại tự tính nên dùng được khi mất mạng; server chấp nhận lệch một khung *(S)*.
 - **Giới hạn tần suất:** đăng nhập, gửi OTP, sinh kế hoạch. Đăng nhập đếm theo tài khoản, tính chung với đoán sai mật khẩu hiện tại khi đổi mật khẩu (email và SĐT chung một bộ đếm, định danh không tồn tại cũng bị đếm), không theo IP vì mọi yêu cầu từ web đều đi qua Next.js. Gửi OTP đếm theo email: cách nhau 60 giây, tối đa 10 mã trong 24 giờ; mã gửi hỏng không tính vào 60 giây nhưng vẫn tính vào 10 mã.

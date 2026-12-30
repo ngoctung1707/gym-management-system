@@ -221,7 +221,10 @@ export interface paths {
         /** Đã đăng ký khuôn mặt hay chưa. Không bao giờ trả vector */
         get: operations["getFaceDataStatus"];
         put?: never;
-        /** Đăng ký 3 ảnh khuôn mặt, thay dữ liệu cũ nếu có. Ghi ConsentRecord loại BIOMETRIC */
+        /**
+         * Đăng ký 3 ảnh khuôn mặt, thay dữ liệu cũ nếu có. Ghi ConsentRecord loại BIOMETRIC
+         * @description Mỗi ảnh là JPEG hoặc PNG, tối đa 8 MB. `FACE_NOT_DETECTED` có `meta.faceCount`, là số khuôn mặt trong ảnh bị từ chối.
+         */
         post: operations["enrollFace"];
         /** Rút đồng ý và xóa cứng dữ liệu khuôn mặt */
         delete: operations["deleteFaceData"];
@@ -582,7 +585,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Check-in bằng một khung hình JPEG cạnh dài 640 px. Ảnh không được lưu */
+        /**
+         * Check-in bằng một khung hình JPEG cạnh dài 640 px. Ảnh không được lưu
+         * @description Ảnh tối đa 8 MB. `FACE_NOT_DETECTED` có `meta.faceCount`; từ 2 trở lên là còn người khác trong khung hình, Kiosk không tính vào `maxFaceAttempts`.
+         */
         post: operations["checkInByFace"];
         delete?: never;
         options?: never;
@@ -648,7 +654,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Nhật ký check-in, gồm cả lượt bị từ chối. Cập nhật trực tiếp qua /topic/admin/check-ins */
+        /**
+         * Nhật ký check-in, gồm cả lượt bị từ chối. Cập nhật trực tiếp qua /topic/admin/check-ins
+         * @description Một ngày theo giờ Việt Nam, mới nhất đứng trước. Không gửi `date` thì lấy hôm nay.
+         */
         get: operations["listCheckIns"];
         put?: never;
         post?: never;
@@ -5121,7 +5130,9 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
-            /** @description Mã lỗi: CONSENT_REQUIRED, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH */
+            /** @description Mã lỗi: FACE_ALREADY_REGISTERED */
+            409: components["responses"]["Problem"];
+            /** @description Mã lỗi: CONSENT_REQUIRED, FILE_INVALID, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH */
             422: components["responses"]["Problem"];
             /** @description Mã lỗi: FACE_SERVICE_UNAVAILABLE */
             503: components["responses"]["Problem"];
@@ -5825,7 +5836,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: ACCOUNT_LOCKED */
             403: components["responses"]["Problem"];
-            /** @description Mã lỗi: FACE_NOT_DETECTED, NOT_RECOGNIZED, SPOOF_SUSPECTED, NO_MEMBERSHIP, MEMBERSHIP_EXPIRED, MEMBERSHIP_PAUSED, MEMBERSHIP_UPCOMING */
+            /** @description Mã lỗi: FILE_INVALID, FACE_NOT_DETECTED, NOT_RECOGNIZED, SPOOF_SUSPECTED, NO_MEMBERSHIP, MEMBERSHIP_EXPIRED, MEMBERSHIP_PAUSED, MEMBERSHIP_UPCOMING */
             422: components["responses"]["Problem"];
             /** @description Mã lỗi: FACE_SERVICE_UNAVAILABLE */
             503: components["responses"]["Problem"];
@@ -9467,7 +9478,9 @@ export interface operations {
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: NOT_FOUND */
             404: components["responses"]["Problem"];
-            /** @description Mã lỗi: CONSENT_REQUIRED, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH */
+            /** @description Mã lỗi: FACE_ALREADY_REGISTERED */
+            409: components["responses"]["Problem"];
+            /** @description Mã lỗi: CONSENT_REQUIRED, FILE_INVALID, FACE_NOT_DETECTED, FACE_LOW_QUALITY, FACE_MISMATCH */
             422: components["responses"]["Problem"];
             /** @description Mã lỗi: FACE_SERVICE_UNAVAILABLE */
             503: components["responses"]["Problem"];

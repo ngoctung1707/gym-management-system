@@ -3,6 +3,7 @@ package com.gym.profile.application;
 import com.gym.config.GymCalendar;
 import com.gym.identity.AccountInfo;
 import com.gym.identity.IdentityApi;
+import com.gym.profile.FaceIdentification;
 import com.gym.profile.MemberContact;
 import com.gym.profile.MemberInfo;
 import com.gym.profile.ProfileApi;
@@ -30,18 +31,21 @@ class ProfileService implements ProfileApi {
     private final TrainerAssignments assignments;
     private final IdentityApi accounts;
     private final GymCalendar calendar;
+    private final FaceMatcher faces;
 
     ProfileService(
             MemberRepository members,
             TrainerRepository trainers,
             TrainerAssignments assignments,
             IdentityApi accounts,
-            GymCalendar calendar) {
+            GymCalendar calendar,
+            FaceMatcher faces) {
         this.members = members;
         this.trainers = trainers;
         this.assignments = assignments;
         this.accounts = accounts;
         this.calendar = calendar;
+        this.faces = faces;
     }
 
     @Override
@@ -106,6 +110,16 @@ class ProfileService implements ProfileApi {
     @Transactional(readOnly = true)
     public Optional<String> currentTrainerName(long memberId) {
         return assignments.currentTrainer(memberId).flatMap(this::findTrainer).map(TrainerInfo::fullName);
+    }
+
+    @Override
+    public FaceIdentification identifyFace(byte[] image) {
+        return faces.identify(image);
+    }
+
+    @Override
+    public boolean isFaceServiceUp() {
+        return faces.isUp();
     }
 
     private TrainerInfo infoOf(Trainer trainer) {
