@@ -79,6 +79,9 @@ class ApiClient {
   final Dio _dio;
   late final Session session;
 
+  /// Địa chỉ đầy đủ của tệp mà API trả dạng `/api/files/…`, tính từ gốc của máy chủ API.
+  Uri fileUrl(String url) => Uri.parse(_dio.options.baseUrl).resolve(url);
+
   /// Yêu cầu trả JSON. Endpoint trả 204 thì `decode` nhận `null`.
   ///
   /// [body] là dữ liệu JSON hoặc `FormData`. Giá trị `null` trong [query] được bỏ qua.
@@ -274,11 +277,8 @@ class ApiClient {
   }
 
   /// Mới nhất trước.
-  Future<List<BodyMetric>> listMyBodyMetrics() => request(
-    'GET',
-    '/me/body-metrics',
-    decode: listOf(BodyMetric.fromJson),
-  );
+  Future<List<BodyMetric>> listMyBodyMetrics() =>
+      request('GET', '/me/body-metrics', decode: listOf(BodyMetric.fromJson));
 
   Future<BodyAssessment> getMyBodyAssessment() => request(
     'GET',
@@ -291,6 +291,37 @@ class ApiClient {
     '/me/body-metrics',
     body: metric.toJson(),
     decode: objectOf(BodyMetricSaved.fromJson),
+  );
+
+  Future<List<MuscleGroup>> listMuscleGroups() =>
+      request('GET', '/muscle-groups', decode: listOf(MuscleGroup.fromJson));
+
+  Future<List<Equipment>> listEquipment() =>
+      request('GET', '/equipment', decode: listOf(Equipment.fromJson));
+
+  Future<Page<ExerciseSummary>> searchExercises({
+    String? q,
+    String? muscleGroup,
+    int? equipmentId,
+    Level? difficulty,
+    int page = 0,
+  }) => request(
+    'GET',
+    '/exercises',
+    query: {
+      'q': q,
+      'muscleGroup': muscleGroup,
+      'equipmentId': equipmentId,
+      'difficulty': difficulty?.value,
+      'page': page,
+    },
+    decode: pageOf(ExerciseSummary.fromJson),
+  );
+
+  Future<ExerciseDetail> getExercise(int id) => request(
+    'GET',
+    '/exercises/$id',
+    decode: objectOf(ExerciseDetail.fromJson),
   );
 
   bool get _signedOut => session.state.value is SignedOut;
