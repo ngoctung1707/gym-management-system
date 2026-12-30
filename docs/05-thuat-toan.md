@@ -134,7 +134,12 @@ Phụ lục I.2, BR-27, 28, 33. Phần phân đoạn đã bỏ.
 - BMI so sánh bằng giá trị chưa làm tròn; chỉ làm tròn khi hiển thị.
 - Chọn % mỡ: InBody mới nhất còn hạn → thiết bị khác mới nhất còn hạn → giá trị mới nhất bất kỳ. Còn hạn là cách hôm nay không quá 90 ngày.
 - Chỉ số khác lấy từ bản ghi mới nhất có chỉ số đó.
-- Lưu xong mà `maxImpactLevel` khác với đánh giá của kế hoạch `ACTIVE` thì tạo `PlanProposal` `IMPACT_CHANGED`.
+- BMI lấy từ lần đo có thời điểm đo mới nhất, kể cả khi vừa nhập bù một lần đo cũ.
+- Mục tiêu gợi ý là hợp của các phát hiện, không lặp, chỉ gồm mục tiêu đang dùng.
+- `suggestMeasure` đúng khi một lần đo được dùng đã quá hạn hoặc có phát hiện từ số ước lượng. Tính lại theo ngày đang xem; phát hiện, BMI và mức va đập giữ như lúc lưu.
+- Đánh giá hiện tại của một Member là bản ghi có `id` lớn nhất, không xét `assessed_at`: đồng hồ demo có thể lùi.
+- Hai lần lưu của cùng một Member chạy lần lượt nhờ khóa dòng `member`.
+- Lưu xong mà `maxImpactLevel` khác với đánh giá của kế hoạch `ACTIVE` thì tạo `PlanProposal` `IMPACT_CHANGED` (T2-08, qua `ImpactChangeHandler`).
 
 ## 7. Sinh kế hoạch tập
 

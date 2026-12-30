@@ -21,6 +21,7 @@ Cổng bị chiếm thì đổi `WEB_PORT`, `BACKEND_PORT`, `POSTGRES_PORT` tron
 Bật chế độ demo: đặt `SPRING_PROFILES_ACTIVE=demo` và `DEMO_PASSWORD` (từ 8 ký tự) trong `.env` rồi chạy lại lệnh trên.
 
 - Lần chạy đầu tạo dữ liệu demo, mọi ngày tính theo ngày đó. Các tài khoản dùng chung mật khẩu `DEMO_PASSWORD`: PT `minh@example.com`, `lan@example.com`; hội viên `ha@`, `an@`, `khang@`, `nam@`, `mai@`, `binh@example.com` và `hoivien01@` tới `hoivien40@example.com`. Bùi Khoa 17 tuổi nên không đăng nhập được.
+- Chỉ số cơ thể demo: `ha@` có 3 lần đo; `an@` 29 % mỡ đo bằng InBody; `nam@` BMI 31; `mai@` 35 % mỡ là số ước lượng; `khang@` bình thường; `binh@` chưa có lần đo nào. CSDL demo tạo từ trước được bổ sung ở lần khởi động kế tiếp.
 - Chạy lại không tạo thêm và không dời ngày. Muốn làm mới thì xóa CSDL bằng `docker compose down -v`: lệnh này xóa **mọi** dữ liệu và tệp đã tải lên.
 - Tác vụ theo ngày (chuyển trạng thái gói, lịch tuần, chuyên cần) không tự chạy ở chế độ demo, Admin chạy tay ở `/admin/demo`.
 

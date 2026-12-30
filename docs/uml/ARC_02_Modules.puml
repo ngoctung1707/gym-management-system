@@ -28,6 +28,7 @@ together {
 [job] --> [appointment]
 [job] --> [payment]
 [job] --> [membership]
+[job] --> [body]
 [report] --> [plan]
 [report] --> [checkin]
 [report] --> [payment]
