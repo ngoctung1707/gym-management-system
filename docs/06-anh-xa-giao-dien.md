@@ -92,8 +92,8 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | MB-20, MB-20x | Thanh toán | `/member/checkout/:membershipId` | `createPayment`, `previewPromotion` (đợt 3), `cancelPendingMembership` | 1 | Chỉ còn một phương thức VNPay. Ô mã khuyến mãi có ở đợt 3. Đồng hồ giữ gói về 0 thì hỏi lại `getCurrentMembership`, không tự kết luận gói đã hủy |
 | MB-21, MB-21v2, MB-21x | Đang xác nhận thanh toán | `/member/payment/:ref` | `getMyPayment` | 1 | Dùng bản v2. Mở lại bằng liên kết `gym://payment/:ref` khi quay về từ VNPay |
 | MB-22, MB-22b | Kết quả thanh toán | `/member/payment/:ref` | `getMyPayment` | 1 |  |
-| MB-23, MB-23c | Mã QR check-in | `/member/check-in` | `getFaceDataStatus`, `getCheckInSecret` (đợt 3) | 1 | Đợt 1–2: tab này hiện trạng thái khuôn mặt và hướng dẫn ra Kiosk |
-| MB-24 | Đăng ký khuôn mặt | `/member/face/enroll` | `enrollFace` | 1 | Chụp 3 ảnh. Ô đồng ý **không** đánh dấu sẵn |
+| MB-23, MB-23c | Mã QR check-in | `/member/check-in` | `getFaceDataStatus`, `getCheckInSecret` (đợt 3) | 1 | Đợt 1–2: tab này hiện trạng thái khuôn mặt, nút đăng ký hoặc chụp lại, hướng dẫn ra Kiosk; bỏ phần "Mã QR" |
+| MB-24 | Đăng ký khuôn mặt | `/member/face/enroll` | `enrollFace` | 1 | Đồng ý xong mới mở camera, chụp 3 ảnh rồi gửi. Ô đồng ý **không** đánh dấu sẵn. Không bắt buộc: có nút "Để sau". Câu đồng ý khác Figma: "Tôi đồng ý cho phòng tập lưu dữ liệu đặc trưng khuôn mặt của tôi để nhận ra tôi khi check-in. Hệ thống không lưu ảnh. Tôi có thể yêu cầu xóa bất cứ lúc nào tại quầy."; đổi câu này thì tăng `doc_version` |
 | MB-24d, MB-24x | Dữ liệu khuôn mặt, xóa | `/member/face` | `getFaceDataStatus`, `deleteFaceData` | 2 | Trước đợt 3, câu "vẫn check-in được bằng mã QR" đổi thành "vẫn check-in được tại quầy" |
 | MB-25, MB-25v2 | Thông báo | `/member/notifications` | `listNotifications`, `markNotificationsRead`, `countUnreadNotifications`, `registerDeviceToken` | 2 | Dùng bản v2 với đủ 3 mức nhắc |
 | MB-26 | Tài khoản | `/member/account` | `getMe`, `updateMe` (đợt 2), `uploadAvatar` (đợt 2), `logout`, `listMyMemberships` (đợt 2) | 1 | Đợt 1 chỉ có thông tin, đổi mật khẩu và đăng xuất; sửa hồ sơ, lịch sử gói ở đợt 2. Bỏ nút Bảo lưu |
@@ -147,7 +147,7 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | AD-02, AD-02v2 | Danh sách hội viên | `/admin/members` | `listMembers` | 1 | Lọc vắng tập chuyển sang AD-02m. Bỏ thao tác hàng loạt ở màn này |
 | AD-02m, AD-02x, AD-02w, AD-25s | Hội viên vắng tập | `/admin/absent-members` | `listAbsentMembers` | 3 | Hai ngưỡng 7 và 14 ngày, chỉ gói `ACTIVE`. Người vừa nhận tin trong 7 ngày không chọn được, nên không cần hộp cảnh báo AD-02w |
 | AD-03 | Chi tiết hội viên | `/admin/members/[id]` | `getMember`, `updateMember`, `lockMember`, `unlockMember`, `listMemberCheckIns`, `listMemberBodyMetrics`, `enrollMemberFace`, `grantAppAccount` | 2 | Bỏ tab Kế hoạch và nút Bảo lưu |
-| AD-04 | Check-in trực tiếp | `/admin/check-ins` | `listCheckIns`, `getCheckInSummary` | 1 | Nghe `/topic/admin/check-ins`; mất kết nối thì tải lại mỗi 10 giây |
+| AD-04 | Check-in trực tiếp | `/admin/check-ins` | `listCheckIns`, `getCheckInSummary` | 1 | Nghe `/topic/admin/check-ins`: có tin thì tải lại danh sách và số liệu. Mất kết nối thì tải lại mỗi 10 giây, có kết nối vẫn tải lại mỗi 60 giây. "Đang trong phòng" thay bằng "Check-in trong 2 giờ qua" như AD-01. Nút "Check-in thủ công" ẩn đến đợt 3 |
 | AD-04m | Check-in thủ công | hộp thoại trên AD-04 | `checkInManually`, `listMembers` | 3 |  |
 | AD-05, AD-05v2 | Thu tiền tại quầy | `/admin/counter` | `recordCounterPayment`, `listMembers`, `listPackages` | 1 | Dùng bản v2 có bước xác nhận. Tiền mặt hoặc chuyển khoản, bỏ quẹt thẻ, mã khuyến mãi và "hủy trong 10 phút" |
 | AD-06 | Quản lý gói tập | `/admin/packages` | `listAdminPackages`, `createPackage`, `updatePackage`, `setPackageStatus` | 1 | Hỏi lại trước khi ẩn gói. Hộp thoại sửa ghi rõ không đổi giá của gói đã bán |
@@ -172,10 +172,10 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 
 | Màn | Tên | Đường dẫn | Endpoint (`operationId`) | Đợt | Lưu ý khi hiện thực |
 |---|---|---|---|---|---|
-| KS-01, KS-02 | Màn chờ, đang nhận diện | `/kiosk` | `getKioskStatus`, `checkInByFace` | 1 | Nút quét QR ẩn đến đợt 3. Phát hiện khuôn mặt ngay trên trình duyệt trước khi gửi ảnh |
+| KS-01, KS-02 | Màn chờ, đang nhận diện | `/kiosk` | `getKioskStatus`, `checkInByFace` | 1 | Ẩn nút quét QR (đợt 3) và nút "Gọi lễ tân" (không có chức năng phía sau). Phát hiện khuôn mặt ngay trên trình duyệt trước khi gửi ảnh; cách chọn khuôn mặt ở 01 mục 8.1. Hai người đứng ngang nhau thì nhắc "Mời từng người một" |
 | KS-03, KS-09 | Thành công, đã check-in | `/kiosk` | `checkInByFace` | 1 | KS-09 khi `alreadyCheckedIn = true`. Tự về màn chờ sau 3 giây |
-| KS-04, KS-08 | Gói không hợp lệ | `/kiosk` | `checkInByFace` | 1 | Mỗi mã lỗi một câu, lấy từ `x-error-codes`. Không hiện số tiền hay lịch sử |
-| KS-05 | Không nhận diện được | `/kiosk` | `checkInByFace` | 1 | Sau `maxFaceAttempts` lần: mời gặp lễ tân |
+| KS-04, KS-08 | Gói không hợp lệ | `/kiosk` | `checkInByFace` | 1 | Mỗi mã lỗi một câu, lấy từ `x-error-codes`. Không hiện số tiền, ngày hết hạn hay lịch sử. Có nút "Xong" |
+| KS-05 | Không nhận diện được | `/kiosk` | `checkInByFace` | 1 | Kiosk tự thử lại; sau `maxFaceAttempts` lần thì mời gặp lễ tân. Không có nút "Thử lại": lùi ra rồi đứng vào lại |
 | KS-06 | Quét mã QR | `/kiosk` | `checkInByQr` | 3 |  |
 | KS-07 | Mất kết nối | `/kiosk` | `getKioskStatus` | 1 | Thử lại mỗi 5 giây |
 
@@ -206,8 +206,8 @@ Dựng theo thành phần sẵn có của màn cùng khu vực, không cần thi
 | Màn | Đường dẫn | Endpoint | Đợt | Ghi chú |
 |---|---|---|---|---|
 | Đăng ký hội viên tại quầy | `/admin/members/new` | `createMemberAtCounter`, `enrollMemberFace` | 2 | Hai nhánh theo tuổi: từ 18 tuổi nhập email; 16–17 tuổi nhập người giám hộ và chụp khuôn mặt tại quầy |
-| Thiết bị Kiosk | `/admin/kiosks` | `listKioskDevices`, `createKioskDevice`, `updateKioskDevice` | 1 | Khóa chỉ hiện một lần, có nút sao chép |
-| Cài đặt Kiosk | `/kiosk/setup` | `getKioskStatus` | 1 | Dán khóa thiết bị, chọn webcam, lưu trong trình duyệt của máy quầy |
+| Thiết bị Kiosk | `/admin/kiosks` | `listKioskDevices`, `createKioskDevice`, `updateKioskDevice` | 1 | Khóa chỉ hiện một lần, có nút sao chép. Không có trong menu, vào bằng nút trên AD-04 |
+| Cài đặt Kiosk | `/kiosk/setup` | `getKioskStatus` | 1 | Dán khóa thiết bị, chọn webcam, lưu trong trình duyệt của máy quầy. Hiện thời gian phản hồi của 20 lượt gần nhất |
 | Bảng điều khiển demo | `/admin/demo` | `getDemoClock`, `setDemoClock`, `runDemoJob` | 0 | Chỉ có khi backend bật cấu hình `demo` |
 | Quay về từ VNPay | `/payment/return` | — | 1 | Trang trung gian trên trình duyệt, có nút mở lại ứng dụng nếu liên kết tự động không chạy |
 

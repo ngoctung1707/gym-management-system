@@ -264,6 +264,19 @@ class FaceCheckInTests extends FaceTestSupport {
         long old = activeMembership(an, -1);
         long next = membership(an, packageOf(30, 500_000, 0), "UPCOMING", TODAY, TODAY.plusDays(29));
 
+        scan(face("an")).andExpect(status().isOk());
+
+        assertThat(statusOf(old)).isEqualTo("EXPIRED");
+        assertThat(statusOf(next)).isEqualTo("ACTIVE");
+        assertThat(jdbc.queryForObject("SELECT membership_id FROM check_in", Long.class)).isEqualTo(next);
+    }
+
+    @Test
+    void checkInCungLucVoiChuyenNgay() throws Exception {
+        Person an = enrolled("an");
+        long old = activeMembership(an, -1);
+        long next = membership(an, packageOf(30, 500_000, 0), "UPCOMING", TODAY, TODAY.plusDays(29));
+
         List<Object> results = together(
                 () -> scan(face("an")).andReturn().getResponse().getStatus(),
                 () -> memberships.rollOver(an.memberId(), TODAY));
