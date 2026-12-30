@@ -1,8 +1,8 @@
 package com.gym.identity.api;
 
+import com.gym.identity.AccountText;
 import com.gym.identity.Gender;
 import com.gym.identity.application.Registration;
-import com.gym.identity.domain.LoginIdentifier;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,16 +14,16 @@ import java.time.LocalDate;
 record RegisterRequest(
         @NotBlank(message = "Bắt buộc")
         @Size(max = 120, message = "Tối đa 120 ký tự")
-        @Pattern(regexp = Text.NO_CONTROL, message = "Có ký tự không hợp lệ")
+        @Pattern(regexp = AccountText.NO_CONTROL, message = "Có ký tự không hợp lệ")
         String fullName,
 
         @NotNull(message = "Bắt buộc")
         @Size(max = 160, message = "Tối đa 160 ký tự")
-        @Pattern(regexp = Text.EMAIL, message = "Email chưa đúng, ví dụ ten@example.com")
+        @Pattern(regexp = AccountText.EMAIL, message = "Email chưa đúng, ví dụ ten@example.com")
         String email,
 
         @NotNull(message = "Bắt buộc")
-        @Pattern(regexp = "0[0-9]{9}", message = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0")
+        @Pattern(regexp = AccountText.PHONE, message = "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0")
         String phone,
 
         @NotNull(message = "Bắt buộc") @NewPassword String password,
@@ -37,9 +37,9 @@ record RegisterRequest(
         Boolean acceptTerms) {
 
     RegisterRequest {
-        fullName = fullName == null ? null : fullName.strip().replaceAll(" +", " ");
-        email = email == null ? null : LoginIdentifier.normalizeEmail(email);
-        phone = phone == null ? null : LoginIdentifier.normalizePhone(phone);
+        fullName = AccountText.fullName(fullName);
+        email = AccountText.email(email);
+        phone = AccountText.phone(phone);
     }
 
     Registration toRegistration() {

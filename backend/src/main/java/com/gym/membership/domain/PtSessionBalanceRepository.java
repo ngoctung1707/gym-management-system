@@ -8,4 +8,6 @@ public interface PtSessionBalanceRepository extends Repository<PtSessionBalance,
     PtSessionBalance save(PtSessionBalance balance);
 
     Optional<PtSessionBalance> findByMembershipId(Long membershipId);
+
+    boolean existsByMembershipId(Long membershipId);
 }

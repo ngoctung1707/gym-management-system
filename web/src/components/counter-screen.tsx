@@ -2,23 +2,24 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, UserRound } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Choices } from "@/components/ui/choices";
 import { Dialog } from "@/components/ui/dialog";
 import { FormError } from "@/components/ui/form-error";
 import { BlockSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-block";
 import { TextArea, TextField } from "@/components/ui/text-field";
 import { ApiError, getApi, type Schemas, toFormErrors } from "@/lib/api";
-import { cn } from "@/lib/cn";
 import {
   cannotSellTo,
   type CounterMethod,
   counterMethods,
   formatDay,
   isUnknownOutcome,
+  memberContact,
   type MemberRow,
   membersKey,
   memberSearchQuery,
@@ -266,53 +267,10 @@ function MemberText({ row }: { row: MemberRow }) {
       <UserRound aria-hidden className="size-6 shrink-0 text-icon-brand" />
       <div className="min-w-0">
         <p className="type-body-m-strong break-words">{row.member.fullName}</p>
-        <p className="text-text-secondary">{contact(row)}</p>
+        <p className="text-text-secondary">{memberContact(row.member)}</p>
         <p className="text-text-secondary">{membershipText(row)}</p>
       </div>
     </div>
-  );
-}
-
-const contact = ({ member }: MemberRow) => [member.memberCode, member.phone].filter(Boolean).join(" · ");
-
-function Choices<Value extends string | number>({
-  legend,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  options: readonly { value: Value; label: string; detail?: string; end?: string }[];
-  value: Value | null;
-  onChange: (value: Value) => void;
-}) {
-  const name = useId();
-  return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 type-body-m-strong">{legend}</legend>
-      {options.map((option) => (
-        <label
-          key={option.value}
-          className={cn(
-            "flex min-h-12 cursor-pointer items-center gap-3 rounded-md border bg-bg-surface px-4 py-3 has-focus-visible:shadow-focus-ring",
-            option.value === value ? "border-brand-indicator bg-brand-subtle" : "border-border-strong",
-          )}
-        >
-          <input
-            type="radio"
-            name={name}
-            checked={option.value === value}
-            onChange={() => onChange(option.value)}
-            className="size-5 accent-brand-primary"
-          />
-          <span className="min-w-0 grow">
-            <span className="type-body-m-strong break-words">{option.label}</span>
-            {option.detail && <span className="block text-text-secondary">{option.detail}</span>}
-          </span>
-          {option.end && <span className="type-body-m-strong whitespace-nowrap">{option.end}</span>}
-        </label>
-      ))}
-    </fieldset>
   );
 }
 
@@ -353,7 +311,7 @@ function ConfirmDialog({
     >
       <Summary
         lines={[
-          ["Hội viên", `${member.member.fullName} · ${contact(member)}`],
+          ["Hội viên", `${member.member.fullName} · ${memberContact(member.member)}`],
           ["Loại", kind],
           ["Gói", `${item.name} · ${packageSummary(item)}`],
           ["Bắt đầu", start],
@@ -387,7 +345,7 @@ function Receipt({
       </h2>
       <Summary
         lines={[
-          ["Hội viên", `${member.member.fullName} · ${contact(member)}`],
+          ["Hội viên", `${member.member.fullName} · ${memberContact(member.member)}`],
           ["Gói", membership.package.name],
           ["Hiệu lực", `${formatDay(membership.startDate)} – ${formatDay(membership.endDate)}`],
           ["Trạng thái", membership.status === "UPCOMING" ? "Nối tiếp gói đang dùng" : "Đang hoạt động"],

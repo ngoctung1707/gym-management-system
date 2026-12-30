@@ -35,6 +35,12 @@ public interface UserRepository extends Repository<User, Long> {
     @Query("select u from User u where u.id = :id")
     Optional<User> lockById(Long id);
 
+    @Query("select u from User u where u.email = :email or u.phone = :phone")
+    List<User> findByEmailOrPhone(String email, String phone);
+
+    @Query("select u from User u where u.id in :ids")
+    List<User> findAllByIds(Collection<Long> ids);
+
     /** Khóa mọi tài khoản đang dùng email hoặc SĐT này, theo thứ tự cố định để không khóa chéo nhau. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select u from User u where u.email = :email or u.phone = :phone order by u.id")

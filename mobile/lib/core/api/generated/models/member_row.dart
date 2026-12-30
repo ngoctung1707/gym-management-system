@@ -13,6 +13,10 @@ class MemberRow {
     this.packageName,
     this.membershipEndDate,
     this.lastCheckInDate,
+
+    /// PT đang phụ trách
+    this.trainerId,
+    this.trainerName,
     this.additionalProperties = const {},
   });
 
@@ -33,6 +37,10 @@ class MemberRow {
     lastCheckInDate: json.containsKey("lastCheckInDate")
         ? json["lastCheckInDate"] as String?
         : null,
+    trainerId: json.containsKey("trainerId") ? json["trainerId"] as int? : null,
+    trainerName: json.containsKey("trainerName")
+        ? json["trainerName"] as String?
+        : null,
     additionalProperties: {
       for (final entry in json.entries)
         if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -51,6 +59,11 @@ class MemberRow {
 
   final String? lastCheckInDate;
 
+  /// PT đang phụ trách
+  final int? trainerId;
+
+  final String? trainerName;
+
   static const _knownKeys = <String>{
     "member",
     "userStatus",
@@ -58,6 +71,8 @@ class MemberRow {
     "packageName",
     "membershipEndDate",
     "lastCheckInDate",
+    "trainerId",
+    "trainerName",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -73,5 +88,7 @@ class MemberRow {
     if (this.membershipEndDate != null)
       "membershipEndDate": this.membershipEndDate,
     if (this.lastCheckInDate != null) "lastCheckInDate": this.lastCheckInDate,
+    if (this.trainerId != null) "trainerId": this.trainerId,
+    if (this.trainerName != null) "trainerName": this.trainerName,
   };
 }

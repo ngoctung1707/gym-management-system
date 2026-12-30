@@ -19,7 +19,6 @@ import com.gym.identity.domain.UserRepository;
 import com.gym.identity.domain.UserStatus;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.List;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +37,7 @@ public class RegistrationService {
     private final UserRepository users;
     private final RoleRepository roles;
     private final MemberProfiles members;
+    private final UnverifiedAccounts unverified;
     private final OtpService otp;
     private final SessionService sessions;
     private final PasswordHasher passwords;
@@ -50,6 +50,7 @@ public class RegistrationService {
             UserRepository users,
             RoleRepository roles,
             MemberProfiles members,
+            UnverifiedAccounts unverified,
             OtpService otp,
             SessionService sessions,
             PasswordHasher passwords,
@@ -60,6 +61,7 @@ public class RegistrationService {
         this.users = users;
         this.roles = roles;
         this.members = members;
+        this.unverified = unverified;
         this.otp = otp;
         this.sessions = sessions;
         this.passwords = passwords;
@@ -72,7 +74,7 @@ public class RegistrationService {
     public OtpTicket register(Registration form) {
         String passwordHash = passwords.hash(form.password());
         return deliver(transaction.execute(tx -> {
-            replaceUnverified(form.email(), form.phone());
+            unverified.replace(form.email(), form.phone(), null);
             Instant now = clock.instant();
             Role role = roles.findByCode(Role.MEMBER).orElseThrow();
             User user = users.save(User.selfRegistered(
@@ -113,25 +115,6 @@ public class RegistrationService {
             case EXPIRED -> throw new BusinessException(ErrorCode.OTP_EXPIRED);
             case BLOCKED -> throw new BusinessException(ErrorCode.OTP_TOO_MANY_ATTEMPTS);
         };
-    }
-
-    /**
-     * Tài khoản chưa xác thực không giữ chỗ email, SĐT: nếu không, người gõ sai email sẽ không đăng ký lại được. Khóa
-     * dòng rồi mới xét trạng thái, để không xóa tài khoản vừa được xác thực.
-     */
-    private void replaceUnverified(String email, String phone) {
-        List<User> holders = users.lockByEmailOrPhone(email, phone);
-        for (User holder : holders) {
-            if (holder.status() != UserStatus.PENDING_VERIFICATION) {
-                throw new BusinessException(
-                        email.equals(holder.email()) ? ErrorCode.EMAIL_TAKEN : ErrorCode.PHONE_TAKEN);
-            }
-        }
-        if (!holders.isEmpty()) {
-            List<Long> ids = holders.stream().map(User::id).toList();
-            members.deleteUnverified(ids);
-            users.deleteUnverified(ids);
-        }
     }
 
     private Optional<User> lockUnverified(String email) {

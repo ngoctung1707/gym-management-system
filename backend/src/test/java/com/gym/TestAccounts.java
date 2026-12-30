@@ -39,10 +39,12 @@ public class TestAccounts {
                 Long.class, FULL_NAME, email, phone, status.equals("NO_LOGIN") ? null : PASSWORD_HASH, status, role);
     }
 
-    /** Dọn mọi tài khoản đã tạo; phiên bị xóa theo. */
+    /** Dọn mọi tài khoản đã tạo, kể cả tài khoản {@code @gym.test} đã đổi tên; phiên bị xóa theo. */
     public void deleteAll() {
-        jdbc.update("DELETE FROM member WHERE user_id IN (SELECT id FROM app_user WHERE full_name = ?)", FULL_NAME);
-        jdbc.update("DELETE FROM app_user WHERE full_name = ?", FULL_NAME);
+        String mine = "SELECT id FROM app_user WHERE full_name = ? OR email LIKE '%@gym.test'";
+        jdbc.update("DELETE FROM member WHERE user_id IN (" + mine + ")", FULL_NAME);
+        jdbc.update("DELETE FROM trainer WHERE user_id IN (" + mine + ")", FULL_NAME);
+        jdbc.update("DELETE FROM app_user WHERE id IN (" + mine + ")", FULL_NAME);
     }
 
     public Tokens login(MockMvc mockMvc, String identifier) throws Exception {

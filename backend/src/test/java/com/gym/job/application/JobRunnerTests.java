@@ -26,6 +26,8 @@ import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @SpringBootTest
@@ -34,6 +36,10 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 class JobRunnerTests {
 
     private static final LocalDate DAY = LocalDate.of(2026, 12, 28);
+
+    /** Không để lịch chạy bù thật ghi {@code job_run} chen vào giữa kiểm thử. */
+    @MockitoBean
+    private TaskScheduler taskScheduler;
 
     @Autowired
     private JobRunRepository runs;

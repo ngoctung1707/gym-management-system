@@ -83,6 +83,9 @@ public abstract class MembershipTestSupport {
     @AfterEach
     void cleanUp() {
         jdbc.update("DELETE FROM job_run");
+        jdbc.update("DELETE FROM audit_log");
+        jdbc.update("DELETE FROM trainer_assignment");
+        jdbc.update("DELETE FROM trainer_schedule");
         jdbc.update("DELETE FROM pt_session_balance");
         jdbc.update("DELETE FROM membership");
         jdbc.update("DELETE FROM membership_package WHERE name LIKE ?", PACKAGE_NAME + "%");
@@ -116,6 +119,37 @@ public abstract class MembershipTestSupport {
                 VALUES (?, ?, ?, 1000000, ?, ?, ?::timestamptz, ?::timestamptz) RETURNING id""",
                 Long.class, person.memberId(), packageId, status, start, end,
                 TODAY + "T09:15:00+07:00", TODAY + "T09:00:00+07:00");
+    }
+
+    /** Số buổi PT giữ lúc đăng ký: có dòng này thì gói mới là gói kèm PT. */
+    protected long withSessions(long membershipId, int sessions) {
+        jdbc.update("INSERT INTO pt_session_balance(membership_id, total) VALUES (?, ?)", membershipId, sessions);
+        return membershipId;
+    }
+
+    /** Huấn luyện viên đang hoạt động, email {@code <name>@gym.test}, họ tên là {@code name}. Trả về {@code trainer.id}. */
+    protected long trainer(String name, int maxMembers) {
+        long userId = accounts.create("TRAINER", name + "@gym.test");
+        jdbc.update("UPDATE app_user SET full_name = ? WHERE id = ?", name, userId);
+        return jdbc.queryForObject("INSERT INTO trainer(user_id, max_members) VALUES (?, ?) RETURNING id",
+                Long.class, userId, maxMembers);
+    }
+
+    protected void lockAccount(String name) {
+        jdbc.update("UPDATE app_user SET status = 'LOCKED' WHERE email = ?", name + "@gym.test");
+    }
+
+    /** Ghi thẳng một phân công {@code ACTIVE} theo thời hạn của gói. */
+    protected long assignment(Person person, long trainerId, long membershipId) {
+        return jdbc.queryForObject("""
+                INSERT INTO trainer_assignment(member_id, trainer_id, membership_id, status, start_date, end_date,
+                                               assigned_by_id, created_at)
+                SELECT member_id, ?, id, 'ACTIVE', start_date, end_date, ?, created_at FROM membership WHERE id = ?
+                RETURNING id""", Long.class, trainerId, person.userId(), membershipId);
+    }
+
+    protected String assignmentStatus(long assignmentId) {
+        return jdbc.queryForObject("SELECT status FROM trainer_assignment WHERE id = ?", String.class, assignmentId);
     }
 
     protected String statusOf(long membershipId) {

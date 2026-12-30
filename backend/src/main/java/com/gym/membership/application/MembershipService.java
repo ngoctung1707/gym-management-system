@@ -35,6 +35,7 @@ public class MembershipService {
     private final MembershipPackageRepository packages;
     private final PtSessionBalanceRepository balances;
     private final MembershipTransitions transitions;
+    private final PreferredTrainer preferredTrainer;
     private final ProfileApi profiles;
     private final SettingService settings;
     private final GymCalendar calendar;
@@ -45,6 +46,7 @@ public class MembershipService {
             MembershipPackageRepository packages,
             PtSessionBalanceRepository balances,
             MembershipTransitions transitions,
+            PreferredTrainer preferredTrainer,
             ProfileApi profiles,
             SettingService settings,
             GymCalendar calendar,
@@ -53,15 +55,20 @@ public class MembershipService {
         this.packages = packages;
         this.balances = balances;
         this.transitions = transitions;
+        this.preferredTrainer = preferredTrainer;
         this.profiles = profiles;
         this.settings = settings;
         this.calendar = calendar;
         this.clock = clock;
     }
 
-    /** Đăng ký hoặc gia hạn (BR-01, 02, 43): giữ giá và số buổi PT, chờ thanh toán. */
+    /**
+     * Đăng ký hoặc gia hạn (BR-01, 02, 43): giữ giá và số buổi PT, chờ thanh toán.
+     *
+     * @param preferredTrainerId {@code null} nếu hội viên không có nguyện vọng
+     */
     @Transactional
-    public MembershipView register(long userId, long packageId) {
+    public MembershipView register(long userId, long packageId, Long preferredTrainerId) {
         long memberId = memberOf(userId);
         profiles.lockMember(memberId);
         LocalDate today = calendar.today();
@@ -71,6 +78,7 @@ public class MembershipService {
         MembershipPackage chosen = packages.findById(packageId)
                 .filter(MembershipPackage::isOnSale)
                 .orElseThrow(() -> new BusinessException(ErrorCode.PACKAGE_UNAVAILABLE));
+        preferredTrainer.check(preferredTrainerId, chosen, true);
         List<Membership> open = memberships.lockOpen(memberId);
         if (find(open, m -> m.status() == MembershipStatus.PENDING_PAYMENT) != null) {
             throw new BusinessException(ErrorCode.PENDING_MEMBERSHIP_EXISTS);
@@ -86,6 +94,7 @@ public class MembershipService {
                 memberId,
                 chosen,
                 current == null ? null : current.id(),
+                preferredTrainerId,
                 MembershipDates.of(today, current == null ? null : current.endDate(), chosen.terms().durationDays()),
                 now.plus(timeout),
                 userId,
@@ -111,14 +120,16 @@ public class MembershipService {
     @Transactional(readOnly = true)
     public CurrentMembershipView current(long userId) {
         LocalDate today = calendar.today();
-        List<Membership> open = memberships.findOpen(memberOf(userId));
+        long memberId = memberOf(userId);
+        List<Membership> open = memberships.findOpen(memberId);
         Membership active = find(open, m -> m.isCurrent() && !m.isOutdated(today));
         return new CurrentMembershipView(
                 view(active),
                 view(find(open, m -> m.status() == MembershipStatus.UPCOMING)),
                 view(find(open, m -> m.status() == MembershipStatus.PENDING_PAYMENT)),
                 active == null ? null : (int) ChronoUnit.DAYS.between(today, active.endDate()),
-                active == null ? null : balances.findByMembershipId(active.id()).map(PtBalance::of).orElse(null));
+                active == null ? null : balances.findByMembershipId(active.id()).map(PtBalance::of).orElse(null),
+                active == null ? null : profiles.currentTrainerName(memberId).orElse(null));
     }
 
     private long memberOf(long userId) {

@@ -17,7 +17,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
-/** Chưa ánh xạ {@code preferred_trainer_id}: T1-04 bổ sung khi có {@code Trainer}. */
 @Entity
 public class Membership {
 
@@ -33,6 +32,10 @@ public class Membership {
 
     /** Gói đang dùng lúc đăng ký. */
     private Long previousId;
+
+    /** Nguyện vọng của hội viên; người phụ trách thật do Admin phân công. */
+    @Column(updatable = false)
+    private Long preferredTrainerId;
 
     @Enumerated(EnumType.STRING)
     private MembershipStatus status;
@@ -61,6 +64,7 @@ public class Membership {
             Long memberId,
             MembershipPackage chosen,
             Long previousId,
+            Long preferredTrainerId,
             MembershipDates expected,
             Instant paymentDeadline,
             Long createdById,
@@ -69,6 +73,7 @@ public class Membership {
         membership.memberId = memberId;
         membership.membershipPackage = chosen;
         membership.previousId = previousId;
+        membership.preferredTrainerId = preferredTrainerId;
         membership.status = MembershipStatus.PENDING_PAYMENT;
         membership.price = chosen.terms().price();
         membership.startDate = expected.startDate();

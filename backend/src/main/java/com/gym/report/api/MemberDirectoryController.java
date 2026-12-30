@@ -30,8 +30,9 @@ class MemberDirectoryController {
             @RequestParam(required = false) MembershipStatus membershipStatus,
             @RequestParam(required = false) @Range(min = 0, max = 3_650, message = "Từ 0 đến 3.650 ngày")
             Integer expiringInDays,
+            @RequestParam(required = false) Long trainerId,
             @RequestParam(defaultValue = "0") @Range(min = 0, max = 1_000_000, message = "Từ 0") int page,
             @RequestParam(defaultValue = "20") @Range(min = 1, max = 100, message = "Từ 1 đến 100") int size) {
-        return members.search(q, membershipStatus, expiringInDays, page, size).map(MemberRowResponse::of);
+        return members.search(q, membershipStatus, expiringInDays, trainerId, page, size).map(MemberRowResponse::of);
     }
 }

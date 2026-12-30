@@ -1,4 +1,4 @@
-import { Banknote, CalendarClock, LayoutDashboard, type LucideIcon, Package } from "lucide-react";
+import { Banknote, CalendarClock, Dumbbell, LayoutDashboard, type LucideIcon, Package } from "lucide-react";
 import type { Schemas } from "@/lib/api";
 
 export interface NavItem {
@@ -16,6 +16,7 @@ export const adminNav: readonly NavItem[] = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
   { href: "/admin/counter", label: "Thu tiền tại quầy", icon: Banknote, permission: "payment:counter" },
   { href: "/admin/packages", label: "Gói tập", icon: Package, permission: "package:manage" },
+  { href: "/admin/trainers", label: "Huấn luyện viên", icon: Dumbbell, permission: "trainer:manage" },
   {
     href: "/admin/demo",
     label: "Bảng điều khiển demo",

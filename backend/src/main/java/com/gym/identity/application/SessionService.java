@@ -119,6 +119,12 @@ public class SessionService {
         return open(user, deviceName);
     }
 
+    /** Nơi gọi đã khóa dòng người dùng, nên không phiên nào được mở xen vào giữa. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    void closeAll(User user) {
+        tokens.revokeAll(user.id(), realTime.now());
+    }
+
     private Session issue(User user, UUID familyId, String deviceName, Instant now) {
         String refreshToken = SecretToken.generate();
         tokens.save(new RefreshToken(user.id(), SecretToken.hash(refreshToken), familyId, deviceName, now));

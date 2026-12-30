@@ -11,7 +11,9 @@ record MemberRowResponse(
         MembershipStatus membershipStatus,
         String packageName,
         LocalDate membershipEndDate,
-        LocalDate lastCheckInDate) {
+        LocalDate lastCheckInDate,
+        Long trainerId,
+        String trainerName) {
 
     static MemberRowResponse of(Entry entry) {
         return new MemberRowResponse(
@@ -20,7 +22,9 @@ record MemberRowResponse(
                 entry.membershipStatus(),
                 entry.packageName(),
                 entry.membershipEndDate(),
-                entry.lastCheckInDate());
+                entry.lastCheckInDate(),
+                entry.trainerId(),
+                entry.trainerName());
     }
 
     /** @param avatarUrl luôn {@code null} tới khi có endpoint {@code getFile} (T1-07) */

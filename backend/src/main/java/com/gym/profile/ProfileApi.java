@@ -1,5 +1,8 @@
 package com.gym.profile;
 
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /** Phần của module {@code profile} cho module khác gọi. */
@@ -10,9 +13,27 @@ public interface ProfileApi {
 
     Optional<MemberInfo> findMember(long memberId);
 
+    /** Theo {@code memberId}. */
+    Map<Long, MemberContact> findContacts(Collection<Long> memberIds);
+
     /**
      * Khóa dòng {@code member} tới hết transaction của nơi gọi, để các thao tác trên cùng một hội viên chạy lần lượt. Thứ
-     * tự khóa chung của hệ thống ở 01 mục 9: {@code payment}, {@code member}, {@code membership}.
+     * tự khóa chung của hệ thống ở 01 mục 9: {@code payment}, {@code member}, {@code membership}, {@code trainer},
+     * {@code app_user}.
      */
     void lockMember(long memberId);
+
+    Optional<TrainerInfo> findTrainer(long trainerId);
+
+    /**
+     * Khóa dòng {@code trainer} tới hết transaction của nơi gọi: nhận thêm học viên và khóa tài khoản của một huấn luyện
+     * viên chạy lần lượt.
+     */
+    Optional<TrainerInfo> lockTrainer(long trainerId);
+
+    /** Huấn luyện viên không bị khóa, kể cả người không hiện công khai. */
+    List<TrainerInfo> activeTrainers();
+
+    /** Tên huấn luyện viên đang phụ trách hội viên này. */
+    Optional<String> currentTrainerName(long memberId);
 }

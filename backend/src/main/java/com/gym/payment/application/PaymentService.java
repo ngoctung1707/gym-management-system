@@ -118,17 +118,23 @@ public class PaymentService {
     /**
      * Admin thu tiền tại quầy: gói và giao dịch được tạo cùng lúc.
      *
+     * @param preferredTrainerId {@code null} nếu hội viên không có nguyện vọng
      * @param note chỉ lưu trong nhật ký, {@code null} nếu không có
      */
     @Transactional
     public PaymentView collectAtCounter(
-            long adminId, long memberId, long packageId, PaymentMethod method, String note) {
+            long adminId,
+            long memberId,
+            long packageId,
+            Long preferredTrainerId,
+            PaymentMethod method,
+            String note) {
         MemberInfo member = profiles.findMember(memberId)
                 .orElseThrow(() -> BusinessException.invalidField("memberId", "Không tìm thấy hội viên"));
         if (!accounts.isInService(member.userId())) {
             throw BusinessException.invalidField("memberId", "Tài khoản đang bị khóa hoặc chưa xác thực");
         }
-        CounterSale sale = memberships.sellAtCounter(memberId, packageId, adminId);
+        CounterSale sale = memberships.sellAtCounter(memberId, packageId, preferredTrainerId, adminId);
         MembershipInfo membership = sale.membership();
         Payment payment = payments.save(Payment.atCounter(
                 membership.id(),

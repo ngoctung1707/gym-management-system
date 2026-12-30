@@ -19,6 +19,10 @@ test("mục Thu tiền tại quầy cần quyền thu tiền", () => {
   expect(labels(["payment:counter", "package:manage"], false)).toEqual(["Tổng quan", "Thu tiền tại quầy", "Gói tập"]);
 });
 
+test("mục Huấn luyện viên cần quyền quản lý PT", () => {
+  expect(labels(["trainer:manage"], false)).toEqual(["Tổng quan", "Huấn luyện viên"]);
+});
+
 test("mỗi lúc chỉ một mục đang mở", () => {
   expect(activeHref(adminNav, "/admin")).toBe("/admin");
   expect(activeHref(adminNav, "/admin/demo")).toBe("/admin/demo");

@@ -126,6 +126,8 @@ void main() {
         'ptBalance': {'total': 8, 'used': 3, 'reserved': 1, 'available': 4},
       };
       await open(tester);
+      // Gói kèm PT nhưng chưa được phân công.
+      expect(find.textContaining('PT phụ trách'), findsNothing);
       expect(find.text('Đang hiệu lực'), findsOneWidget);
       expect(
         find.text('Đã dùng 60/90 ngày, đến hết 01/06/2030'),
@@ -138,6 +140,17 @@ void main() {
       );
       // Đã có gói nối tiếp thì backend không cho đăng ký thêm.
       expect(find.text('Gia hạn gói'), findsNothing);
+    });
+
+    testWidgets('đã có PT phụ trách thì hiện tên', (tester) async {
+      current = {
+        'active': membership(status: 'ACTIVE'),
+        'daysLeft': 30,
+        'ptBalance': {'total': 8, 'used': 0, 'reserved': 0, 'available': 8},
+        'trainerName': 'Quang Minh',
+      };
+      await open(tester);
+      expect(find.text('PT phụ trách: Quang Minh'), findsOneWidget);
     });
 
     testWidgets('sắp hết hạn thì nhắc số ngày còn lại', (tester) async {

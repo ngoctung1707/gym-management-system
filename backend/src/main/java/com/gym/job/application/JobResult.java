@@ -3,6 +3,7 @@ package com.gym.job.application;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.LongPredicate;
+import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,6 +23,13 @@ public record JobResult(int processedCount, List<Long> failedMemberIds) {
 
     public static JobResult succeeded(int processedCount) {
         return new JobResult(processedCount, List.of());
+    }
+
+    /** Gộp với kết quả của bước sau; người lỗi ở cả hai bước chỉ tính một lần. */
+    JobResult and(JobResult next) {
+        return new JobResult(
+                processedCount + next.processedCount,
+                Stream.concat(failedMemberIds.stream(), next.failedMemberIds.stream()).distinct().toList());
     }
 
     /**

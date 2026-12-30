@@ -10,6 +10,8 @@ class TrainerRequest {
     this.specialties,
     this.certificates,
     this.experienceYears,
+
+    /// Được nhỏ hơn số học viên hiện có; khi đó không nhận thêm
     required this.maxMembers,
     required this.isPublic,
     this.additionalProperties = const {},
@@ -51,6 +53,7 @@ class TrainerRequest {
 
   final int? experienceYears;
 
+  /// Được nhỏ hơn số học viên hiện có; khi đó không nhận thêm
   final int maxMembers;
 
   final bool isPublic;

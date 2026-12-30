@@ -25,13 +25,17 @@ public class MemberDirectoryService {
     /** @param expiringInDays gói đang dùng còn không quá từng này ngày; tham số nào {@code null} thì không lọc */
     @Transactional(readOnly = true)
     public PageResponse<Entry> search(
-            String text, MembershipStatus status, Integer expiringInDays, int page, int size) {
+            String text, MembershipStatus status, Integer expiringInDays, Long trainerId, int page, int size) {
         LocalDate today = calendar.today();
         // Bàn phím có thể gửi dấu tách rời chữ, unaccent chỉ bỏ được dấu dính liền.
         String normalized =
                 text == null || text.isBlank() ? null : Normalizer.normalize(text.strip(), Normalizer.Form.NFC);
-        Filter filter =
-                new Filter(normalized, status, expiringInDays == null ? null : today.plusDays(expiringInDays), today);
+        Filter filter = new Filter(
+                normalized,
+                status,
+                expiringInDays == null ? null : today.plusDays(expiringInDays),
+                trainerId,
+                today);
         return new PageResponse<>(
                 directory.find(filter, size, (long) page * size), page, size, directory.count(filter));
     }

@@ -3,11 +3,7 @@ package com.gym.membership.api;
 import com.gym.membership.application.CurrentMembershipView;
 import com.gym.membership.application.CurrentMembershipView.PtBalance;
 
-/**
- * Schema {@code CurrentMembership}.
- *
- * @param trainerName luôn {@code null} tới khi có phân công PT (T1-04)
- */
+/** Schema {@code CurrentMembership}. */
 record CurrentMembershipResponse(
         MembershipResponse active,
         MembershipResponse upcoming,
@@ -23,6 +19,6 @@ record CurrentMembershipResponse(
                 MembershipResponse.of(view.pending()),
                 view.daysLeft(),
                 view.ptBalance(),
-                null);
+                view.trainerName());
     }
 }

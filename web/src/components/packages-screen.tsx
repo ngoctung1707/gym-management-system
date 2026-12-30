@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Page } from "@/components/shell/page";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
+import { FilterButtons } from "@/components/ui/filter-buttons";
 import { FormError } from "@/components/ui/form-error";
 import { BlockSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-block";
@@ -29,10 +30,10 @@ import { useFormSubmit } from "@/lib/use-form-submit";
 type AdminPackage = Schemas["AdminPackage"];
 type Status = Schemas["PackageStatus"];
 
-const filters: readonly { label: string; status: Status | null }[] = [
-  { label: "Tất cả", status: null },
-  { label: "Đang bán", status: "ACTIVE" },
-  { label: "Đã ẩn", status: "HIDDEN" },
+const filters: readonly { label: string; value: Status | null }[] = [
+  { label: "Tất cả", value: null },
+  { label: "Đang bán", value: "ACTIVE" },
+  { label: "Đã ẩn", value: "HIDDEN" },
 ];
 
 /** AD-06. */
@@ -72,24 +73,7 @@ export function PackagesScreen() {
   return (
     <Page title="Gói tập">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label="Lọc theo trạng thái" className="flex flex-wrap gap-2">
-          {filters.map((filter) => (
-            <button
-              key={filter.label}
-              type="button"
-              aria-pressed={filter.status === status}
-              onClick={() => setStatus(filter.status)}
-              className={cn(
-                "min-h-12 cursor-pointer rounded-full border px-4 type-body-m-strong",
-                filter.status === status
-                  ? "border-brand-indicator bg-brand-subtle text-text-brand"
-                  : "border-border-strong bg-bg-surface",
-              )}
-            >
-              {filter.label}
-            </button>
-          ))}
-        </div>
+        <FilterButtons label="Lọc theo trạng thái" options={filters} value={status} onChange={setStatus} />
         {create}
       </div>
       {packages.data ? (

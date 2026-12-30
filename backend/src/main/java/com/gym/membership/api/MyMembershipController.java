@@ -29,7 +29,8 @@ class MyMembershipController {
     @EndpointPermission("membership:write:own")
     MembershipResponse registerMembership(
             @AuthenticationPrincipal CurrentUser current, @Valid @RequestBody RegisterMembershipRequest request) {
-        return MembershipResponse.of(memberships.register(current.userId(), request.packageId()));
+        return MembershipResponse.of(
+                memberships.register(current.userId(), request.packageId(), request.preferredTrainerId()));
     }
 
     @GetMapping("/current")

@@ -16,6 +16,7 @@ public class Role {
 
     public static final String ADMIN = "ADMIN";
     public static final String MEMBER = "MEMBER";
+    public static final String TRAINER = "TRAINER";
 
     @Id
     private Long id;
