@@ -45,6 +45,46 @@ export function TextArea({
   );
 }
 
+/** Ô chọn một giá trị. `placeholder` là mục trống đứng đầu, dùng khi chưa chọn. */
+export function SelectField<Value extends string>({
+  label,
+  helper,
+  error,
+  className,
+  options,
+  placeholder,
+  onChange,
+  ...props
+}: Omit<ComponentProps<"select">, "id" | "onChange" | "children" | "value"> &
+  FieldProps & {
+    value: Value | "";
+    options: readonly { value: Value; label: string }[];
+    placeholder: string;
+    onChange: (value: Value | "") => void;
+  }) {
+  return (
+    <Field label={label} helper={helper} error={error} disabled={props.disabled} className={className}>
+      {(control) => (
+        <select
+          {...control}
+          className={cn("h-12", controlStyle)}
+          onChange={(event) =>
+            onChange(options.find(({ value }) => value === event.target.value)?.value ?? "")
+          }
+          {...props}
+        >
+          <option value="">{placeholder}</option>
+          {options.map(({ value, label: text }) => (
+            <option key={value} value={value}>
+              {text}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
+  );
+}
+
 function Field({
   label,
   helper,

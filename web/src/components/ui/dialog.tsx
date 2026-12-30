@@ -2,6 +2,7 @@
 
 import { Dialog as RadixDialog } from "radix-ui";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/cn";
 
 /** Hộp thoại giữa màn. `actions` đặt nút an toàn trước, nút thực hiện sau và ghi rõ hành động. */
 export function Dialog({
@@ -9,6 +10,7 @@ export function Dialog({
   onOpenChange,
   title,
   description,
+  wide = false,
   children,
   actions,
 }: {
@@ -16,6 +18,8 @@ export function Dialog({
   onOpenChange: (open: boolean) => void;
   title: string;
   description?: string;
+  /** Cho biểu mẫu dài hoặc nội dung nhiều cột. */
+  wide?: boolean;
   children?: ReactNode;
   actions: ReactNode;
 }) {
@@ -25,7 +29,10 @@ export function Dialog({
         <RadixDialog.Overlay className="fixed inset-0 z-40 bg-text-primary/50" />
         <RadixDialog.Content
           {...(description ? {} : { "aria-describedby": undefined })}
-          className="fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-140 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl bg-bg-surface p-6 shadow-elevation-3 lg:p-8"
+          className={cn(
+            "fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto rounded-xl bg-bg-surface p-6 shadow-elevation-3 lg:p-8",
+            wide ? "max-w-220" : "max-w-140",
+          )}
         >
           <RadixDialog.Title className="type-web-h2">{title}</RadixDialog.Title>
           {description && (

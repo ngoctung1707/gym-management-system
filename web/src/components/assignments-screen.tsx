@@ -9,6 +9,7 @@ import { type Choice, Choices } from "@/components/ui/choices";
 import { Dialog } from "@/components/ui/dialog";
 import { FilterButtons } from "@/components/ui/filter-buttons";
 import { FormError } from "@/components/ui/form-error";
+import { Pager } from "@/components/ui/pager";
 import { BlockSkeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/ui/state-block";
 import { TextField } from "@/components/ui/text-field";
@@ -211,27 +212,7 @@ function AssignedTab({ initialTrainerId }: { initialTrainerId: number | null }) 
               />
             ))}
           </Rows>
-          {members.data.totalPages > 1 && (
-            <nav aria-label="Phân trang" className="flex flex-wrap items-center gap-3">
-              <Button
-                variant="secondary"
-                disabled={page === 0 || members.isPlaceholderData}
-                onClick={() => setPage(page - 1)}
-              >
-                Trang trước
-              </Button>
-              <p aria-live="polite">
-                Trang {members.data.page + 1}/{members.data.totalPages}
-              </p>
-              <Button
-                variant="secondary"
-                disabled={page >= lastPage || members.isPlaceholderData}
-                onClick={() => setPage(page + 1)}
-              >
-                Trang sau
-              </Button>
-            </nav>
-          )}
+          <Pager page={page} result={members.data} busy={members.isPlaceholderData} onChange={setPage} />
         </>
       )}
       {changing && (
