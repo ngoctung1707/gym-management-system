@@ -48,6 +48,7 @@ together {
 [checkin] --> [membership]
 [payment] --> [membership]
 [body] --> [profile]
+[body] --> [exercise]
 [membership] --> [profile]
 [exercise] --> [identity]
 [profile] --> [identity]

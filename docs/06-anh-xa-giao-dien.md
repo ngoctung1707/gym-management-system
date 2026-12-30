@@ -111,7 +111,7 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | MB-36 | Hồ sơ dinh dưỡng | `/member/nutrition/profile` | `getNutritionProfile`, `saveNutritionProfile` | 2 | Bỏ chọn mức tư vấn và số bữa; thêm ngân sách, dị ứng chọn từ danh sách |
 | MB-37 | Đề xuất lịch mới | `/member/proposals/:id` | `listMyProposals`, `acceptProposal`, `declineProposal` | 2 | Lịch đề xuất chỉ dùng ngày rảnh |
 | MB-38 | Kế hoạch của tôi | `/member/plan` | `listMyWorkoutPlans`, `getMyWorkoutPlan` | 1 | Nút "Yêu cầu kế hoạch mới" quay về MB-06. Dòng dinh dưỡng ở đợt 2, checkpoint ở đợt 3 |
-| MB-39 | Thư viện bài tập | `/member/exercises` | `searchExercises`, `getExercise`, `listEquipment`, `addFavoriteExercise` (đợt 3), `removeFavoriteExercise` (đợt 3) | 1 | Yêu thích ở đợt 3 |
+| MB-39 | Thư viện bài tập | `/member/exercises` | `searchExercises`, `getExercise`, `listMuscleGroups`, `listEquipment`, `addFavoriteExercise` (đợt 3), `removeFavoriteExercise` (đợt 3) | 1 | Vào từ tab Tài khoản. Lọc theo từng nhóm cơ thay cho "Thân trên, Thân dưới" của Figma. Chi tiết ở `/member/exercises/:id`. Video mở bằng ứng dụng YouTube hoặc trình duyệt. Yêu thích ở đợt 3 |
 
 ### Mobile – Huấn luyện viên
 
@@ -136,7 +136,7 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | TP-03 | Học viên | `/trainer/members` | `listAssignedMembers`, `getAssignedMember` | 2 |  |
 | TP-04 | Soạn kế hoạch | `/trainer/members/[id]/plan/new` | `createTrainerPlan`, `checkTrainerPlan`, `publishTrainerPlan`, `suggestSessionExercises`, `saveTrainerMealPlan` | 2 | Thêm tab Dinh dưỡng cho `saveTrainerMealPlan` |
 | TP-05 | Lịch hẹn và khung giờ rảnh | `/trainer/schedule` | `getTrainerSchedule`, `saveWeeklySchedule`, `addScheduleException`, `deleteScheduleException`, `listTrainerAppointments`, `confirmAppointment`, `rejectAppointment`, `markNoShow` | 2 | Khung 60 phút, bỏ khung lẻ 18:30 |
-| TP-06 | Thư viện bài tập | `/trainer/exercises` | `searchExercises`, `listManagedExercises`, `createExercise`, `updateExercise`, `uploadExerciseMedia`, `submitExercise` (đợt 2), `withdrawExercise` (đợt 2), `deleteExercise` (đợt 2) | 1 | Đợt 1: đăng, gửi duyệt, sửa. Thu hồi, xóa ở đợt 2 |
+| TP-06 | Thư viện bài tập | `/trainer/exercises` | `searchExercises`, `getExercise`, `listMuscleGroups`, `listEquipment`, `listManagedExercises`, `createExercise`, `updateExercise`, `uploadExerciseMedia`, `submitExercise` (đợt 2), `withdrawExercise` (đợt 2), `deleteExercise` (đợt 2) | 1 | Đợt 1: đăng, gửi duyệt, sửa. Thu hồi, xóa ở đợt 2. Video YouTube mở ở thẻ mới. `?exercise=<id>` mở sẵn một bài, dùng cho liên kết tới bài trùng tên |
 | TP-07 | Tin nhắn | `/trainer/chat` | `listConversations`, `listMessages`, `sendMessage`, `sendImage`, `markConversationRead` | 2 |  |
 
 ### Web – Admin
@@ -160,7 +160,7 @@ Màu trong Figma không đủ tương phản theo WCAG 2.1 AA: chữ cần 4,5:1
 | AD-12 | Giao dịch | `/admin/payments` | `listPayments`, `getPayment` | 2 | Giữ bộ lọc "Cần hoàn tiền"; bỏ nút hoàn tiền và xuất Excel |
 | AD-14 | Yêu cầu tư vấn | `/admin/consultations` | `listConsultationRequests`, `updateConsultationRequest` | 3 | Bỏ tab Bảo lưu |
 | AD-15 | Khuyến mãi | `/admin/promotions` | `listPromotions`, `createPromotion`, `updatePromotion` | 3 |  |
-| AD-16 | Bài tập, duyệt | `/admin/exercises` | `listManagedExercises`, `approveExercise`, `rejectExercise`, `createExercise`, `updateExercise`, `uploadExerciseMedia`, `archiveExercise` (đợt 2), `restoreArchivedExercise` (đợt 2) | 1 | Từ chối cần lý do. Ẩn, khôi phục ở đợt 2 |
+| AD-16 | Bài tập, duyệt | `/admin/exercises` | `listManagedExercises`, `getExercise`, `approveExercise`, `rejectExercise`, `listMuscleGroups`, `listEquipment`, `createExercise`, `updateExercise`, `uploadExerciseMedia`, `archiveExercise` (đợt 2), `restoreArchivedExercise` (đợt 2) | 1 | Từ chối cần lý do. Duyệt gửi `submittedAt` của bản đang xem. `?exercise=<id>` như TP-06. Ẩn, khôi phục ở đợt 2 |
 | AD-17 | Mục tiêu và kiểu lịch | `/admin/training-catalog` | `getTrainingCatalog`, `createTrainingGoal`, `updateTrainingGoal`, `createWorkoutSplit`, `updateWorkoutSplit` | 2 | Lỗi BR-26 hiện từ `meta` của `CATALOG_RULE_VIOLATION`. Bỏ tab hình % mỡ |
 | AD-19 | Thông báo chung | `/admin/notifications` | `broadcastNotification` | 3 | Bỏ lên lịch gửi, lịch sử gửi và tab báo cáo tin nhắn |
 | AD-21 | Báo cáo vận hành | `/admin/reports/operations` | `getMemberReport`, `getTrafficReport` (đợt 3), `getTrainerReport` (đợt 3) | 2 | Đợt 2 chỉ có tab Hội viên |
