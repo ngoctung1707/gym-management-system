@@ -9,7 +9,10 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   // Trình duyệt chỉ gọi một tên miền nên backend không phải mở CORS, cookie phiên không đi qua tên miền khác.
-  rewrites: async () => [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }],
+  rewrites: async () => [
+    { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },
+    { source: "/ws", destination: `${backendUrl}/ws` },
+  ],
   turbopack: {
     rules: {
       "*.css": {

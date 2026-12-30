@@ -14,6 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@stomp/stompjs": "7.5.0",
     "@tanstack/react-query": "5.108.10",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",

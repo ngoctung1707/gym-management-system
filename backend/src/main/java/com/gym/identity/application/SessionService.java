@@ -46,8 +46,17 @@ public class SessionService {
         if (claims.isEmpty()) {
             return Optional.empty();
         }
-        UUID sessionId = claims.get().sessionId();
-        return users.findWithPermissions(claims.get().userId())
+        return read(claims.get().userId(), claims.get().sessionId());
+    }
+
+    /** Người đã xác thực trước đó, như một kết nối WebSocket đang mở: phiên còn hiệu lực không, quyền hiện có là gì. */
+    @Transactional(readOnly = true)
+    public Optional<AuthenticatedUser> recheck(CurrentUser user) {
+        return read(user.userId(), user.sessionId());
+    }
+
+    private Optional<AuthenticatedUser> read(long userId, UUID sessionId) {
+        return users.findWithPermissions(userId)
                 .filter(User::canLogin)
                 .filter(user -> tokens.isFamilyActive(sessionId, user.id(), realTime.now()))
                 .map(user -> new AuthenticatedUser(

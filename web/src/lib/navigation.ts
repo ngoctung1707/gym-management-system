@@ -1,4 +1,4 @@
-import { Banknote, CalendarClock, Dumbbell, LayoutDashboard, type LucideIcon, Package } from "lucide-react";
+import { Banknote, CalendarClock, Dumbbell, LayoutDashboard, type LucideIcon, Package, ScanFace } from "lucide-react";
 import type { Schemas } from "@/lib/api";
 
 export interface NavItem {
@@ -14,6 +14,7 @@ export interface NavItem {
 /** Menu theo thứ tự của Figma. Chỉ thêm mục khi màn đã làm xong (06 mục 1). */
 export const adminNav: readonly NavItem[] = [
   { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
+  { href: "/admin/check-ins", label: "Check-in trực tiếp", icon: ScanFace, permission: "checkin:read:any" },
   { href: "/admin/counter", label: "Thu tiền tại quầy", icon: Banknote, permission: "payment:counter" },
   { href: "/admin/packages", label: "Gói tập", icon: Package, permission: "package:manage" },
   { href: "/admin/trainers", label: "Huấn luyện viên", icon: Dumbbell, permission: "trainer:manage" },
