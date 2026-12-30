@@ -16,8 +16,8 @@ vi.mock("@/lib/api", async (original) => ({
 /** Kênh giả; phần nối thật có kiểm thử ở lib/realtime.test.ts. */
 const topic = vi.hoisted(() => ({
   name: "",
-  setConnected: (now: boolean) => void now,
-  message: (body: unknown) => void body,
+  setConnected: (() => {}) as (now: boolean) => void,
+  message: (() => {}) as (body: unknown) => void,
 }));
 vi.mock("@/lib/realtime", async () => {
   const { useEffect, useState } = await import("react");

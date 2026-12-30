@@ -13,6 +13,9 @@
 # testing
 /coverage
 
+# scripts/copy-mediapipe.mjs chép từ node_modules
+/public/kiosk/wasm/
+
 # next.js
 /.next/
 /out/

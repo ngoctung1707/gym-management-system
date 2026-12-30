@@ -53,7 +53,11 @@ Kiểm thử với mô hình thật cần tải mô hình (289 MB) một lần: 
 2. Trên máy ở quầy, tạo **hồ sơ trình duyệt riêng**, không đăng nhập Admin ở hồ sơ đó: hội viên đứng ngay trước máy. Mở `/kiosk/setup`, dán khóa, chọn webcam.
 3. Mở `/kiosk` ở chế độ toàn màn hình.
 
-Trình duyệt chỉ cho dùng webcam ở `http://localhost` hoặc địa chỉ `https://`. Khuôn mặt được phát hiện ngay trên máy Kiosk; khung hình chỉ gửi về backend, không lưu lại.
+Trình duyệt chỉ cho dùng webcam ở `http://localhost` hoặc địa chỉ `https://`. Khuôn mặt được phát hiện ngay trên máy Kiosk; chỉ phần ảnh quanh khuôn mặt được gửi về backend và không lưu lại.
+
+`/kiosk/setup` còn hiện thời gian phản hồi của 20 lượt gần nhất.
+
+Phát hiện khuôn mặt dùng MediaPipe của Google. Thư viện và mô hình tải từ chính web: `npm run dev` và `npm run build` tự chép phần wasm vào `web/public/kiosk/wasm`, còn mô hình `web/public/kiosk/blaze_face_short_range.tflite` (BlazeFace short range, giấy phép Apache 2.0) nằm trong kho mã. MediaPipe có gửi số liệu sử dụng về Google; `Content-Security-Policy` của `/kiosk` (`web/next.config.ts`) chặn mọi địa chỉ ngoài. Quy tắc này gắn với trang được tải, nên liên kết từ khu vực khác vào `/kiosk` phải là `<a href>`, không dùng `Link`.
 
 ## Xóa dữ liệu khuôn mặt theo yêu cầu
 
