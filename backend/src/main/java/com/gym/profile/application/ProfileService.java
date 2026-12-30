@@ -58,7 +58,7 @@ class ProfileService implements ProfileApi {
     @Transactional(readOnly = true)
     public Optional<MemberInfo> findMember(long memberId) {
         return members.findById(memberId).map(member -> new MemberInfo(
-                member.id(), member.userId(), member.isAppEligible(calendar.today())));
+                member.id(), member.userId(), member.gender(), member.isAppEligible(calendar.today())));
     }
 
     @Override

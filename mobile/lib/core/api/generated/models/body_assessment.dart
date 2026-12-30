@@ -9,10 +9,14 @@ class BodyAssessment {
   const BodyAssessment({
     required this.id,
     required this.assessedAt,
+
+    /// Của lần đo mới nhất tại lúc đánh giá, có thể khác lần đo vừa lưu khi nhập bù lần đo cũ.
     required this.bmi,
     required this.maxImpactLevel,
     required this.findings,
     required this.suggestedGoals,
+
+    /// Tính theo ngày xem. Các trường còn lại giữ như lúc đánh giá.
     required this.suggestMeasure,
     required this.disclaimer,
     this.additionalProperties = const {},
@@ -41,6 +45,7 @@ class BodyAssessment {
 
   final DateTime assessedAt;
 
+  /// Của lần đo mới nhất tại lúc đánh giá, có thể khác lần đo vừa lưu khi nhập bù lần đo cũ.
   final num bmi;
 
   final ImpactLevel maxImpactLevel;
@@ -49,6 +54,7 @@ class BodyAssessment {
 
   final List<GoalRef> suggestedGoals;
 
+  /// Tính theo ngày xem. Các trường còn lại giữ như lúc đánh giá.
   final bool suggestMeasure;
 
   final String disclaimer;

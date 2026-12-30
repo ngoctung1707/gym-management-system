@@ -760,7 +760,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lịch sử chỉ số cho bảng và biểu đồ */
+        /**
+         * Lịch sử chỉ số cho bảng và biểu đồ
+         * @description Mới nhất trước. `from`, `to` theo ngày Việt Nam, tính cả hai đầu.
+         */
         get: operations["listMyBodyMetrics"];
         put?: never;
         /** Nhập chỉ số cơ thể, tự tạo đánh giá thể trạng */
@@ -3386,8 +3389,11 @@ export interface components {
             isActive?: boolean | null;
         };
         BodyMetricRequest: {
-            /** Format: date-time */
-            measuredAt: string;
+            /**
+             * Format: date-time
+             * @description Bỏ trống thì là giờ hiện tại của hệ thống. Cắt về phút, từ năm 2000, không ở tương lai.
+             */
+            measuredAt?: string | null;
             weightKg: number;
             heightCm: number;
             bodyFatPercent?: number | null;
@@ -3425,10 +3431,12 @@ export interface components {
             id: number;
             /** Format: date-time */
             assessedAt: string;
+            /** @description Của lần đo mới nhất tại lúc đánh giá, có thể khác lần đo vừa lưu khi nhập bù lần đo cũ. */
             bmi: number;
             maxImpactLevel: components["schemas"]["ImpactLevel"];
             findings: components["schemas"]["BodyFinding"][];
             suggestedGoals: components["schemas"]["GoalRef"][];
+            /** @description Tính theo ngày xem. Các trường còn lại giữ như lúc đánh giá. */
             suggestMeasure: boolean;
             disclaimer: string;
         };
@@ -6197,6 +6205,8 @@ export interface operations {
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: DUPLICATE_MEASUREMENT */
             409: components["responses"]["Problem"];
+            /** @description Mã lỗi: FUTURE_DATE */
+            422: components["responses"]["Problem"];
         };
     };
     getMyBodyAssessment: {
@@ -6221,6 +6231,8 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
+            /** @description Chưa có đánh giá nào. Mã lỗi: NOT_FOUND */
+            404: components["responses"]["Problem"];
         };
     };
     saveWeightLog: {

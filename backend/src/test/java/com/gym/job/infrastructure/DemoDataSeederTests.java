@@ -52,7 +52,7 @@ class DemoDataSeederTests {
         assertThat(first.get("trainer") - empty.get("trainer")).isEqualTo(2);
         assertThat(first.get("check_in")).isGreaterThan(300);
         assertThat(first.get("promotion") - empty.get("promotion")).isOne();
-        // Phần do thuật toán sinh ra để cho T1-06, T1-09, T1-11, T1-12.
+        // Phần do thuật toán sinh ra: chỉ số cơ thể ở DemoBodyMetricSeeder, còn lại để cho T1-09, T1-11, T1-12.
         assertThat(first).containsEntry("body_metric", 0L).containsEntry("body_assessment", 0L)
                 .containsEntry("workout_plan", 0L).containsEntry("workout_session", 0L)
                 .containsEntry("workout_log", 0L).containsEntry("appointment", 0L);
