@@ -132,6 +132,7 @@ together {
 [job] --> [appointment]
 [job] --> [payment]
 [job] --> [membership]
+[job] --> [body]
 [report] --> [plan]
 [report] --> [checkin]
 [report] --> [payment]
@@ -187,6 +188,7 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 - `profile` cần số học viên và PT hiện tại (danh sách PT, khóa PT, `Me`, tên PT ở thẻ gói) nhưng không được phụ thuộc `appointment`: `profile` khai báo `TrainerAssignments`, `appointment` cài đặt. Lớp cài đặt không gọi `ProfileApi`, để tránh vòng bean.
 - `Me` do `identity` trả, nhưng hồ sơ nằm ở `profile`: `identity` khai báo `MemberProfiles`, `TrainerProfiles`, `profile` cài đặt. Các lớp cài đặt không gọi `IdentityApi`.
 - Gợi ý PT cần mục tiêu và ngày rảnh của hội viên: `appointment` khai báo `TrainingAvailability`, `plan` cài đặt (T1-09). Chưa có lớp cài đặt thì coi như hội viên chưa khai.
+- Đánh giá thể trạng cần tên mục tiêu gợi ý, và khi mức va đập đổi thì phải có đề xuất kế hoạch mới (BR-31), nhưng `body` không được phụ thuộc `plan`. `body` khai báo `GoalCatalog` và `ImpactChangeHandler`, `plan` cài đặt. `ImpactChangeHandler` được gọi trong cùng transaction lưu chỉ số vì phản hồi cần `proposalCreated`; lớp cài đặt có ở T2-08, trước đó luôn là `false`.
 
 **Sự kiện giữa các module**
 
@@ -197,7 +199,6 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 | `CheckInRecorded`, `CheckInRejected` | checkin | nhật ký Admin (WebSocket) |
 | `AppointmentRequested` | appointment | notification |
 | `AppointmentConfirmed` / `Cancelled` / `Completed` / `NoShow` | appointment | plan, notification |
-| `BodyAssessed` | body | plan (đề xuất khi `maxImpactLevel` đổi, BR-31) |
 | `PlanPendingReview`, `PlanReviewed`, `WeekRescheduled`, `ProposalCreated` | plan | notification |
 | `ExerciseSubmitted`, `ExerciseReviewed` | exercise | notification |
 | `MessageSent` | chat | notification |
@@ -448,6 +449,7 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 | Hai người đặt cùng một giờ PT | Ràng buộc `ex_appointment_trainer`; backend đổi lỗi CSDL thành mã `SLOT_TAKEN` |
 | Member đặt nhiều lịch cùng lúc khi chỉ còn một buổi | Khóa lạc quan ở `pt_session_balance.version` và `CHECK used + reserved <= total` |
 | Quét mặt hai lần liên tiếp | Khóa dòng `member` khi kiểm tra BR-07 |
+| Một hội viên lưu hai lần đo cùng lúc | Khóa dòng `member` trước khi ghi, nhờ vậy đánh giá sau luôn thấy số của lần trước. Trùng thời điểm đo (tính tới phút) thì trả `DUPLICATE_MEASUREMENT` |
 | Hai tài khoản cùng lúc đăng ký một khuôn mặt | `pg_advisory_xact_lock` chung cho mọi lần đăng ký khuôn mặt, lấy sau khi khóa `member`, rồi mới tìm khuôn mặt trùng và ghi. Người đến sau nhận `FACE_ALREADY_REGISTERED` |
 | Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
 | Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |

@@ -37,6 +37,8 @@ class ConstraintErrorsTests {
                 .isEqualTo(ErrorCode.PENDING_MEMBERSHIP_EXISTS);
         assertThat(ConstraintErrors.codeOf(violation("ux_membership_upcoming")))
                 .isEqualTo(ErrorCode.UPCOMING_MEMBERSHIP_EXISTS);
+        assertThat(ConstraintErrors.codeOf(violation("body_metric_member_id_measured_at_key")))
+                .isEqualTo(ErrorCode.DUPLICATE_MEASUREMENT);
         assertThat(ConstraintErrors.codeOf(violation("rang_buoc_la"))).isEqualTo(ErrorCode.INTERNAL_ERROR);
         assertThat(ConstraintErrors.codeOf(violation(null))).isEqualTo(ErrorCode.INTERNAL_ERROR);
         assertThat(ConstraintErrors.codeOf(new DataIntegrityViolationException("a"))).isEqualTo(ErrorCode.INTERNAL_ERROR);

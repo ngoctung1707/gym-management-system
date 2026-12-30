@@ -5,7 +5,8 @@ import 'body_fat_method.dart';
 
 class BodyMetricRequest {
   const BodyMetricRequest({
-    required this.measuredAt,
+    /// Bỏ trống thì là giờ hiện tại của hệ thống. Cắt về phút, từ năm 2000, không ở tương lai.
+    this.measuredAt,
     required this.weightKg,
     required this.heightCm,
     this.bodyFatPercent,
@@ -20,7 +21,11 @@ class BodyMetricRequest {
 
   factory BodyMetricRequest.fromJson(Map<String, Object?> json) =>
       BodyMetricRequest(
-        measuredAt: DateTime.parse(json["measuredAt"] as String).toUtc(),
+        measuredAt: json.containsKey("measuredAt")
+            ? json["measuredAt"] == null
+                  ? null
+                  : DateTime.parse(json["measuredAt"] as String).toUtc()
+            : null,
         weightKg: json["weightKg"] as num,
         heightCm: json["heightCm"] as num,
         bodyFatPercent: json.containsKey("bodyFatPercent")
@@ -51,7 +56,8 @@ class BodyMetricRequest {
         },
       );
 
-  final DateTime measuredAt;
+  /// Bỏ trống thì là giờ hiện tại của hệ thống. Cắt về phút, từ năm 2000, không ở tương lai.
+  final DateTime? measuredAt;
 
   final num weightKg;
 
@@ -89,7 +95,8 @@ class BodyMetricRequest {
   Map<String, Object?> toJson() => {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
-    "measuredAt": this.measuredAt.toUtc().toIso8601String(),
+    if (this.measuredAt != null)
+      "measuredAt": this.measuredAt?.toUtc().toIso8601String(),
     "weightKg": this.weightKg,
     "heightCm": this.heightCm,
     if (this.bodyFatPercent != null) "bodyFatPercent": this.bodyFatPercent,

@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -27,10 +28,12 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Ngoại lệ được duyệt cho riêng lớp này: ghi thẳng bằng SQL vào bảng của nhiều module, không qua {@code <Module>Api}
  * và entity (quy tắc 1, 4 trong CLAUDE.md), vì đây là lịch sử có sẵn chứ không phải thao tác nghiệp vụ. Dữ liệu do
- * thuật toán sinh ra (đánh giá thể trạng, kế hoạch, buổi tập, nhật ký tập) không tạo ở đây mà qua service thật.
+ * thuật toán sinh ra (đánh giá thể trạng, kế hoạch, buổi tập, nhật ký tập) không tạo ở đây mà qua service thật, xem
+ * {@link DemoBodyMetricSeeder}.
  */
 @Component
 @Profile("demo")
+@Order(0)
 class DemoDataSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataSeeder.class);

@@ -64,6 +64,7 @@ const graphics = {
 const exempt = {
   'border/default',
   'border/strong',
+  'chart/grid',
   'text/disabled',
   'bg/disabled',
 };

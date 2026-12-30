@@ -23,6 +23,44 @@ String formatDateTime(DateTime instant) {
   return '${formatTime(instant)}, ${_two(local.day)}/${_two(local.month)}/${local.year}';
 }
 
+/// `21/12/2026` theo giờ Việt Nam.
+String formatDay(DateTime instant) {
+  final local = _vietnam(instant);
+  return '${_two(local.day)}/${_two(local.month)}/${local.year}';
+}
+
+/// Thời điểm ứng với ngày giờ đọc trên đồng hồ ở Việt Nam, dù điện thoại đặt múi giờ nào.
+DateTime vietnamTime(int year, int month, int day, int hour, int minute) =>
+    DateTime.utc(
+      year,
+      month,
+      day,
+      hour,
+      minute,
+    ).subtract(const Duration(hours: 7));
+
+/// `62,4`, tối đa hai chữ số lẻ, bỏ số 0 thừa.
+String formatDecimal(num value) {
+  final text = value.toStringAsFixed(2);
+  return text.replaceFirst(RegExp(r'\.?0+$'), '').replaceFirst('.', ',');
+}
+
+/// `+0,8`, `−0,8`, `0`.
+String formatChange(num change) {
+  final text = formatDecimal(change.abs());
+  return text == '0' ? text : '${change < 0 ? '−' : '+'}$text';
+}
+
+final _decimal = RegExp(r'^\d{1,6}([.,]\d{1,6})?$');
+
+/// Nhận cả `62,5` và `62.5`, vì bàn phím số của mỗi máy một kiểu. `null` khi không phải là số.
+double? parseDecimal(String text) {
+  final clean = text.trim();
+  return _decimal.hasMatch(clean)
+      ? double.parse(clean.replaceFirst(',', '.'))
+      : null;
+}
+
 DateTime _vietnam(DateTime instant) =>
     instant.toUtc().add(const Duration(hours: 7));
 
