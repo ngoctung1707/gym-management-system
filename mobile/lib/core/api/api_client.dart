@@ -273,6 +273,26 @@ class ApiClient {
     );
   }
 
+  /// Mới nhất trước.
+  Future<List<BodyMetric>> listMyBodyMetrics() => request(
+    'GET',
+    '/me/body-metrics',
+    decode: listOf(BodyMetric.fromJson),
+  );
+
+  Future<BodyAssessment> getMyBodyAssessment() => request(
+    'GET',
+    '/me/body-assessment',
+    decode: objectOf(BodyAssessment.fromJson),
+  );
+
+  Future<BodyMetricSaved> createBodyMetric(BodyMetricRequest metric) => request(
+    'POST',
+    '/me/body-metrics',
+    body: metric.toJson(),
+    decode: objectOf(BodyMetricSaved.fromJson),
+  );
+
   bool get _signedOut => session.state.value is SignedOut;
 
   /// Gửi bằng access token hiện tại; bị từ chối vì token hết hạn thì đợi token mới rồi gửi lại đúng một lần. [exclusive]

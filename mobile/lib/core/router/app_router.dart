@@ -11,6 +11,8 @@ import '../../features/auth/presentation/terms_screen.dart';
 import '../../features/auth/presentation/use_web_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/body/presentation/body_metric_form_screen.dart';
+import '../../features/body/presentation/body_tab.dart';
 import '../../features/check_in/presentation/check_in_tab.dart';
 import '../../features/check_in/presentation/face_enroll_screen.dart';
 import '../../features/home/presentation/coming_soon_tab.dart';
@@ -101,6 +103,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const FaceEnrollScreen(),
       ),
       GoRoute(
+        path: Routes.memberBodyNew,
+        builder: (_, _) => const BodyMetricFormScreen(),
+      ),
+      GoRoute(
         path: Routes.memberPackages,
         builder: (_, _) => const PackagesScreen(),
       ),
@@ -140,13 +146,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
           _tab(Routes.memberCheckIn, const CheckInTab()),
-          _tab(
-            Routes.memberBody,
-            const ComingSoonTab(
-              title: 'Cơ thể',
-              description: 'Chỉ số cơ thể của bạn sẽ hiện ở đây.',
-            ),
-          ),
+          _tab(Routes.memberBody, const BodyTab()),
           _tab(Routes.memberAccount, const AccountScreen()),
         ],
       ),

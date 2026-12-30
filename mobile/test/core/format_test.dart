@@ -23,4 +23,30 @@ void main() {
     expect(daysBetween('2028-02-28', '2028-03-01'), 2);
     expect(daysBetween('2030-03-04', '2030-03-04'), 0);
   });
+
+  test('số thập phân dùng dấu phẩy, bỏ số 0 thừa', () {
+    expect(formatDecimal(62.4), '62,4');
+    expect(formatDecimal(60.5), '60,5');
+    expect(formatDecimal(22.75), '22,75');
+    expect(formatDecimal(100), '100');
+    expect(formatDecimal(0), '0');
+    expect(formatChange(62.4 - 62), '+0,4');
+    expect(formatChange(-1.5), '−1,5');
+    expect(formatChange(0), '0');
+  });
+
+  test('đọc số gõ bằng dấu phẩy hoặc dấu chấm', () {
+    expect(parseDecimal(' 62,5 '), 62.5);
+    expect(parseDecimal('62.5'), 62.5);
+    expect(parseDecimal('62'), 62);
+    for (final wrong in ['', ',', '62,', ',5', '6,2,5', '1.234,5', '-3']) {
+      expect(parseDecimal(wrong), isNull, reason: wrong);
+    }
+  });
+
+  test('ngày giờ ở Việt Nam đổi đúng sang thời điểm', () {
+    final instant = vietnamTime(2030, 3, 5, 0, 5);
+    expect(instant, DateTime.utc(2030, 3, 4, 17, 5));
+    expect(formatDay(instant), '05/03/2030');
+  });
 }

@@ -7,6 +7,7 @@ import '../../../core/format.dart';
 import '../../../core/router/redirect.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_card.dart';
+import '../../../core/widgets/app_choice_chip.dart';
 import '../../../core/widgets/async_view.dart';
 import '../../../core/widgets/state_block.dart';
 import '../membership_providers.dart';
@@ -61,24 +62,10 @@ class _PackagesScreenState extends ConsumerState<PackagesScreen> {
                 ('Tất cả', false),
                 ('Có PT', true),
               ])
-                ChoiceChip(
-                  label: Text(label),
+                AppChoiceChip(
+                  label: label,
                   selected: _trainerOnly == value,
-                  showCheckmark: false,
-                  labelStyle: AppText.bodyMStrong.copyWith(
-                    color: _trainerOnly == value
-                        ? AppColors.textBrand
-                        : AppColors.textPrimary,
-                  ),
-                  backgroundColor: AppColors.bgSurface,
-                  selectedColor: AppColors.brandSubtle,
-                  side: BorderSide(
-                    color: _trainerOnly == value
-                        ? AppColors.brandIndicator
-                        : AppColors.borderStrong,
-                  ),
-                  shape: const StadiumBorder(),
-                  onSelected: (_) => setState(() => _trainerOnly = value),
+                  onSelected: () => setState(() => _trainerOnly = value),
                 ),
             ],
           ),
