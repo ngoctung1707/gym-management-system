@@ -30,6 +30,7 @@ beforeEach(() => {
   backend.replies[LIBRARY] = () => pageOf([managedExercise({ summary: { id: 1, name: "Back Squat" } }).detail.summary]);
   backend.replies[MINE] = () => pageOf(stored);
   backend.replies["GET /muscle-groups"] = () => ({ status: 200, body: muscleGroups });
+  backend.replies["GET /me"] = () => ({ status: 200, body: user({ role: "TRAINER" }) });
   backend.replies["GET /equipment"] = () => ({ status: 200, body: equipment });
 });
 
@@ -61,7 +62,7 @@ const sent = (key: string) => backend.calls.filter(({ method, path }) => `${meth
 const choose = (label: string, type: string, size = 10) => {
   const file = new File(["x"], "bai-tap.bin", { type });
   Object.defineProperty(file, "size", { value: size });
-  fireEvent.change(screen.getByLabelText(label), { target: { files: [file] } });
+  fireEvent.change(screen.getByLabelText(`Chọn ${label.toLowerCase()}`), { target: { files: [file] } });
 };
 
 async function openForm() {
@@ -241,6 +242,22 @@ test("tải video xong phát thử được và gửi đúng đường dẫn; t�
   await click("Gửi duyệt");
   await screen.findByText("Đã gửi duyệt Zottman Curl.");
   expect(sent(CREATE)).toEqual([expect.objectContaining({ videoSource: "UPLOAD", videoUrl: "exercises/v.mp4" })]);
+});
+
+test("phiên hết hạn lúc điền biểu mẫu: làm mới xong mới gửi tệp, tệp chỉ gửi một lần", async () => {
+  let expired = true;
+  backend.replies["GET /me"] = () => (expired ? problem(401, "UNAUTHENTICATED") : { status: 200, body: user() });
+  backend.replies[UPLOAD] = () =>
+    expired ? "offline" : { status: 201, body: { path: "exercises/a.png", url: "/api/files/exercises/a.png" } };
+  await openForm();
+  const signIn = backend.replies["POST /auth/refresh"]!;
+  backend.replies["POST /auth/refresh"] = (call) => {
+    expired = false;
+    return signIn(call);
+  };
+  choose("Ảnh minh họa", "image/png");
+  expect(await screen.findByRole("button", { name: "Bỏ ảnh minh họa" })).toBeDefined();
+  expect(backend.count(UPLOAD)).toBe(1);
 });
 
 test("ảnh đang tải thì chưa lưu được, tải hỏng thì báo ở ô ảnh", async () => {

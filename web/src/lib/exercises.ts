@@ -148,7 +148,12 @@ export function checkMedia(kind: MediaKind, { type, size }: Pick<File, "type" | 
     : null;
 }
 
+/**
+ * Hỏi `/me` trước để phiên hết hạn được làm mới ngay. Gửi thẳng tệp lớn thì Next.js ngắt kết nối khi backend từ chối giữa
+ * chừng, trình duyệt không đọc được 401 nên không biết phải làm mới.
+ */
 export async function uploadMedia(file: File, signal: AbortSignal): Promise<StoredFile> {
+  await getApi().request("get", "/me", { signal });
   const body = new FormData();
   body.append("file", file);
   return getApi().request("post", "/exercise-media", { body, signal });

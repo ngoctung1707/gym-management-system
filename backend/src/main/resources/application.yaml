@@ -37,7 +37,7 @@ server:
   port: 8080
   tomcat:
     # Đọc bỏ phần còn lại của yêu cầu bị từ chối, để người gửi nhận được mã lỗi thay vì bị ngắt kết nối. Phải lớn hơn một
-    # video bài tập: tải lên lúc access token vừa hết hạn thì web cần đọc được 401 để làm mới phiên rồi gửi lại.
+    # video bài tập. Chỉ đúng khi gọi thẳng backend: Next.js vẫn ngắt, nên web làm mới phiên trước khi gửi tệp.
     max-swallow-size: 110MB
 
 gym:

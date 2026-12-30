@@ -96,6 +96,7 @@ function ExerciseList<Item>({
   if (list.data.items.length === 0 && page === 0) {
     return <EmptyState icon={BicepsFlexed} {...empty} />;
   }
+  // Khung cuộn cần `relative`: chữ `sr-only` trong bảng định vị tuyệt đối, thoát ra ngoài sẽ kéo rộng cả trang ở màn hẹp.
   const cell = "px-4 py-3 align-top";
   const headings = ["Bài tập", "Cơ chính", "Thiết bị", "Độ khó", ...columns.map(({ heading }) => heading)];
   return (
@@ -105,7 +106,7 @@ function ExerciseList<Item>({
         aria-label="Danh sách bài tập"
         aria-busy={list.isPlaceholderData}
         tabIndex={0}
-        className="overflow-x-auto rounded-lg border border-border-default bg-bg-surface shadow-elevation-1"
+        className="relative overflow-x-auto rounded-lg border border-border-default bg-bg-surface shadow-elevation-1"
       >
         <table className="w-full min-w-220 text-left">
           <thead className="bg-bg-surface-muted type-body-m-strong text-text-secondary">
@@ -137,7 +138,7 @@ function ExerciseList<Item>({
                       {column.cell(item)}
                     </td>
                   ))}
-                  <td className={cn(cell, "text-right whitespace-nowrap")}>
+                  <td className="px-4 py-3 text-right align-middle whitespace-nowrap">
                     <Button variant="ghost" aria-label={`Xem ${summary.name}`} onClick={() => onView(item)}>
                       Xem
                     </Button>

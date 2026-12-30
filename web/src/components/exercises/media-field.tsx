@@ -1,9 +1,10 @@
 "use client";
 
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { TriangleAlert, Upload } from "lucide-react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { describeError } from "@/lib/api";
+import { cn } from "@/lib/cn";
 import { checkMedia, media, type MediaKind, type StoredFile, uploadMedia } from "@/lib/exercises";
 
 /** Chọn tệp là gửi ngay, để người đăng xem lại được trước khi lưu bài. */
@@ -28,6 +29,7 @@ export function MediaField({
   onUploading: (uploading: boolean) => void;
   preview: (file: StoredFile) => ReactNode;
 }) {
+  const noteId = useId();
   const [failure, setFailure] = useState<string | null>(null);
   const [uploading, setUploading] = useState<string | null>(null);
   const running = useRef<AbortController | null>(null);
@@ -75,29 +77,56 @@ export function MediaField({
     }
   }
 
+  const problem = failure ?? error;
   return (
     <div className="flex flex-col gap-3">
-      <TextField
-        type="file"
-        name={name}
-        label={value ? `Đổi ${label.toLowerCase()}` : label}
-        accept={media[kind].types.join(",")}
-        helper={helper}
-        error={failure ?? error}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) {
-            void upload(file);
-          }
-        }}
-      />
-      <p role="status" className="text-text-secondary empty:hidden">
+      <div className="flex flex-col gap-1.5">
+        <p className="type-body-m-strong">{label}</p>
+        {/* Ô chọn tệp của trình duyệt hiện chữ theo ngôn ngữ của máy, nên ẩn đi và dùng nhãn làm nút. */}
+        <label
+          className={cn(
+            buttonVariants({ variant: "secondary" }),
+            "self-start has-focus-visible:shadow-focus-ring",
+            problem && "border-border-error",
+          )}
+        >
+          <Upload aria-hidden className="size-5" />
+          {value ? "Đổi" : "Chọn"} {label.toLowerCase()}
+          <input
+            type="file"
+            name={name}
+            className="sr-only"
+            accept={media[kind].types.join(",")}
+            aria-invalid={problem ? true : undefined}
+            aria-describedby={noteId}
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              // Để chọn lại đúng tệp vừa rồi vẫn được tính là một lần chọn.
+              event.target.value = "";
+              if (file) {
+                void upload(file);
+              }
+            }}
+          />
+        </label>
+        <p
+          id={noteId}
+          className={cn(
+            "flex items-start gap-1.5 type-caption",
+            problem ? "text-status-expired-fg" : "text-text-tertiary",
+          )}
+        >
+          {problem && <TriangleAlert aria-hidden className="size-3.5 shrink-0 translate-y-px" />}
+          {problem ?? helper}
+        </p>
+      </div>
+      <p role="status" className="break-words text-text-secondary empty:hidden">
         {uploading && `Đang tải lên ${uploading}…`}
       </p>
       {value && (
         <>
           {preview(value)}
-          <Button variant="secondary" className="self-start" onClick={() => onChange(null)}>
+          <Button variant="ghost" className="self-start" onClick={() => onChange(null)}>
             Bỏ {label.toLowerCase()}
           </Button>
         </>
