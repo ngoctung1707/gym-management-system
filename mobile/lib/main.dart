@@ -9,6 +9,7 @@ import 'core/router/app_router.dart';
 import 'core/router/redirect.dart';
 import 'core/session/session_providers.dart';
 import 'core/theme/app_theme.dart';
+import 'features/check_in/face_camera.dart';
 import 'features/payment/last_payment_store.dart';
 import 'features/payment/payment_providers.dart';
 
@@ -31,11 +32,13 @@ class GymApp extends StatefulWidget {
     required this.client,
     this.lastPayment = const SecureLastPaymentStore(),
     this.openPage = openInBrowser,
+    this.faceCamera = DeviceFaceCamera.new,
   });
 
   final ApiClient client;
   final LastPaymentStore lastPayment;
   final PageOpener openPage;
+  final FaceCamera Function() faceCamera;
 
   @override
   State<GymApp> createState() => _GymAppState();
@@ -98,6 +101,7 @@ class _GymAppState extends State<GymApp> {
       lastPaymentStoreProvider.overrideWithValue(widget.lastPayment),
       pageOpenerProvider.overrideWithValue(widget.openPage),
       firstLocationProvider.overrideWithValue(_firstLocation),
+      faceCameraProvider.overrideWithValue(widget.faceCamera),
     ],
     child: const _App(),
   );

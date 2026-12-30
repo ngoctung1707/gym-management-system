@@ -50,6 +50,7 @@ const text = {
 const graphics = {
   'icon/default': ['bg/surface', 'bg/canvas'],
   'icon/brand': ['brand/subtle'],
+  'icon/inverse': ['bg/structure'],
   'border/input': ['bg/surface', 'bg/canvas'],
   'border/focus': ['bg/surface', 'bg/canvas'],
   'border/error': ['bg/surface', 'bg/canvas'],

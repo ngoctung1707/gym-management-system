@@ -79,7 +79,8 @@ class FakeBackend implements HttpClientAdapter {
         '',
       ),
       headers: options.headers,
-      body: utf8.decode(bytes),
+      // Yêu cầu có ảnh không phải là chữ.
+      body: utf8.decode(bytes, allowMalformed: true),
     );
     calls.add(call);
     final auth = call.path.startsWith('/auth/');

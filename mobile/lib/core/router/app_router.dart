@@ -11,6 +11,8 @@ import '../../features/auth/presentation/terms_screen.dart';
 import '../../features/auth/presentation/use_web_screen.dart';
 import '../../features/auth/presentation/verify_email_screen.dart';
 import '../../features/auth/presentation/welcome_screen.dart';
+import '../../features/check_in/presentation/check_in_tab.dart';
+import '../../features/check_in/presentation/face_enroll_screen.dart';
 import '../../features/home/presentation/coming_soon_tab.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/member_shell.dart';
@@ -95,6 +97,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const ChangePasswordScreen(),
       ),
       GoRoute(
+        path: Routes.memberFaceEnroll,
+        builder: (_, _) => const FaceEnrollScreen(),
+      ),
+      GoRoute(
         path: Routes.memberPackages,
         builder: (_, _) => const PackagesScreen(),
       ),
@@ -133,13 +139,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               description: 'Lịch tập trong tuần của bạn sẽ hiện ở đây.',
             ),
           ),
-          _tab(
-            Routes.memberCheckIn,
-            const ComingSoonTab(
-              title: 'Check-in',
-              description: 'Hướng dẫn check-in tại phòng tập sẽ hiện ở đây.',
-            ),
-          ),
+          _tab(Routes.memberCheckIn, const CheckInTab()),
           _tab(
             Routes.memberBody,
             const ComingSoonTab(
