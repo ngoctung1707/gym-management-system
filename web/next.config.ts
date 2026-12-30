@@ -29,7 +29,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // Quy tắc cho trợ lý AI nằm ở CLAUDE.md gốc, không để Next.js tự sinh AGENTS.md.
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: {
+    agentUpgrade: false,
+    // Mặc định 10 MB: yêu cầu dài hơn bị cắt mà không báo lỗi. Video bài tập tối đa 100 MB cộng phần đầu multipart.
+    proxyClientMaxBodySize: "105mb",
+  },
   // Trình duyệt chỉ gọi một tên miền nên backend không phải mở CORS, cookie phiên không đi qua tên miền khác.
   rewrites: async () => [
     { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },

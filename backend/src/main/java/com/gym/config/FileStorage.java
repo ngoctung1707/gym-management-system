@@ -10,6 +10,11 @@ import org.springframework.core.io.Resource;
  */
 public interface FileStorage {
 
+    /** Địa chỉ để hiển thị, tính từ gốc của máy chủ; {@code null} khi không có tệp. */
+    static String urlOf(String path) {
+        return path == null ? null : "/api/files/" + path;
+    }
+
     /**
      * Lưu với tên do hệ thống sinh, không dùng tên tệp của người gửi.
      *

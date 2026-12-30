@@ -42,7 +42,9 @@ export function useFormSubmit<Field extends string>(names: readonly Field[]) {
     setSubmitting(false);
     const firstInvalid = names.find((name) => next.fields[name]);
     if (firstInvalid) {
-      const input = form.elements.namedItem(firstInvalid);
+      const found = form.elements.namedItem(firstInvalid);
+      // Nhóm ô đánh dấu có nhiều ô cùng tên.
+      const input = found instanceof RadioNodeList ? found[0] : found;
       if (input instanceof HTMLElement) {
         input.focus();
       }

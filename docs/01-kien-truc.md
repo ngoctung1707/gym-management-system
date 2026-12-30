@@ -153,6 +153,7 @@ together {
 [checkin] --> [membership]
 [payment] --> [membership]
 [body] --> [profile]
+[body] --> [exercise]
 [membership] --> [profile]
 [exercise] --> [identity]
 [profile] --> [identity]
@@ -189,6 +190,8 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 - `Me` do `identity` trả, nhưng hồ sơ nằm ở `profile`: `identity` khai báo `MemberProfiles`, `TrainerProfiles`, `profile` cài đặt. Các lớp cài đặt không gọi `IdentityApi`.
 - Gợi ý PT cần mục tiêu và ngày rảnh của hội viên: `appointment` khai báo `TrainingAvailability`, `plan` cài đặt (T1-09). Chưa có lớp cài đặt thì coi như hội viên chưa khai.
 - Đánh giá thể trạng cần tên mục tiêu gợi ý, và khi mức va đập đổi thì phải có đề xuất kế hoạch mới (BR-31), nhưng `body` không được phụ thuộc `plan`. `body` khai báo `GoalCatalog` và `ImpactChangeHandler`, `plan` cài đặt. `ImpactChangeHandler` được gọi trong cùng transaction lưu chỉ số vì phản hồi cần `proposalCreated`; lớp cài đặt có ở T2-08, trước đó luôn là `false`.
+
+- Mức va đập (`ImpactLevel`), trình độ (`Level`), vùng cơ thể (`BodyRegion`) thuộc `exercise`; `body` dùng `ImpactLevel` khi tính mức va đập tối đa nên phụ thuộc `exercise`.
 
 **Sự kiện giữa các module**
 
@@ -473,6 +476,7 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 - **Độ tuổi:** backend tính tuổi từ ngày sinh. Tài khoản `NO_LOGIN` không cấp token, không vào được luồng AI (BR-49, 50).
 - **Khuôn mặt:** phải có `ConsentRecord` loại `BIOMETRIC` trước khi lưu. Rút đồng ý thì xóa cứng `face_data` ngay trong transaction. Không API nào trả vector ra ngoài.
 - **Ảnh khuôn mặt không chạm đĩa:** ngưỡng ghi tạm của multipart bằng cỡ tệp tối đa (8 MB) nên ảnh được nhận luôn nằm trong bộ nhớ, có kiểm thử. Trên điện thoại, thư viện camera ghi ảnh ra bộ nhớ đệm của ứng dụng: đọc xong xóa ngay, ứng dụng dọn lại mỗi lần mở. Khi không nhận ra, log chỉ có con số độ tương đồng.
+- **Video bài tập đi đường riêng:** `/api/exercise-media` do một `DispatcherServlet` thứ hai nhận, tối đa 100 MB và ghi tạm ra đĩa; giới hạn 8 MB của mọi đường khác giữ nguyên. Bộ lọc bảo mật vẫn chạy trước nên người không có quyền bị chặn trước khi tệp được ghi. Next.js cắt phần chuyển tiếp ở 10 MB nếu không đặt `experimental.proxyClientMaxBodySize`.
 - **Một khuôn mặt, một tài khoản:** ảnh khớp với người khác thì từ chối `FACE_ALREADY_REGISTERED` và ghi `audit_log`.
 - **Chưa chống giả mạo:** `spoofScore` luôn `null`, nên giơ ảnh hội viên trước Kiosk vẫn check-in được, và ai có ảnh của người khác cũng đăng ký được khuôn mặt đó vào tài khoản của mình nếu người kia chưa đăng ký.
 - **Trang Kiosk:** `Content-Security-Policy` của `/kiosk/**` chỉ cho nối tới chính web (`connect-src 'self'`, `img-src 'self' blob: data:`). Quy tắc gắn với tài liệu được tải, nên lối vào từ khu vực khác phải tải lại cả trang. Yêu cầu của Kiosk chỉ mang `X-Kiosk-Key`, không gửi cookie hay access token của người đăng nhập trên máy đó.

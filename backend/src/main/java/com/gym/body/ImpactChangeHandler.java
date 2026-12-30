@@ -1,5 +1,7 @@
 package com.gym.body;
 
+import com.gym.exercise.ImpactLevel;
+
 /**
  * Do module {@code plan} cài đặt (T2-08): mức va đập tối đa đổi thì đề xuất kế hoạch mới (BR-31). Chưa có bean nào thì
  * coi như không tạo đề xuất.

@@ -15,6 +15,8 @@ import '../../features/body/presentation/body_metric_form_screen.dart';
 import '../../features/body/presentation/body_tab.dart';
 import '../../features/check_in/presentation/check_in_tab.dart';
 import '../../features/check_in/presentation/face_enroll_screen.dart';
+import '../../features/exercise/presentation/exercise_detail_screen.dart';
+import '../../features/exercise/presentation/exercises_screen.dart';
 import '../../features/home/presentation/coming_soon_tab.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/home/presentation/member_shell.dart';
@@ -114,6 +116,17 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '${Routes.memberPackages}/:id',
         builder: (_, state) => switch (_idOf(state, 'id')) {
           final id? => PackageDetailScreen(packageId: id),
+          _ => const _NotFoundScreen(),
+        },
+      ),
+      GoRoute(
+        path: Routes.memberExercises,
+        builder: (_, _) => const ExercisesScreen(),
+      ),
+      GoRoute(
+        path: '${Routes.memberExercises}/:id',
+        builder: (_, state) => switch (_idOf(state, 'id')) {
+          final id? => ExerciseDetailScreen(exerciseId: id),
           _ => const _NotFoundScreen(),
         },
       ),

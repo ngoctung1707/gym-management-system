@@ -1,4 +1,4 @@
-package com.gym.body;
+package com.gym.exercise;
 
 /** Mức va đập, từ nhẹ tới mạnh. */
 public enum ImpactLevel {

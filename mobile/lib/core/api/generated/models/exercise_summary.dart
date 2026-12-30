@@ -20,6 +20,8 @@ class ExerciseSummary {
     required this.measurementType,
     required this.primaryMuscles,
     required this.equipmentNames,
+
+    /// `/api/files/…`, tính từ gốc của máy chủ
     this.imageUrl,
     required this.hasVideo,
     required this.isFavorite,
@@ -77,6 +79,7 @@ class ExerciseSummary {
 
   final List<String> equipmentNames;
 
+  /// `/api/files/…`, tính từ gốc của máy chủ
   final String? imageUrl;
 
   final bool hasVideo;

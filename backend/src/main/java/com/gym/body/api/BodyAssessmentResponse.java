@@ -1,11 +1,11 @@
 package com.gym.body.api;
 
 import com.gym.body.GoalCatalog.Goal;
-import com.gym.body.ImpactLevel;
 import com.gym.body.application.BodyAssessmentView;
 import com.gym.body.domain.BodyAssessmentFinding;
 import com.gym.body.domain.FindingBasis;
 import com.gym.body.domain.FindingType;
+import com.gym.exercise.ImpactLevel;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

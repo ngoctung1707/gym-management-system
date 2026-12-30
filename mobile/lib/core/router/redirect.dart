@@ -20,6 +20,8 @@ abstract final class Routes {
   static const memberAccount = '/member/account';
   static const memberPassword = '/member/account/password';
   static const memberPackages = '/member/packages';
+  static const memberExercises = '/member/exercises';
+  static String memberExercise(int id) => '$memberExercises/$id';
   static String memberPackage(int id) => '$memberPackages/$id';
   static String memberCheckout(int membershipId) =>
       '/member/checkout/$membershipId';

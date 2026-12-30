@@ -55,11 +55,28 @@ class AccountScreen extends ConsumerWidget {
                   padding: EdgeInsets.zero,
                   child: Material(
                     type: MaterialType.transparency,
-                    child: ListTile(
-                      leading: const Icon(Icons.lock_outline),
-                      title: const Text('Đổi mật khẩu', style: AppText.bodyL),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => context.push(Routes.memberPassword),
+                    child: Column(
+                      children: [
+                        ListTile(
+                          leading: const Icon(Icons.fitness_center),
+                          title: const Text(
+                            'Thư viện bài tập',
+                            style: AppText.bodyL,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(Routes.memberExercises),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
+                          leading: const Icon(Icons.lock_outline),
+                          title: const Text(
+                            'Đổi mật khẩu',
+                            style: AppText.bodyL,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(Routes.memberPassword),
+                        ),
+                      ],
                     ),
                   ),
                 ),

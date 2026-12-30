@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { user } from "@/test/app-harness";
-import { activeHref, adminNav, visibleNav } from "./navigation";
+import { activeHref, adminNav, trainerNav, visibleNav } from "./navigation";
 
 const labels = (permissions: string[], demo: boolean) =>
   visibleNav(adminNav, user({ permissions }), demo).map(({ label }) => label);
@@ -25,6 +25,13 @@ test("mục Huấn luyện viên cần quyền quản lý PT", () => {
 
 test("mục Check-in trực tiếp cần quyền xem nhật ký", () => {
   expect(labels(["checkin:read:any"], false)).toEqual(["Tổng quan", "Check-in trực tiếp"]);
+});
+
+test("mục Bài tập của Admin cần quyền duyệt, Trainer chỉ cần quyền đăng", () => {
+  expect(labels(["exercise:approve"], false)).toEqual(["Tổng quan", "Bài tập"]);
+  expect(labels(["exercise:create"], false)).toEqual(["Tổng quan"]);
+  const trainer = user({ role: "TRAINER", permissions: ["exercise:create"] });
+  expect(visibleNav(trainerNav, trainer, false).map(({ label }) => label)).toEqual(["Thư viện bài tập"]);
 });
 
 test("mỗi lúc chỉ một mục đang mở", () => {

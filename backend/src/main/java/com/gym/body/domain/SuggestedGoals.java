@@ -1,6 +1,6 @@
 package com.gym.body.domain;
 
-import com.gym.body.ImpactLevel;
+import com.gym.exercise.ImpactLevel;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;

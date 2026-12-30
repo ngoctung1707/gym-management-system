@@ -15,6 +15,8 @@ class ExerciseRequest {
     required this.nameVi,
     required this.instructions,
     required this.category,
+
+    /// Bắt buộc khi `category` là `STRENGTH`
     this.mechanic,
     required this.difficulty,
     required this.impactLevel,
@@ -24,11 +26,20 @@ class ExerciseRequest {
     required this.secondaryMuscleIds,
     required this.contraindications,
     required this.equipmentIds,
+
+    /// `StoredFile.path` của ảnh
     this.imagePath,
     this.videoSource,
+
+    /// `StoredFile.path` của video khi `videoSource` là `UPLOAD`, liên kết YouTube khi là `YOUTUBE`
     this.videoUrl,
+
+    /// Gửi duyệt bài nháp. Admin gửi thì bỏ qua
     required this.submit,
     required this.confirmDuplicateName,
+
+    /// `ManagedExercise.submittedAt` đang thấy. Chỉ cần khi Admin sửa bài chờ duyệt
+    this.submittedAt,
     this.additionalProperties = const {},
   });
 
@@ -72,6 +83,11 @@ class ExerciseRequest {
             : null,
         submit: json["submit"] as bool,
         confirmDuplicateName: json["confirmDuplicateName"] as bool,
+        submittedAt: json.containsKey("submittedAt")
+            ? json["submittedAt"] == null
+                  ? null
+                  : DateTime.parse(json["submittedAt"] as String).toUtc()
+            : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -86,6 +102,7 @@ class ExerciseRequest {
 
   final ExerciseCategory category;
 
+  /// Bắt buộc khi `category` là `STRENGTH`
   final Mechanic? mechanic;
 
   final Level difficulty;
@@ -104,15 +121,21 @@ class ExerciseRequest {
 
   final List<int> equipmentIds;
 
+  /// `StoredFile.path` của ảnh
   final String? imagePath;
 
   final VideoSource? videoSource;
 
+  /// `StoredFile.path` của video khi `videoSource` là `UPLOAD`, liên kết YouTube khi là `YOUTUBE`
   final String? videoUrl;
 
+  /// Gửi duyệt bài nháp. Admin gửi thì bỏ qua
   final bool submit;
 
   final bool confirmDuplicateName;
+
+  /// `ManagedExercise.submittedAt` đang thấy. Chỉ cần khi Admin sửa bài chờ duyệt
+  final DateTime? submittedAt;
 
   static const _knownKeys = <String>{
     "name",
@@ -133,6 +156,7 @@ class ExerciseRequest {
     "videoUrl",
     "submit",
     "confirmDuplicateName",
+    "submittedAt",
   };
 
   final Map<String, Object?> additionalProperties;
@@ -160,5 +184,7 @@ class ExerciseRequest {
     if (this.videoUrl != null) "videoUrl": this.videoUrl,
     "submit": this.submit,
     "confirmDuplicateName": this.confirmDuplicateName,
+    if (this.submittedAt != null)
+      "submittedAt": this.submittedAt?.toUtc().toIso8601String(),
   };
 }

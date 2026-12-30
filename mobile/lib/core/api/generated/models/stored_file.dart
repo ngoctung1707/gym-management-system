@@ -3,7 +3,10 @@
 
 class StoredFile {
   const StoredFile({
+    /// Gửi lại ở `imagePath`, hoặc `videoUrl` khi `videoSource` là `UPLOAD`
     required this.path,
+
+    /// Để hiển thị: `/api/files/` + `path`, tính từ gốc của máy chủ
     required this.url,
     this.additionalProperties = const {},
   });
@@ -17,8 +20,10 @@ class StoredFile {
     },
   );
 
+  /// Gửi lại ở `imagePath`, hoặc `videoUrl` khi `videoSource` là `UPLOAD`
   final String path;
 
+  /// Để hiển thị: `/api/files/` + `path`, tính từ gốc của máy chủ
   final String url;
 
   static const _knownKeys = <String>{"path", "url"};

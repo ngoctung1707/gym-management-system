@@ -1,4 +1,13 @@
-import { Banknote, CalendarClock, Dumbbell, LayoutDashboard, type LucideIcon, Package, ScanFace } from "lucide-react";
+import {
+  Banknote,
+  BicepsFlexed,
+  CalendarClock,
+  Dumbbell,
+  LayoutDashboard,
+  type LucideIcon,
+  Package,
+  ScanFace,
+} from "lucide-react";
 import type { Schemas } from "@/lib/api";
 
 export interface NavItem {
@@ -18,6 +27,7 @@ export const adminNav: readonly NavItem[] = [
   { href: "/admin/counter", label: "Thu tiền tại quầy", icon: Banknote, permission: "payment:counter" },
   { href: "/admin/packages", label: "Gói tập", icon: Package, permission: "package:manage" },
   { href: "/admin/trainers", label: "Huấn luyện viên", icon: Dumbbell, permission: "trainer:manage" },
+  { href: "/admin/exercises", label: "Bài tập", icon: BicepsFlexed, permission: "exercise:approve" },
   {
     href: "/admin/demo",
     label: "Bảng điều khiển demo",
@@ -27,7 +37,9 @@ export const adminNav: readonly NavItem[] = [
   },
 ];
 
-export const trainerNav: readonly NavItem[] = [];
+export const trainerNav: readonly NavItem[] = [
+  { href: "/trainer/exercises", label: "Thư viện bài tập", icon: BicepsFlexed, permission: "exercise:create" },
+];
 
 export function visibleNav(items: readonly NavItem[], user: Schemas["Me"], demoEnabled: boolean) {
   return items.filter(

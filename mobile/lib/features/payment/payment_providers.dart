@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/api/api.dart';
+import '../../core/page_opener.dart';
 import '../../core/session/session_providers.dart';
 import 'last_payment_store.dart';
 
@@ -11,19 +11,9 @@ import 'last_payment_store.dart';
 const _waitingInterval = Duration(seconds: 3);
 const _homeInterval = Duration(seconds: 10);
 
-/// Mở trang của VNPay, trả `false` khi máy không mở được.
-typedef PageOpener = Future<bool> Function(Uri page);
-
-/// Trình duyệt thật chứ không phải khung web trong ứng dụng: ứng dụng ngân hàng và trang quay về cần mở qua lại được.
-Future<bool> openInBrowser(Uri page) =>
-    launchUrl(page, mode: LaunchMode.externalApplication);
-
-/// Hai provider này được gán khi mở ứng dụng, xem `main.dart`.
+/// Được gán khi mở ứng dụng, xem `main.dart`.
 final lastPaymentStoreProvider = Provider<LastPaymentStore>(
   (ref) => throw StateError('Chưa gán lastPaymentStoreProvider'),
-);
-final pageOpenerProvider = Provider<PageOpener>(
-  (ref) => throw StateError('Chưa gán pageOpenerProvider'),
 );
 
 /// Một giao dịch, tự hỏi lại khi còn chờ kết quả hoặc khi mất mạng giữa chừng.

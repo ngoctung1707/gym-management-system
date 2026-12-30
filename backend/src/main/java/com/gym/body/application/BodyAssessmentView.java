@@ -1,8 +1,8 @@
 package com.gym.body.application;
 
 import com.gym.body.GoalCatalog.Goal;
-import com.gym.body.ImpactLevel;
 import com.gym.body.domain.BodyAssessmentFinding;
+import com.gym.exercise.ImpactLevel;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;

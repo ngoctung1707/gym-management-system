@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/api/api.dart';
+import 'core/page_opener.dart';
 import 'core/brand.dart';
 import 'core/router/app_router.dart';
 import 'core/router/redirect.dart';
