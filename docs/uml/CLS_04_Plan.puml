@@ -24,8 +24,10 @@ class WorkoutPlan {
   endDate : LocalDate
   missedStreak : int
   --
-  apply(hasTrainer, today)
-  approve(trainer)
+  submitForReview()
+  activate(start, weeks)
+  approve(reviewer, start, weeks)
+  moveTrainingDays(days, availableDays)
   reject(trainer, reason)
   archive()
 }

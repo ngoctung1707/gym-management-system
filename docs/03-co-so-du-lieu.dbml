@@ -690,7 +690,7 @@ Table "workout_plan_session" {
 
   Indexes {
     (plan_id, session_order) [unique]
-    (plan_id, day_of_week) [unique]
+    (plan_id, day_of_week) [unique, note: 'V6. DEFERRABLE INITIALLY DEFERRED, để đổi thứ của nhiều buổi trong một transaction']
   }
 }
 

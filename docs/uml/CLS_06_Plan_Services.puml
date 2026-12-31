@@ -1,9 +1,18 @@
 @startuml CLS_06_Plan_Services
 title Lớp dịch vụ – module plan
 hide empty members
+class TrainingProfileService <<Service>> {
+  save(userId, preferences)
+}
+class PlanGenerationService <<Service>> {
+  splitOptions(userId)
+  request(userId, splitId)
+}
+class PlanImpactCalculator <<Domain>> {
+  compare(current, wishes, options) : Change
+}
 class WorkoutPlanService <<Service>> {
-  requestGeneration(memberId, splitId) : PlanGeneration
-  apply(memberId, planId)
+  apply(userId, planId, disclaimerAccepted)
   approve(trainerId, planId)
   reject(trainerId, planId, reason)
 }
@@ -62,8 +71,11 @@ class GeminiAiPlanAdapter <<Adapter>>
 class RuleBasedExerciseSelector <<Domain>> {
   select(request) : ExerciseSelection
 }
-WorkoutPlanService ..> PlanGenerationWorker : sau commit
-WorkoutPlanService --> SplitSchedulingService
+PlanGenerationService ..> PlanGenerationWorker : sau commit
+PlanGenerationService --> SplitSchedulingService
+TrainingProfileService --> PlanImpactCalculator
+WorkoutPlanService --> PlanImpactCalculator
+TrainingProfileService --> WorkoutSessionService
 WorkoutPlanService --> WorkoutSessionService
 PlanGenerationWorker --> SplitSchedulingService
 PlanGenerationWorker --> CandidateFilter

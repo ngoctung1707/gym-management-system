@@ -1,6 +1,6 @@
 # Kết quả thử kết nối (T0-08)
 
-Cập nhật 28/12/2026. Cách chạy: mục "Thử kết nối VNPay, Gemini, email" trong [README.md](../README.md). File này không ghi khóa, tên miền tunnel hay địa chỉ email.
+Cập nhật 31/12/2026. Cách chạy: mục "Thử kết nối VNPay, Gemini, email" trong [README.md](../README.md). File này không ghi khóa, tên miền tunnel hay địa chỉ email.
 
 | Phần | Kết quả | Ngày giờ | Thời gian phản hồi | Ghi chú |
 |---|---|---|---|---|
@@ -11,7 +11,17 @@ Cập nhật 28/12/2026. Cách chạy: mục "Thử kết nối VNPay, Gemini, e
 | Gemini: đọc được phản hồi khi gửi header `Api-Revision: 2026-05-20` | đạt | 28/12/2026, 16:00 | như trên | Giữ header |
 | Email: gửi được và thấy trong hộp thư | đạt | 28/12/2026, 16:00 | 4.050 ms (tới khi máy chủ thư nhận) | Người dùng xác nhận đã thấy thư |
 
-Mỗi phần thử một lần, bằng `scripts/thu-ket-noi.ps1` do người dùng chạy trên laptop. Thời gian trên chỉ để tham khảo, chưa đủ để kết luận về độ ổn định.
+Bảng trên: mỗi phần thử một lần, bằng `scripts/thu-ket-noi.ps1` do người dùng chạy trên laptop. Thời gian trên chỉ để tham khảo, chưa đủ để kết luận về độ ổn định.
+
+## Gemini với dữ liệu cỡ thật (31/12/2026, 20:04)
+
+Người dùng chạy `thu-ket-noi.ps1 -Phan gemini`: 8 lần, mỗi lần gửi 18.093–27.858 ký tự.
+
+| Nhanh nhất | Giữa | Chậm nhất | Quá 20 giây | Hợp lệ ngay |
+|---|---|---|---|---|
+| 2,2 giây | 2,9 giây | 4,1 giây | 0 | 7/8 |
+
+Lần bị `PlanValidator` loại: Toàn thân 3 buổi, mới bắt đầu, 45 phút (`INVALID_TARGET` 1 lỗi, `DURATION_EXCEEDED` 2 lỗi). Mẫu mới có 8 lần ở một thời điểm, cần đo lại trước buổi trình diễn.
 
 ## Đã biết trước lần thử
 

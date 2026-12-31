@@ -121,6 +121,27 @@ Khóa chống gửi trùng (`notification.dedup_key`): mức 1 `MISS1:{sessionId
 
 Sinh lịch tuần (`generateWeek`) chạy 00:15 thứ Hai và ngay khi kế hoạch được áp dụng, bỏ các ngày trước `startDate` và sau `endDate`. Chạy lại không tạo trùng nhờ `ux_session_generated`. Phần tính toán nằm ở `WeekScheduleGenerator`, cũng nhận `nextMonday` như mục 4.
 
+- Chỉ sinh từ hôm nay trở đi. Tuần đã sinh thì không làm gì.
+- Bỏ buổi rơi vào ngày không còn trong `availableDays` hiện tại: hội viên vừa bỏ ngày đó mà chưa tạo kế hoạch mới (BR-25).
+- Bỏ buổi ở ngày đầu tiên được sinh khi trùng nhóm cơ với buổi liền trước còn `PLANNED` hoặc đã `ATTENDED`, ví dụ buổi hôm nay của kế hoạch cũ (BR-22).
+- Buổi bị bỏ không được tạo ra, nên không tính là lỡ.
+- `original_date` tính theo thứ của buổi mẫu. Buổi thay thế vì vậy mang ngày gốc của buổi bị lỡ, không phải ngày đã lùi.
+
+### 5.1. Hồ sơ tập đổi khi đang có kế hoạch – `PlanImpactCalculator` (BR-25)
+
+Xét theo thứ tự, dừng ở dòng đầu tiên đúng:
+
+| `planImpact` | Khi |
+|---|---|
+| `NONE` | Không có kế hoạch `ACTIVE` |
+| `NEW_PLAN_NEEDED` | Đổi mục tiêu hoặc trình độ; có buổi dài hơn thời lượng mới; có bài chống chỉ định với vùng chấn thương mới |
+| `NONE` | Ngày rảnh giống ảnh chụp `available_days` của kế hoạch |
+| `NEW_PLAN_NEEDED` | Chạy lại mục 3 (kèm BR-56) với ngày mới: số buổi `N*` khác, hoặc kiểu lịch hiện tại không còn trong danh sách |
+| `DAYS_CHANGED_NEXT_WEEK` | Dãy ngày xếp được khác. Đổi `day_of_week` của buổi mẫu và ảnh chụp; tuần này giữ nguyên, tuần sau đã sinh thì sinh lại |
+| `NONE` | Dãy ngày không đổi. Cập nhật ảnh chụp |
+
+Khi áp dụng bản nháp cũng so bằng hàm này: khác `NONE`, hoặc có bài nay chống chỉ định, vượt mức va đập, đã ẩn hay thiếu thiết bị, hoặc nháp quá `plan.draft_ttl_hours`, thì trả `PLAN_OUTDATED`.
+
 ## 6. Đánh giá thể trạng – `BodyAssessmentService`
 
 Phụ lục I.2, BR-27, 28, 33. Phần phân đoạn đã bỏ.
@@ -201,7 +222,7 @@ Chỉ dẫn hệ thống:
 
 > Bạn chọn bài tập cho các buổi tập đã có lịch sẵn. Chỉ dùng `id` có trong `candidates` của đúng buổi đó. Mỗi buổi 3–10 bài, không trùng bài trong buổi; hạn chế lặp bài giữa các buổi. Bài `measurement = REPS` trả `repMin`, `repMax`; bài `DURATION` trả `durationSeconds`. Ưu tiên bài có nhóm cơ trong `focusMuscles` và xếp sớm trong buổi, bài phức hợp trước bài đơn khớp. Thời lượng một buổi = 5 phút + tổng của [1 phút + số hiệp × (thời gian thực hiện + nghỉ)], thời gian thực hiện = 4 giây × repMax, nhân đôi nếu `perSide`; không vượt `maxSessionMinutes`. Chỉ trả JSON.
 
-Lần gọi lại kèm danh sách mã lỗi của lần trước, ví dụ `DURATION_EXCEEDED` ở buổi 2.
+Lần gọi lại kèm danh sách mã lỗi của lần trước, ví dụ `DURATION_EXCEEDED` ở buổi 2, trong trường `previousErrors`: mỗi phần tử có `code` và, nếu có, `session`, `exerciseId`, `muscle`.
 
 ### 7.4. Kiểm tra đầu ra – `PlanValidator`
 

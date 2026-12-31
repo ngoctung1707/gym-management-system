@@ -336,8 +336,10 @@ class WorkoutPlan {
   endDate : LocalDate
   missedStreak : int
   --
-  apply(hasTrainer, today)
-  approve(trainer)
+  submitForReview()
+  activate(start, weeks)
+  approve(reviewer, start, weeks)
+  moveTrainingDays(days, availableDays)
   reject(trainer, reason)
   archive()
 }
@@ -463,7 +465,7 @@ Member "1" -- "*" WeeklyStreak
 @enduml
 ```
 
-Hai tầng cần phân biệt khi hiện thực: `WorkoutPlanSession` và `WorkoutPlanExercise` là **mẫu một tuần**, không đổi trong suốt chu kỳ; `WorkoutSession` và `WorkoutSessionExercise` là **buổi thật của từng tuần**, chịu lùi lịch, đổi bài, gắn lịch PT.
+Hai tầng cần phân biệt khi hiện thực: `WorkoutPlanSession` và `WorkoutPlanExercise` là **mẫu một tuần**, chỉ đổi `dayOfWeek` khi hội viên đổi ngày rảnh mà kiểu lịch và số buổi vẫn như cũ (BR-25), áp dụng từ tuần sau; `WorkoutSession` và `WorkoutSessionExercise` là **buổi thật của từng tuần**, chịu lùi lịch, đổi bài, gắn lịch PT.
 
 ### 3.5. Phân công PT, lịch hẹn, nhắn tin, thông báo (Hình 2.5)
 
@@ -563,9 +565,18 @@ Bốn quan hệ nhiều–nhiều không có lớp riêng, ánh xạ bằng bả
 @startuml CLS_06_Plan_Services
 title Lớp dịch vụ – module plan
 hide empty members
+class TrainingProfileService <<Service>> {
+  save(userId, preferences)
+}
+class PlanGenerationService <<Service>> {
+  splitOptions(userId)
+  request(userId, splitId)
+}
+class PlanImpactCalculator <<Domain>> {
+  compare(current, wishes, options) : Change
+}
 class WorkoutPlanService <<Service>> {
-  requestGeneration(memberId, splitId) : PlanGeneration
-  apply(memberId, planId)
+  apply(userId, planId, disclaimerAccepted)
   approve(trainerId, planId)
   reject(trainerId, planId, reason)
 }
@@ -624,8 +635,11 @@ class GeminiAiPlanAdapter <<Adapter>>
 class RuleBasedExerciseSelector <<Domain>> {
   select(request) : ExerciseSelection
 }
-WorkoutPlanService ..> PlanGenerationWorker : sau commit
-WorkoutPlanService --> SplitSchedulingService
+PlanGenerationService ..> PlanGenerationWorker : sau commit
+PlanGenerationService --> SplitSchedulingService
+TrainingProfileService --> PlanImpactCalculator
+WorkoutPlanService --> PlanImpactCalculator
+TrainingProfileService --> WorkoutSessionService
 WorkoutPlanService --> WorkoutSessionService
 PlanGenerationWorker --> SplitSchedulingService
 PlanGenerationWorker --> CandidateFilter
@@ -652,7 +666,7 @@ Các lớp nhãn «Domain» là Java thuần, phải có kiểm thử đơn vị
 
 | Lớp Control trong phân tích | Lớp thiết kế | Thay đổi |
 |---|---|---|
-| `WorkoutPlanService` | `WorkoutPlanService` + `PlanGenerationWorker` | Tách phần chạy nền |
+| `WorkoutPlanService` | `PlanGenerationService` + `PlanGenerationWorker` + `WorkoutPlanService` | Tách phần gửi yêu cầu và phần chạy nền khỏi việc xem, áp dụng, duyệt |
 | `SplitSchedulingService` | `SplitSchedulingService` | Giữ nguyên |
 | `BodyAssessmentService` | `BodyAssessmentService` | Giữ nguyên |
 | `PlanValidator` | `PlanValidator` + `SessionDurationEstimator` | Tách phần tính thời lượng để màn soạn kế hoạch của PT dùng chung |

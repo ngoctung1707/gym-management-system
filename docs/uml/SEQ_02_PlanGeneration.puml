@@ -3,18 +3,19 @@ title UC-PLAN-03 Tạo kế hoạch tập (mức thiết kế, chạy nền)
 autonumber
 boundary "Mobile App" as A
 control "WorkoutPlan\nController" as C
-control "WorkoutPlanService" as S
+control "PlanGeneration\nService" as S
 control "SplitScheduling\nService" as SS
 control "PlanGeneration\nWorker" as W
 control "AiPlanPort\n(Gemini)" as G
 control "RuleBased\nExerciseSelector" as R
 control "PlanValidator" as V
+control "WorkoutPlan\nService" as P
 database "PostgreSQL" as DB
 A -> C : GET /me/workout-plans/split-options
 C -> SS : determineSplitOptions(profile)
 SS --> A : Danh sách kiểu lịch đạt N*
 A -> C : POST /me/workout-plans/generations {splitId}
-C -> S : requestGeneration(memberId, splitId)
+C -> S : request(userId, splitId)
 S -> DB : INSERT plan_generation (QUEUED)
 S --> A : 202 {generationId}
 S ->> W : Sau khi commit
@@ -37,6 +38,6 @@ loop Mỗi 2 giây
   A -> C : GET /me/plan-generations/{id}
 end
 A -> C : POST /me/workout-plans/{id}/apply
-C -> S : apply(planId)
-S --> A : ACTIVE hoặc PENDING_REVIEW (có PT)
+C -> P : apply(userId, planId)
+P --> A : ACTIVE hoặc PENDING_REVIEW (có PT)
 @enduml
