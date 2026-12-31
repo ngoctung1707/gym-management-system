@@ -19,6 +19,8 @@ public interface ExerciseRepository extends Repository<Exercise, Long> {
     /** Không theo thứ tự nào. */
     List<Exercise> findByIdIn(Collection<Long> ids);
 
+    List<Exercise> findByStatus(ExerciseStatus status);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from Exercise e where e.id = :id")
     Optional<Exercise> lockById(Long id);

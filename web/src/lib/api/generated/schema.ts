@@ -3613,8 +3613,14 @@ export interface components {
             startDate?: string | null;
             /** Format: date */
             endDate?: string | null;
+            /** @description Từ 1. Rỗng khi kế hoạch chưa tới ngày bắt đầu, đã xong hoặc không đang áp dụng */
             currentWeek?: number | null;
             totalWeeks: number;
+            /**
+             * Format: date
+             * @description Buổi sắp tới gần nhất, tính cả hôm nay; ngay sau khi áp dụng thì là buổi đầu tiên. Rỗng khi kế hoạch không đang áp dụng
+             */
+            nextSessionDate?: string | null;
             /** Format: date-time */
             reviewedAt?: string | null;
             reviewerName?: string | null;
@@ -6681,6 +6687,8 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
+            /** @description Mã lỗi: NOT_FOUND khi chưa khai hồ sơ */
+            404: components["responses"]["Problem"];
         };
     };
     saveTrainingProfile: {
@@ -6769,7 +6777,7 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
-            /** @description Mã lỗi: GENERATION_IN_PROGRESS */
+            /** @description Mã lỗi: GENERATION_IN_PROGRESS, kèm meta.generationId là yêu cầu đang chạy */
             409: components["responses"]["Problem"];
             /** @description Mã lỗi: MEMBERSHIP_REQUIRED, BODY_METRIC_REQUIRED, TRAINING_PROFILE_REQUIRED, GOAL_REQUIRES_TRAINER, SPLIT_NOT_ELIGIBLE */
             422: components["responses"]["Problem"];
@@ -6891,7 +6899,7 @@ export interface operations {
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: NOT_FOUND */
             404: components["responses"]["Problem"];
-            /** @description Mã lỗi: PLAN_NOT_DRAFT, REVIEW_IN_PROGRESS */
+            /** @description Mã lỗi: PLAN_NOT_DRAFT, REVIEW_IN_PROGRESS, PLAN_OUTDATED */
             409: components["responses"]["Problem"];
             /** @description Mã lỗi: DISCLAIMER_REQUIRED, MEMBERSHIP_REQUIRED */
             422: components["responses"]["Problem"];

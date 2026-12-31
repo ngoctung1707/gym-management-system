@@ -1,5 +1,6 @@
 package com.gym.body.application;
 
+import com.gym.body.AssessmentInfo;
 import com.gym.body.BodyApi;
 import com.gym.body.BodyMeasurement;
 import com.gym.body.GoalCatalog;
@@ -13,6 +14,7 @@ import com.gym.body.domain.BodyAssessmentService;
 import com.gym.body.domain.BodyMetric;
 import com.gym.body.domain.BodyMetricRepository;
 import com.gym.body.domain.FindingBasis;
+import com.gym.body.domain.FindingType;
 import com.gym.body.domain.MetricSource;
 import com.gym.body.domain.SuggestedGoals;
 import com.gym.config.BusinessException;
@@ -24,7 +26,13 @@ import com.gym.profile.ProfileApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -99,6 +107,40 @@ public class BodyMetricService implements BodyApi {
     @Transactional(readOnly = true)
     public boolean hasMetrics(long memberId) {
         return metrics.existsByMemberId(memberId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<AssessmentInfo> currentAssessment(long memberId) {
+        return assessments.findFirstByMemberIdOrderByIdDesc(memberId).map(this::infoOf);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<AssessmentInfo> findAssessment(long assessmentId) {
+        return assessments.findById(assessmentId).map(this::infoOf);
+    }
+
+    private AssessmentInfo infoOf(BodyAssessment assessment) {
+        Instant measuredAt = assessment
+                .newestSeen(metrics.findByMemberIdOrderByMeasuredAtDesc(assessment.memberId())).measuredAt();
+        long age = ChronoUnit.DAYS.between(measuredAt.atZone(clock.getZone()).toLocalDate(), calendar.today());
+        Map<String, String> suggested = new HashMap<>();
+        SuggestedGoals.withReasons(assessment.maxImpactLevel(), assessment.findings())
+                .forEach((goal, findings) -> suggested.put(goal, reasonOf(findings)));
+        return new AssessmentInfo(assessment.id(), assessment.maxImpactLevel(), measuredAt,
+                age > settings.getInt(SettingKey.BODY_METRIC_VALID_DAYS), suggested);
+    }
+
+    private static String reasonOf(Collection<FindingType> findings) {
+        return findings.stream()
+                .map(finding -> switch (finding) {
+                    case HIGH_BMI -> "BMI cao";
+                    case HIGH_BODY_FAT -> "tỉ lệ mỡ cao";
+                    case HIGH_VISCERAL_FAT -> "mỡ nội tạng cao";
+                    case LOW_MUSCLE_MASS -> "khối cơ dưới mức chuẩn";
+                })
+                .collect(Collectors.joining(", ", "Gợi ý vì ", ""));
     }
 
     @Override

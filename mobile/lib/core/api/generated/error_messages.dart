@@ -60,6 +60,7 @@ const Map<String, String> errorMessages = {
   "GENERATION_IN_PROGRESS": "Đang tạo kế hoạch, vui lòng đợi",
   "DISCLAIMER_REQUIRED": "Hãy đọc và xác nhận lưu ý an toàn",
   "PLAN_NOT_DRAFT": "Kế hoạch này không còn ở trạng thái nháp",
+  "PLAN_OUTDATED": "Hồ sơ đã thay đổi hoặc bản nháp đã cũ, hãy tạo lại kế hoạch",
   "REVIEW_IN_PROGRESS": "Bạn đang có kế hoạch chờ huấn luyện viên duyệt",
   "PROPOSAL_CLOSED": "Đề xuất đã được trả lời hoặc hết hạn",
   "CHECKPOINT_NOT_OPEN": "Checkpoint chưa mở hoặc đã hoàn tất",

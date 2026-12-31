@@ -38,6 +38,23 @@ public final class CandidateFilter {
                 .toList();
     }
 
+    /**
+     * Bỏ kiểu lịch có buổi dưới 3 bài ứng viên, rồi đặt lại kiểu đề xuất (BR-56). Không kiểu nào đủ bài thì giữ nguyên:
+     * bước chọn bài sẽ báo {@code NOT_ENOUGH_EXERCISES}.
+     */
+    public SplitOptions keepUsable(SplitOptions options, Level level, Collection<ExerciseFacts> exercises) {
+        List<SplitOption> usable = options.options().stream()
+                .filter(option -> option.sessions().stream().allMatch(session ->
+                        forSession(session.template(), level, exercises).size() >= PlanValidator.MIN_EXERCISES))
+                .toList();
+        if (usable.isEmpty()) {
+            return options;
+        }
+        return new SplitOptions(options.requiresTrainer(), options.sessionCount(), usable.stream()
+                .map(option -> new SplitOption(option.split(), option == usable.getFirst(), option.sessions()))
+                .toList());
+    }
+
     private static boolean fitsCategory(ExerciseCategory session, ExerciseCategory exercise) {
         return switch (session) {
             case STRENGTH, CARDIO -> exercise == session || exercise == ExerciseCategory.HYBRID;

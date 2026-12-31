@@ -1612,6 +1612,7 @@ paths:
               schema: {$ref: '#/components/schemas/TrainingProfile'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
+        '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND khi chưa khai hồ sơ'}
     put:
       tags: [Hồ sơ tập và kế hoạch]
       operationId: saveTrainingProfile
@@ -1673,7 +1674,7 @@ paths:
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
-        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: GENERATION_IN_PROGRESS'}
+        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: GENERATION_IN_PROGRESS, kèm meta.generationId là yêu cầu đang chạy'}
         '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: MEMBERSHIP_REQUIRED, BODY_METRIC_REQUIRED, TRAINING_PROFILE_REQUIRED, GOAL_REQUIRES_TRAINER,
             SPLIT_NOT_ELIGIBLE'}
         '429': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: RATE_LIMITED'}
@@ -1772,7 +1773,7 @@ paths:
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
-        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PLAN_NOT_DRAFT, REVIEW_IN_PROGRESS'}
+        '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PLAN_NOT_DRAFT, REVIEW_IN_PROGRESS, PLAN_OUTDATED'}
         '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: DISCLAIMER_REQUIRED, MEMBERSHIP_REQUIRED'}
   /me/schedule:
     get:
@@ -5664,6 +5665,7 @@ components:
           items: {type: integer, format: int64}
         note:
           type: [string, 'null']
+          maxLength: 500
     TrainingProfile:
       type: object
       required: [goal, level, availableDays, maxSessionMinutes, injuredRegions, focusMuscleGroups, updatedAt, planImpact]
@@ -5765,7 +5767,12 @@ components:
           format: date
         currentWeek:
           type: [integer, 'null']
+          description: Từ 1. Rỗng khi kế hoạch chưa tới ngày bắt đầu, đã xong hoặc không đang áp dụng
         totalWeeks: {type: integer}
+        nextSessionDate:
+          type: [string, 'null']
+          format: date
+          description: Buổi sắp tới gần nhất, tính cả hôm nay; ngay sau khi áp dụng thì là buổi đầu tiên. Rỗng khi kế hoạch không đang áp dụng
         reviewedAt:
           type: [string, 'null']
           format: date-time
@@ -7471,6 +7478,7 @@ x-error-codes:
   GENERATION_IN_PROGRESS: {status: 409, message: 'Đang tạo kế hoạch, vui lòng đợi'}
   DISCLAIMER_REQUIRED: {status: 422, message: Hãy đọc và xác nhận lưu ý an toàn}
   PLAN_NOT_DRAFT: {status: 409, message: Kế hoạch này không còn ở trạng thái nháp}
+  PLAN_OUTDATED: {status: 409, message: 'Hồ sơ đã thay đổi hoặc bản nháp đã cũ, hãy tạo lại kế hoạch'}
   REVIEW_IN_PROGRESS: {status: 409, message: Bạn đang có kế hoạch chờ huấn luyện viên duyệt}
   PROPOSAL_CLOSED: {status: 409, message: Đề xuất đã được trả lời hoặc hết hạn}
   CHECKPOINT_NOT_OPEN: {status: 409, message: Checkpoint chưa mở hoặc đã hoàn tất}

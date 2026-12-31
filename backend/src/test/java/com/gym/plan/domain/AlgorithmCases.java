@@ -30,10 +30,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Đọc ca kiểm thử, danh mục bài tập (JSON) và danh mục kiểu lịch từ chính {@code V3__seed_catalog.sql}. */
-final class AlgorithmCases {
+public final class AlgorithmCases {
 
     static final JsonMapper JSON = JsonMapper.builder().build();
-    static final Map<Level, Integer> MAX_SESSIONS =
+    public static final Map<Level, Integer> MAX_SESSIONS =
             Map.of(Level.BEGINNER, 4, Level.INTERMEDIATE, 5, Level.ADVANCED, 6);
 
     private static final Path CASES = Path.of("src/test/resources/ca-kiem-thu");
@@ -54,7 +54,7 @@ final class AlgorithmCases {
         return stream(EXERCISES).map(AlgorithmCases::exercise).toList();
     }
 
-    static Map<Long, ExerciseFacts> exercisesById() {
+    public static Map<Long, ExerciseFacts> exercisesById() {
         return exercises().stream().collect(Collectors.toMap(ExerciseFacts::id, Function.identity()));
     }
 
@@ -70,7 +70,7 @@ final class AlgorithmCases {
                 .get("id").asLong();
     }
 
-    static String nameOf(long id) {
+    public static String nameOf(long id) {
         return stream(EXERCISES).filter(node -> node.get("id").asLong() == id)
                 .findFirst().orElseThrow().get("name").asString();
     }
@@ -104,7 +104,7 @@ final class AlgorithmCases {
     }
 
     /** Danh mục khởi tạo. Biểu thức không khớp đủ dòng thì hỏng ngay, không âm thầm thiếu. */
-    static SplitCatalog seedCatalog() {
+    public static SplitCatalog seedCatalog() {
         Map<String, List<SplitCatalog.Template>> templates = new LinkedHashMap<>();
         Map<String, Set<String>> muscles = rows("\\('(\\w+)', (\\d), '\\{([A-Z,]+)}'\\)")
                 .collect(Collectors.toMap(row -> row.group(1) + row.group(2),
@@ -139,6 +139,12 @@ final class AlgorithmCases {
         assertThat(templates.values().stream().mapToInt(List::size).sum()).isEqualTo(23);
         assertThat(priorities.values().stream().mapToInt(Map::size).sum()).isEqualTo(20);
         return new SplitCatalog(goals, splits);
+    }
+
+    /** Tên tiếng Việt của buổi mẫu; mã trùng ở hai kiểu lịch thì cùng tên. */
+    public static String templateNameOf(String code) {
+        return rows("\\('\\w+', \\d, '" + code + "', '([^']*)', '(?:STRENGTH|CARDIO|HYBRID|RECOVERY)'\\)")
+                .findFirst().orElseThrow(() -> new AssertionError("Không có buổi mẫu " + code)).group(1);
     }
 
     static Set<String> seedMuscleGroups() {

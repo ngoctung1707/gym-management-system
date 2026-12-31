@@ -5,5 +5,11 @@ package com.gym.profile;
  * @param active tài khoản không bị khóa
  */
 public record TrainerInfo(
-        long trainerId, String fullName, String specialties, int maxMembers, boolean isPublic, boolean active) {
+        long trainerId,
+        long userId,
+        String fullName,
+        String specialties,
+        int maxMembers,
+        boolean isPublic,
+        boolean active) {
 }
