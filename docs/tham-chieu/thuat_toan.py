@@ -101,15 +101,18 @@ def validate_catalog(catalog):
 
 
 # --------------------------------------------------- 2. WeekShiftCalculator
-def violates_recovery(sessions):
-    """BR-22 trong phạm vi một tuần, xét các buổi thật sự diễn ra."""
+def violates_recovery(sessions, next_monday=()):
+    """BR-22, xét các buổi thật sự diễn ra trong tuần và nhóm cơ của buổi thứ Hai tuần sau (rỗng: không có buổi)."""
     s = sorted((x for x in sessions if x["status"] in ("PLANNED", "ATTENDED")), key=lambda x: x["date"])
+    if any(x["date"].isoweekday() == 7 and set(x["muscles"]) & set(next_monday) for x in s):
+        return True
     return any((b["date"] - a["date"]).days == 1 and set(a["muscles"]) & set(b["muscles"]) for a, b in zip(s, s[1:]))
 
 
-def shift_week(sessions, missed_id, closures, reason):
+def shift_week(sessions, missed_id, closures, reason, next_monday=()):
     """BR-12 → 15, BR-40. reason: MISSED_SHIFT | HOLIDAY.
     sessions: [{id, date, type, status, muscles}] của đúng một tuần.
+    next_monday: nhóm cơ của buổi thứ Hai tuần sau, rỗng khi không có buổi, phòng nghỉ hoặc hết kế hoạch.
     Trả về (outcome, thay đổi). Không sửa đầu vào."""
     s = next(x for x in sessions if x["id"] == missed_id)
     assert s["type"] == "SELF" and s["status"] == "PLANNED"
@@ -126,7 +129,7 @@ def shift_week(sessions, missed_id, closures, reason):
     moved = [dict(p, date=days[i + 1]) for i, p in enumerate(chain[:-1])]
     changed = {s["id"]} | {p["id"] for p in chain}
     after = [x for x in sessions if x["id"] not in changed] + [new_first] + moved
-    if violates_recovery(after):
+    if violates_recovery(after, next_monday):
         return dict(keep, why="RECOVERY_CONFLICT")
     return {"outcome": "SHIFTED",
             "missed": {"id": s["id"], "status": "RESCHEDULED", "statusReason": reason},
@@ -149,7 +152,7 @@ def apply_shift(sessions, result, new_id):
     return out
 
 
-def generate_week(plan_sessions, monday, plan_start, plan_end, closures, appointments):
+def generate_week(plan_sessions, monday, plan_start, plan_end, closures, appointments, next_monday=()):
     """BR-13, BR-15, BR-51. appointments: {date: appointmentId} đã CONFIRMED."""
     out = []
     for p in plan_sessions:
@@ -162,7 +165,7 @@ def generate_week(plan_sessions, monday, plan_start, plan_end, closures, appoint
     for c in sorted(closures, reverse=True):         # ngày muộn trước, để các buổi đầu tuần được giữ lại
         hit = next((x for x in out if x["date"] == c and x["status"] == "PLANNED" and x["type"] == "SELF"), None)
         if hit:
-            r = shift_week(out, hit["id"], closures, "HOLIDAY")
+            r = shift_week(out, hit["id"], closures, "HOLIDAY", next_monday)
             out = apply_shift(out, r, hit["id"] + "'")
     return sorted(out, key=lambda x: (x["date"], x["id"]))
 
@@ -350,7 +353,8 @@ def validate_selection(selection, templates, candidates, focus, max_minutes, by_
                 continue
             timed = by_id[x["exerciseId"]]["measurement"] == "DURATION"
             has_reps = x.get("repMin") is not None and x.get("repMax") is not None
-            good = (x.get("durationSeconds") is not None and not has_reps and 5 <= x["durationSeconds"] <= 7200) if timed \
+            no_reps = x.get("repMin") is None and x.get("repMax") is None         # như ck_plan_exercise_target
+            good = (x.get("durationSeconds") is not None and no_reps and 5 <= x["durationSeconds"] <= 7200) if timed \
                 else (has_reps and x.get("durationSeconds") is None and 1 <= x["repMin"] <= x["repMax"] <= 100)
             if not good or not 1 <= x["sets"] <= 10 or not 0 <= x["restSeconds"] <= 600:
                 errors.append({"code": "INVALID_TARGET", "session": i + 1, "exerciseId": x["exerciseId"]})
