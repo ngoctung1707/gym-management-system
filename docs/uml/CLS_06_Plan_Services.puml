@@ -28,7 +28,16 @@ class SplitSchedulingService <<Domain>> {
   arrangeSessions(split, n, availableDays) : List<PlacedSession>
 }
 class WeekShiftCalculator <<Domain>> {
-  shift(week, missedSession, openDays) : ShiftResult
+  shift(week, missedSession, closures, reason, nextMondayMuscles) : ShiftResult
+}
+class WeekScheduleGenerator <<Domain>> {
+  generate(plan, week, closures, appointments, nextMondayMuscles) : List<GeneratedSession>
+}
+class SplitCatalogValidator <<Domain>> {
+  validate(catalog) : List<CatalogViolation>
+}
+class WeightSuggestion <<Domain>> {
+  suggest(lastSets, repMax) : BigDecimal
 }
 class CandidateFilter <<Domain>> {
   filter(exercises, profile, maxImpact) : List<Exercise>
@@ -63,8 +72,11 @@ PlanGenerationWorker --> RuleBasedExerciseSelector
 PlanGenerationWorker --> PlanValidator
 PlanValidator --> SessionDurationEstimator
 AttendanceService --> WeekShiftCalculator
+WeekScheduleGenerator --> WeekShiftCalculator
 AttendanceService --> WorkoutSessionService
 WorkoutSessionService --> SubstituteFinder
+WorkoutSessionService --> WeekScheduleGenerator
+WorkoutSessionService --> WeightSuggestion
 SubstituteFinder --> CandidateFilter
 NutritionService --> NutritionCalculator
 NutritionService --> AiPlanPort

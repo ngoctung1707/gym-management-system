@@ -71,11 +71,12 @@ Dễ sai:
 BR-12 → BR-15, BR-40, Phụ lục D.
 
 ```
-shift(sessions, missed, closures, reason):          # reason: MISSED_SHIFT | HOLIDAY
+shift(sessions, missed, closures, reason, nextMonday):     # reason: MISSED_SHIFT | HOLIDAY
   chain = các buổi SELF, PLANNED, sau ngày missed, trong tuần, phòng mở cửa (tăng dần theo ngày)
   nếu chain rỗng: không lùi
   buổi mới S' (từ missed) nhận ngày chain[0]; chain[i] nhận ngày chain[i+1]; chain cuối bị bỏ
   nếu kết quả có hai buổi liền ngày chung nhóm cơ (xét cả buổi PT và buổi đã tập): không lùi
+  nếu buổi Chủ nhật chung nhóm cơ với nextMonday: không lùi
 
   Khi lùi được:   missed → RESCHEDULED(reason), chain cuối → SKIPPED(reason)
   Khi không lùi:  reason = MISSED_SHIFT → missed thành MISSED
@@ -84,6 +85,7 @@ shift(sessions, missed, closures, reason):          # reason: MISSED_SHIFT | HOL
 
 Dễ sai:
 
+- `nextMonday` là nhóm cơ của buổi thứ Hai tuần sau, rỗng khi không có buổi, phòng nghỉ hoặc hết kế hoạch. Thiếu bước này thì lịch Trên – Dưới tập thứ 2, 4, 6, Chủ nhật lỡ buổi thứ Hai sẽ thành Chủ nhật Trên, thứ Hai lại Trên. Với danh mục khởi tạo, 102 trong 581 lần lùi được bị chặn vì lý do này.
 - Buổi mới `S'` lấy bài từ `WorkoutPlanExercise`, không mang theo bài đã đổi.
 - `originalDate` của mọi buổi giữ nguyên, chỉ `scheduledDate` đổi.
 - Ghi toàn bộ thay đổi trong một transaction. Ràng buộc một buổi mỗi ngày chỉ kiểm tra lúc commit.
@@ -117,7 +119,7 @@ với mỗi Member có Membership ACTIVE:
 
 Khóa chống gửi trùng (`notification.dedup_key`): mức 1 `MISS1:{sessionId}`; mức 2 `MISS2:{memberId}:{weekStart}`; mức 3 `ABSENT:{memberId}:{ngày mốc}`.
 
-Sinh lịch tuần (`generateWeek`) chạy 00:15 thứ Hai và ngay khi kế hoạch được áp dụng, bỏ các ngày trước `startDate` và sau `endDate`. Chạy lại không tạo trùng nhờ `ux_session_generated`.
+Sinh lịch tuần (`generateWeek`) chạy 00:15 thứ Hai và ngay khi kế hoạch được áp dụng, bỏ các ngày trước `startDate` và sau `endDate`. Chạy lại không tạo trùng nhờ `ux_session_generated`. Phần tính toán nằm ở `WeekScheduleGenerator`, cũng nhận `nextMonday` như mục 4.
 
 ## 6. Đánh giá thể trạng – `BodyAssessmentService`
 
@@ -207,7 +209,7 @@ Lần gọi lại kèm danh sách mã lỗi của lần trước, ví dụ `DURA
 |---|---|
 | `SESSION_COUNT_MISMATCH` | Số buổi khác lịch cố định. Dừng, không xét tiếp |
 | `EXERCISE_NOT_ALLOWED` | Mã bài không thuộc tập ứng viên của **buổi đó** |
-| `INVALID_TARGET` | Bài theo số lần thiếu `repMin`/`repMax` hoặc có `durationSeconds`, và ngược lại; ngoài miền giá trị của CSDL |
+| `INVALID_TARGET` | Bài theo số lần thiếu `repMin`/`repMax` hoặc có `durationSeconds`; bài tính giờ thiếu `durationSeconds` hoặc có `repMin` hay `repMax`, dù chỉ một; ngoài miền giá trị của CSDL |
 | `DUPLICATE_EXERCISE`, `EXERCISE_COUNT` | Trùng bài; ít hơn 3 hoặc nhiều hơn 10 bài |
 | `DURATION_EXCEEDED` | Vượt `maxSessionMinutes` |
 | `FOCUS_NOT_COVERED` | Nhóm cơ cần cải thiện có buổi phù hợp và có bài ứng viên, nhưng cả tuần không có bài `PRIMARY` nào |
@@ -219,7 +221,7 @@ Với từng buổi theo thứ tự:
 1. Sắp nhóm cơ: nhóm cần cải thiện chưa được tập trong tuần → nhóm cần cải thiện khác → còn lại theo thứ tự đùi trước, lưng, ngực, đùi sau, mông, vai, bụng, tay sau, tay trước, bắp chân, tim mạch.
 2. Vòng 1: mỗi nhóm cơ chưa có bài chính thì thêm một bài. Vòng 2: lặp lại, thêm bài đến khi hết thời gian hoặc đủ 10 bài.
 3. Trong một nhóm cơ, chọn bài theo thứ tự: ít dùng trong tuần → yêu thích → phức hợp → độ khó gần trình độ → `id` nhỏ. Bài làm quá thời lượng thì thử bài kế.
-4. Chưa đủ 3 bài thì làm lại với tối đa 2 hiệp mỗi bài. Vẫn không đủ: `NOT_ENOUGH_EXERCISES` nếu ứng viên ít hơn 3, còn lại `CANNOT_FIT_DURATION`.
+4. Chưa đủ 3 bài thì làm lại từ đầu với tối đa 2 hiệp mỗi bài, dừng ngay khi đủ 3 bài. Vẫn không đủ: `NOT_ENOUGH_EXERCISES` nếu ứng viên ít hơn 3, còn lại `CANNOT_FIT_DURATION`.
 5. Thứ tự trong buổi: bài của nhóm cần cải thiện trước, rồi bài phức hợp, rồi bài đơn khớp.
 
 Số hiệp, số lần, nghỉ [ĐX]:
@@ -234,7 +236,7 @@ Số hiệp, số lần, nghỉ [ĐX]:
 | Sức bền & khỏe khoắn | 3 × 12–15, nghỉ 45 s | 2 × 15–20, nghỉ 45 s |
 | Dẻo dai & phục hồi | 2 × 8–10, nghỉ 30 s | 2 × 8–10, nghỉ 30 s |
 
-Người mới bớt một hiệp, tối thiểu 2. Bài tính giờ: bụng 3 hiệp × 20/40/60 giây theo trình độ, nghỉ 45 giây; giãn cơ 2 × 30 giây, nghỉ 15 giây; tim mạch 1 lượt, chia đều thời gian cho 3 bài, 5–15 phút mỗi bài.
+Người mới bớt một hiệp, tối thiểu 2. Bài tính giờ theo loại bài: `RECOVERY` 2 × 30 giây, nghỉ 15 giây; `CARDIO` 1 lượt, chia đều thời gian cho 3 bài, 5–15 phút mỗi bài, nghỉ 60 giây; `STRENGTH`, `HYBRID` (Plank, Wall Sit, Battle Rope Wave…) 3 hiệp × 20/40/60 giây theo trình độ, nghỉ 45 giây. Mục tiêu Thi đấu do PT soạn, không có trong bảng: bộ quy tắc báo lỗi.
 
 Căn cứ: khuyến nghị ACSM 2009 cho người khỏe mạnh (sức mạnh 1–6 RM, nghỉ 3–5 phút; phì đại chủ yếu 6–12 RM, nghỉ 1–2 phút). Bản cập nhật 2026 của ACSM nhấn mạnh tập đều đặn hơn là công thức chi tiết. Con số trong bảng là lựa chọn thiết kế, cần huấn luyện viên xác nhận.
 
@@ -253,7 +255,7 @@ Căn cứ: khuyến nghị ACSM 2009 cho người khỏe mạnh (sức mạnh 1�
 5. Số nhóm cơ trùng, tính cả cơ phụ, nhiều hơn trước
 6. `id` nhỏ hơn
 
-**Gợi ý mức tạ** (FR-PLAN-10). Xét lần gần nhất có tập bài này, chỉ các hiệp ở mức tạ cao nhất: mọi hiệp đạt `repMax` và ít nhất một hiệp vượt `repMax` thì gợi ý mức tạ mới = làm tròn lên bội số 2,5 kg của (mức cũ × 1,02). ACSM khuyên tăng 2–10 % khi vượt mục tiêu một đến hai lần; với mức tạ dưới 25 kg, bước 2,5 kg có thể lớn hơn 10 %, nên giao diện ghi là gợi ý và cho giữ mức cũ.
+**Gợi ý mức tạ** (FR-PLAN-10). Xét lần gần nhất có tập bài này, chỉ các hiệp ở mức tạ cao nhất: mọi hiệp đạt `repMax` và ít nhất một hiệp vượt `repMax` thì gợi ý mức tạ mới = làm tròn lên bội số 2,5 kg của (mức cũ × 1,02). ACSM khuyên tăng 2–10 % khi vượt mục tiêu một đến hai lần; với mức tạ dưới 25 kg, bước 2,5 kg có thể lớn hơn 10 %, nên giao diện ghi là gợi ý và cho giữ mức cũ. Có hiệp không ghi mức tạ hoặc ghi 0 kg thì không gợi ý.
 
 ## 9. Dinh dưỡng – `NutritionCalculator`
 
@@ -343,9 +345,9 @@ File UTF-8 (có hoặc không có BOM), dấu phân cách `,` hoặc `;`, tối 
 | File | Nhóm | Lớp chịu trách nhiệm | Số ca |
 |---|---|---|---|
 | `01-chon-kieu-lich.json` | `determineSplitOptions` | SplitSchedulingService | 9 |
-| `01-chon-kieu-lich.json` | `validateCatalog` | CatalogService (BR-26) | 3 |
+| `01-chon-kieu-lich.json` | `validateCatalog` | SplitCatalogValidator, CatalogService gọi (BR-26) | 3 |
 | `02-lui-lich.json` | `shift` | WeekShiftCalculator | 7 |
-| `02-lui-lich.json` | `generateWeek` | WorkoutSessionService | 3 |
+| `02-lui-lich.json` | `generateWeek` | WeekScheduleGenerator, WorkoutSessionService gọi | 3 |
 | `03-chuyen-can.json` | `daysAbsent` | AttendanceService | 5 |
 | `03-chuyen-can.json` | `missedStreak` | AttendanceService | 3 |
 | `03-chuyen-can.json` | `reminderLevel` | AttendanceService | 4 |
@@ -357,7 +359,7 @@ File UTF-8 (có hoặc không có BOM), dấu phân cách `,` hoặc `;`, tối 
 | `05-chon-bai.json` | `validate` | PlanValidator | 11 |
 | `05-chon-bai.json` | `ruleSelect` | RuleBasedExerciseSelector, CandidateFilter | 5 |
 | `05-chon-bai.json` | `substitutes` | SubstituteFinder | 4 |
-| `05-chon-bai.json` | `suggestWeight` | WorkoutSessionService | 5 |
+| `05-chon-bai.json` | `suggestWeight` | WeightSuggestion, WorkoutSessionService gọi | 5 |
 | `06-dinh-duong.json` | `ruleSelectFoods` | NutritionService | 3 |
 | `06-dinh-duong.json` | `calculate` | NutritionCalculator | 6 |
 | `06-dinh-duong.json` | `weeklyChange` | NutritionCalculator | 3 |
