@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Component
 @Profile("demo")
-@Order
+@Order(1)
 class DemoBodyMetricSeeder implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoBodyMetricSeeder.class);

@@ -3,8 +3,6 @@ package com.gym.plan.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.gym.LiveReport;
-import java.util.List;
-import java.util.Map;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -12,15 +10,6 @@ import tools.jackson.databind.JsonNode;
 /** Gọi Gemini thật với dữ liệu mẫu và đúng schema ở 05 mục 7.3. */
 @Tag("live")
 class GeminiClientLiveTests {
-
-    private static final Map<String, Object> INTEGER = Map.of("type", "integer");
-
-    private static final Map<String, Object> SCHEMA = object(List.of("sessions"), Map.of(
-            "sessions", array(object(List.of("order", "exercises"), Map.of(
-                    "order", INTEGER,
-                    "exercises", array(object(List.of("exerciseId", "sets", "restSeconds"), Map.of(
-                            "exerciseId", INTEGER, "sets", INTEGER, "repMin", INTEGER, "repMax", INTEGER,
-                            "durationSeconds", INTEGER, "restSeconds", INTEGER))))))));
 
     private static final String INPUT = """
             {"goal": "FAT_LOSS", "level": "BEGINNER", "maxSessionMinutes": 45, "focusMuscles": ["GLUTES"],
@@ -45,7 +34,7 @@ class GeminiClientLiveTests {
             JsonNode result = client.generate(
                     "Chọn 3 đến 4 bài cho mỗi buổi, chỉ dùng id có trong candidates của buổi đó. Bài REPS trả repMin, "
                             + "repMax; bài DURATION trả durationSeconds. Chỉ trả JSON.",
-                    INPUT, SCHEMA);
+                    INPUT, GeminiAiPlanAdapter.SCHEMA);
             assertThat(result.path("sessions").size()).as("so buoi").isEqualTo(1);
             JsonNode exercises = result.path("sessions").get(0).path("exercises");
             assertThat(exercises.size()).as("so bai").isBetween(3, 4);
@@ -56,13 +45,5 @@ class GeminiClientLiveTests {
             }
             return null;
         });
-    }
-
-    private static Map<String, Object> object(List<String> required, Map<String, Object> properties) {
-        return Map.of("type", "object", "required", required, "properties", properties);
-    }
-
-    private static Map<String, Object> array(Map<String, Object> items) {
-        return Map.of("type", "array", "items", items);
     }
 }

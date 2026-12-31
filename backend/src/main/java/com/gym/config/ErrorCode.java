@@ -62,6 +62,7 @@ public enum ErrorCode {
     GENERATION_IN_PROGRESS(409, "Đang tạo kế hoạch, vui lòng đợi"),
     DISCLAIMER_REQUIRED(422, "Hãy đọc và xác nhận lưu ý an toàn"),
     PLAN_NOT_DRAFT(409, "Kế hoạch này không còn ở trạng thái nháp"),
+    PLAN_OUTDATED(409, "Hồ sơ đã thay đổi hoặc bản nháp đã cũ, hãy tạo lại kế hoạch"),
     REVIEW_IN_PROGRESS(409, "Bạn đang có kế hoạch chờ huấn luyện viên duyệt"),
     PROPOSAL_CLOSED(409, "Đề xuất đã được trả lời hoặc hết hạn"),
     CHECKPOINT_NOT_OPEN(409, "Checkpoint chưa mở hoặc đã hoàn tất"),

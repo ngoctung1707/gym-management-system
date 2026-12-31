@@ -174,7 +174,7 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 | `body` | BODY | CSV InBody, chỉ số, đánh giá thể trạng | `BodyMetricService`, `InBodyImportService`, `BodyAssessmentService` |
 | `exercise` | EXE | Bài tập, thiết bị, quy trình duyệt | `ExerciseService`, `EquipmentService` |
 | `appointment` | APPT, ADM | Phân công PT, khung giờ, lịch hẹn | `TrainerAssignmentService`, `AppointmentService` |
-| `plan` | PLAN | Hồ sơ tập, danh mục mục tiêu và kiểu lịch, kế hoạch, buổi tập, chuyên cần, dinh dưỡng | `WorkoutPlanService`, `WorkoutSessionService`, `AttendanceService`, `NutritionService`, `CatalogService` |
+| `plan` | PLAN | Hồ sơ tập, danh mục mục tiêu và kiểu lịch, kế hoạch, buổi tập, chuyên cần, dinh dưỡng | `PlanGenerationService`, `WorkoutPlanService`, `WorkoutSessionService`, `AttendanceService`, `NutritionService`, `CatalogService` |
 | `chat` | CHAT | Hội thoại, tin nhắn | `ChatService` |
 | `notification` | NOTI | Hộp thư, gửi push, tin động viên | `NotificationService`, `PushDispatcher` |
 | `report` | RPT, CHK-07 | Truy vấn tổng hợp, danh sách vắng tập; chỉ đọc | `ReportQueryService`, `AbsentMemberQuery` |
@@ -188,9 +188,10 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 - `appointment` không biết tới `plan`. Khi lịch hẹn đổi trạng thái, nó phát sự kiện; `plan` lắng nghe và cập nhật buổi tập trong cùng transaction (BR-39).
 - `profile` cần số học viên và PT hiện tại (danh sách PT, khóa PT, `Me`, tên PT ở thẻ gói) nhưng không được phụ thuộc `appointment`: `profile` khai báo `TrainerAssignments`, `appointment` cài đặt. Lớp cài đặt không gọi `ProfileApi`, để tránh vòng bean.
 - `Me` do `identity` trả, nhưng hồ sơ nằm ở `profile`: `identity` khai báo `MemberProfiles`, `TrainerProfiles`, `profile` cài đặt. Các lớp cài đặt không gọi `IdentityApi`.
-- Gợi ý PT cần mục tiêu và ngày rảnh của hội viên: `appointment` khai báo `TrainingAvailability`, `plan` cài đặt (T1-09). Chưa có lớp cài đặt thì coi như hội viên chưa khai.
+- Gợi ý PT cần mục tiêu và ngày rảnh của hội viên: `appointment` khai báo `TrainingAvailability`, `plan` cài đặt, đọc từ hồ sơ tập. Chưa khai hồ sơ thì không có gợi ý theo ngày rảnh.
 - Đánh giá thể trạng cần tên mục tiêu gợi ý, và khi mức va đập đổi thì phải có đề xuất kế hoạch mới (BR-31), nhưng `body` không được phụ thuộc `plan`. `body` khai báo `GoalCatalog` và `ImpactChangeHandler`, `plan` cài đặt. `ImpactChangeHandler` được gọi trong cùng transaction lưu chỉ số vì phản hồi cần `proposalCreated`; lớp cài đặt có ở T2-08, trước đó luôn là `false`.
 
+- `plan` đọc bài tập qua `ExerciseApi`: bài đã đăng để chọn, bài theo mã để hiển thị kể cả khi đã ẩn.
 - Mức va đập (`ImpactLevel`), trình độ (`Level`), vùng cơ thể (`BodyRegion`) thuộc `exercise`; `body` dùng `ImpactLevel` khi tính mức va đập tối đa nên phụ thuộc `exercise`.
 
 **Sự kiện giữa các module**
@@ -349,18 +350,19 @@ title UC-PLAN-03 Tạo kế hoạch tập (mức thiết kế, chạy nền)
 autonumber
 boundary "Mobile App" as A
 control "WorkoutPlan\nController" as C
-control "WorkoutPlanService" as S
+control "PlanGeneration\nService" as S
 control "SplitScheduling\nService" as SS
 control "PlanGeneration\nWorker" as W
 control "AiPlanPort\n(Gemini)" as G
 control "RuleBased\nExerciseSelector" as R
 control "PlanValidator" as V
+control "WorkoutPlan\nService" as P
 database "PostgreSQL" as DB
 A -> C : GET /me/workout-plans/split-options
 C -> SS : determineSplitOptions(profile)
 SS --> A : Danh sách kiểu lịch đạt N*
 A -> C : POST /me/workout-plans/generations {splitId}
-C -> S : requestGeneration(memberId, splitId)
+C -> S : request(userId, splitId)
 S -> DB : INSERT plan_generation (QUEUED)
 S --> A : 202 {generationId}
 S ->> W : Sau khi commit
@@ -383,13 +385,16 @@ loop Mỗi 2 giây
   A -> C : GET /me/plan-generations/{id}
 end
 A -> C : POST /me/workout-plans/{id}/apply
-C -> S : apply(planId)
-S --> A : ACTIVE hoặc PENDING_REVIEW (có PT)
+C -> P : apply(userId, planId)
+P --> A : ACTIVE hoặc PENDING_REVIEW (có PT)
 @enduml
 ```
 
 - Mỗi lần gọi Gemini chờ tối đa 20 giây, tổng cả lượt sinh tối đa 45 giây, sau đó chuyển sang bộ quy tắc.
-- Khi backend khởi động lại, các yêu cầu còn `RUNNING` chuyển `FAILED` để Member thử lại được.
+- Hạn của mọi lần gọi AI cộng lại là 40 giây (`gym.plan.ai-timeout`), để dành 5 giây cho bộ quy tắc và việc lưu. `plan.ai_max_retries` là **tổng** số lần gọi. AI không trả lời được thì sang bộ quy tắc ngay, không gọi lại.
+- Kế hoạch được soạn trên một nhóm 4 luồng khai báo riêng, vì có WebSocket thì Spring Boot không tạo `applicationTaskExecutor`. Cuộc gọi AI chạy trên luồng ảo không giới hạn: chung một nhóm có hạn thì luồng chờ và luồng được chờ sẽ chờ nhau mãi.
+- Khi backend khởi động lại, các yêu cầu còn `QUEUED` hoặc `RUNNING` chuyển `FAILED` để Member thử lại được. Việc này xong trước khi máy chủ web nhận yêu cầu.
+- `plan_generation.error_detail` chỉ giữ mã lý do (`AI_TIMEOUT`, `AI_UNAVAILABLE`, `AI_ERROR`, `AI_REJECTED:…`) hoặc tên lớp lỗi, không giữ nội dung gửi, nhận.
 - Dữ liệu gửi đi chỉ gồm mục tiêu, trình độ, nhóm cơ và mã bài tập. Không có định danh, chỉ số cơ thể hay chấn thương.
 
 ### 8.3. Lịch hẹn PT
@@ -434,7 +439,7 @@ end
 | Mỗi phút | Hủy gói quá hạn thanh toán; đối soát VNPay với giao dịch `PENDING` quá 5 phút hoặc có link đã hết hạn (mốc theo giờ thật) | BR-02, UC-PAY-01 E1 |
 | Mỗi 5 giây | Gửi push từ `notification` (tối đa 3 lần thử) | FR-NOTI |
 | Mỗi 15 phút | Lịch hẹn: hết hạn chờ xác nhận, tự kết luận sau 24 giờ, nhắc trước giờ hẹn | BR-38 |
-| 00:05 hằng ngày | Chuyển trạng thái gói → phân công PT → nhắc gói sắp hết hạn | FR-PKG-07 |
+| 00:05 hằng ngày | Chuyển trạng thái gói → phân công PT → lưu trữ bản nháp kế hoạch quá hạn → nhắc gói sắp hết hạn | FR-PKG-07 |
 | 00:15 thứ Hai | Chốt streak tuần trước *(S)* → sinh lịch tuần (BR-51) → xử lý ngày lễ → đánh giá BR-08 → điều chỉnh calo | BR-08, 13, 15, 45, 48 |
 | 23:00 hằng ngày | Chốt chuyên cần: `AttendanceService.closeDay(date)` | UC-PLAN-12 |
 
@@ -454,6 +459,9 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 | Quét mặt hai lần liên tiếp | Khóa dòng `member` khi kiểm tra BR-07 |
 | Một hội viên lưu hai lần đo cùng lúc | Khóa dòng `member` trước khi ghi, nhờ vậy đánh giá sau luôn thấy số của lần trước. Trùng thời điểm đo (tính tới phút) thì trả `DUPLICATE_MEASUREMENT` |
 | Hai tài khoản cùng lúc đăng ký một khuôn mặt | `pg_advisory_xact_lock` chung cho mọi lần đăng ký khuôn mặt, lấy sau khi khóa `member`, rồi mới tìm khuôn mặt trùng và ghi. Người đến sau nhận `FACE_ALREADY_REGISTERED` |
+| Bấm tạo kế hoạch hai lần | Khóa dòng `member` rồi mới tìm yêu cầu chưa xong; người đến sau nhận `GENERATION_IN_PROGRESS` kèm mã yêu cầu đang chạy. `ux_plan_generation_running` chặn lần cuối |
+| Áp dụng kế hoạch hai lần, hoặc cùng lúc với tác vụ dọn nháp | Khóa dòng `member` rồi mới đọc kế hoạch. Kế hoạch cũ ghi `ARCHIVED` xuống CSDL (flush) trước khi kế hoạch mới thành `ACTIVE`, vì `ux_workout_plan_active` kiểm tra từng câu lệnh |
+| Đổi ngày rảnh làm hai buổi mẫu tạm trùng thứ | V6 đổi ràng buộc `UNIQUE (plan_id, day_of_week)` thành kiểm tra khi kết thúc transaction |
 | Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
 | Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |
 | Hai giao dịch cho một gói cùng được trả | Khóa `payment` rồi `member`, xét gói sau khi khóa: khoản đến sau vẫn `SUCCESS` nhưng `refund_required`, không chạm `ux_payment_success` |

@@ -11,6 +11,23 @@ String formatMoney(int amount) {
 /// Ngày của API `2026-12-21` thành `21/12/2026`. Không qua `DateTime` nên không lệch theo múi giờ của điện thoại.
 String formatDate(String isoDate) => isoDate.split('-').reversed.join('/');
 
+/// Từ 1 là thứ Hai đến 7 là Chủ nhật, như `dayOfWeek` của API.
+String weekdayName(int dayOfWeek) => const [
+  'Thứ Hai',
+  'Thứ Ba',
+  'Thứ Tư',
+  'Thứ Năm',
+  'Thứ Sáu',
+  'Thứ Bảy',
+  'Chủ Nhật',
+][dayOfWeek - 1];
+
+/// Ngày của API `2026-12-16` thành `Thứ Tư, 16/12`.
+String formatWeekday(String isoDate) {
+  final date = DateTime.parse('${isoDate}T00:00:00Z');
+  return '${weekdayName(date.weekday)}, ${_two(date.day)}/${_two(date.month)}';
+}
+
 /// `09:15` theo giờ Việt Nam, dù điện thoại đặt múi giờ nào.
 String formatTime(DateTime instant) {
   final local = _vietnam(instant);

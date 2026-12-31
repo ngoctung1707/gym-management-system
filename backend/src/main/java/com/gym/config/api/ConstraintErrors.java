@@ -16,7 +16,9 @@ final class ConstraintErrors {
             "app_user_phone_key", ErrorCode.PHONE_TAKEN,
             "ux_membership_pending", ErrorCode.PENDING_MEMBERSHIP_EXISTS,
             "ux_membership_upcoming", ErrorCode.UPCOMING_MEMBERSHIP_EXISTS,
-            "body_metric_member_id_measured_at_key", ErrorCode.DUPLICATE_MEASUREMENT);
+            "body_metric_member_id_measured_at_key", ErrorCode.DUPLICATE_MEASUREMENT,
+            "ux_plan_generation_running", ErrorCode.GENERATION_IN_PROGRESS,
+            "ux_workout_plan_pending", ErrorCode.REVIEW_IN_PROGRESS);
 
     private ConstraintErrors() {
     }

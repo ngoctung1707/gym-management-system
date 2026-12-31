@@ -65,6 +65,10 @@ public class BodyAssessment {
         return id;
     }
 
+    public Long memberId() {
+        return memberId;
+    }
+
     public ImpactLevel maxImpactLevel() {
         return maxImpactLevel;
     }

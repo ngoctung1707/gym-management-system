@@ -19,6 +19,12 @@ void main() {
     );
   });
 
+  test('ngày kèm thứ', () {
+    expect(formatWeekday('2026-12-16'), 'Thứ Tư, 16/12');
+    expect(formatWeekday('2027-01-03'), 'Chủ Nhật, 03/01');
+    expect(formatWeekday('2027-01-04'), 'Thứ Hai, 04/01');
+  });
+
   test('số ngày giữa hai ngày', () {
     expect(daysBetween('2028-02-28', '2028-03-01'), 2);
     expect(daysBetween('2030-03-04', '2030-03-04'), 0);

@@ -6,10 +6,12 @@ import com.gym.config.ErrorCode;
 import com.gym.config.FileCategory;
 import com.gym.config.FileStorage;
 import com.gym.config.PageResponse;
+import com.gym.exercise.ExerciseApi;
 import com.gym.exercise.ExerciseCategory;
+import com.gym.exercise.ExerciseInfo;
 import com.gym.exercise.ExerciseReviewed;
 import com.gym.exercise.ExerciseSubmitted;
-import com.gym.exercise.application.ExerciseView.MuscleGroupView;
+import com.gym.exercise.MuscleGroupInfo;
 import com.gym.exercise.domain.Equipment;
 import com.gym.exercise.domain.EquipmentRepository;
 import com.gym.exercise.domain.Exercise;
@@ -20,6 +22,7 @@ import com.gym.exercise.domain.ExerciseSearch.Filter;
 import com.gym.exercise.domain.ExerciseSearch.Namesake;
 import com.gym.exercise.domain.ExerciseSearch.Order;
 import com.gym.exercise.domain.ExerciseSearch.Viewer;
+import com.gym.exercise.domain.ExerciseStatus;
 import com.gym.exercise.domain.MediaKind;
 import com.gym.exercise.domain.MuscleGroup;
 import com.gym.exercise.domain.MuscleGroupRepository;
@@ -29,6 +32,7 @@ import com.gym.identity.IdentityApi;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,7 +48,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Tra cứu, đăng, sửa và duyệt bài tập (UC-EXE-01, 03, 04). */
 @Service
-public class ExerciseService {
+public class ExerciseService implements ExerciseApi {
 
     private static final String AUDIT_TARGET = "Exercise";
 
@@ -79,9 +83,10 @@ public class ExerciseService {
         this.clock = clock;
     }
 
+    @Override
     @Transactional(readOnly = true)
-    public List<MuscleGroupView> muscleGroups() {
-        return muscleGroups.findAllByOrderBySortOrder().stream().map(MuscleGroupView::of).toList();
+    public List<MuscleGroupInfo> muscleGroups() {
+        return muscleGroups.findAllByOrderBySortOrder().stream().map(ExerciseService::infoOf).toList();
     }
 
     /** Một trang bài theo {@code filter}, chưa xét quyền xem: nơi gọi phải đặt trạng thái hoặc người đăng. */
@@ -294,13 +299,42 @@ public class ExerciseService {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ExerciseInfo> findPublished() {
+        return infos(exercises.findByStatus(ExerciseStatus.PUBLISHED));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ExerciseInfo> find(Collection<Long> ids) {
+        return ids.isEmpty() ? List.of() : infos(exercises.findByIdIn(ids));
+    }
+
+    private List<ExerciseInfo> infos(List<Exercise> found) {
+        Set<Long> removed = equipmentOf(found).stream()
+                .filter(item -> !item.isListed()).map(Equipment::id).collect(Collectors.toSet());
+        Map<Long, Exercise> byId = found.stream().collect(Collectors.toMap(Exercise::id, Function.identity()));
+        return views(found).stream()
+                .map(view -> new ExerciseInfo(
+                        view.summary(),
+                        view.content().perSide(),
+                        view.secondaryMuscles(),
+                        view.content().contraindications(),
+                        byId.get(view.id()).isPublished()
+                                && Collections.disjoint(view.content().equipmentIds(), removed)))
+                .toList();
+    }
+
+    private List<Equipment> equipmentOf(List<Exercise> found) {
+        return equipment.findByIdIn(found.stream()
+                .flatMap(exercise -> exercise.content().equipmentIds().stream())
+                .collect(Collectors.toSet()));
+    }
+
     private List<ExerciseView> views(List<Exercise> found) {
         List<MuscleGroup> muscles = muscleGroups.findAllByOrderBySortOrder();
-        Map<Long, String> equipmentNames = equipment
-                .findByIdIn(found.stream()
-                        .flatMap(exercise -> exercise.content().equipmentIds().stream())
-                        .collect(Collectors.toSet()))
-                .stream()
+        Map<Long, String> equipmentNames = equipmentOf(found).stream()
                 .collect(Collectors.toMap(Equipment::id, Equipment::name));
         return found.stream()
                 .map(exercise -> {
@@ -315,7 +349,11 @@ public class ExerciseService {
                 .toList();
     }
 
-    private static List<MuscleGroupView> named(List<MuscleGroup> all, Collection<Long> ids) {
-        return all.stream().filter(muscle -> ids.contains(muscle.id())).map(MuscleGroupView::of).toList();
+    private static List<MuscleGroupInfo> named(List<MuscleGroup> all, Collection<Long> ids) {
+        return all.stream().filter(muscle -> ids.contains(muscle.id())).map(ExerciseService::infoOf).toList();
+    }
+
+    private static MuscleGroupInfo infoOf(MuscleGroup muscle) {
+        return new MuscleGroupInfo(muscle.id(), muscle.code(), muscle.name());
     }
 }

@@ -9,10 +9,15 @@ import com.gym.profile.MemberInfo;
 import com.gym.profile.ProfileApi;
 import com.gym.profile.TrainerAssignments;
 import com.gym.profile.TrainerInfo;
+import com.gym.profile.domain.ConsentGrantor;
+import com.gym.profile.domain.ConsentRecord;
+import com.gym.profile.domain.ConsentRecordRepository;
+import com.gym.profile.domain.ConsentType;
 import com.gym.profile.domain.Member;
 import com.gym.profile.domain.MemberRepository;
 import com.gym.profile.domain.Trainer;
 import com.gym.profile.domain.TrainerRepository;
+import java.time.Clock;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +37,8 @@ class ProfileService implements ProfileApi {
     private final IdentityApi accounts;
     private final GymCalendar calendar;
     private final FaceMatcher faces;
+    private final ConsentRecordRepository consents;
+    private final Clock clock;
 
     ProfileService(
             MemberRepository members,
@@ -39,13 +46,17 @@ class ProfileService implements ProfileApi {
             TrainerAssignments assignments,
             IdentityApi accounts,
             GymCalendar calendar,
-            FaceMatcher faces) {
+            FaceMatcher faces,
+            ConsentRecordRepository consents,
+            Clock clock) {
         this.members = members;
         this.trainers = trainers;
         this.assignments = assignments;
         this.accounts = accounts;
         this.calendar = calendar;
         this.faces = faces;
+        this.consents = consents;
+        this.clock = clock;
     }
 
     @Override
@@ -113,6 +124,13 @@ class ProfileService implements ProfileApi {
     }
 
     @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recordPlanDisclaimer(long memberId, String docVersion) {
+        consents.save(new ConsentRecord(
+                memberId, ConsentType.PLAN_DISCLAIMER, ConsentGrantor.MEMBER, docVersion, clock.instant()));
+    }
+
+    @Override
     public FaceIdentification identifyFace(byte[] image) {
         return faces.identify(image);
     }
@@ -129,6 +147,7 @@ class ProfileService implements ProfileApi {
     private static TrainerInfo infoOf(Trainer trainer, AccountInfo user) {
         return new TrainerInfo(
                 trainer.id(),
+                trainer.userId(),
                 user.fullName(),
                 trainer.details().specialties(),
                 trainer.details().maxMembers(),

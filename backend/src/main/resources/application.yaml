@@ -70,6 +70,9 @@ gym:
     url: https://generativelanguage.googleapis.com
     api-key: ${GEMINI_API_KEY:}
     model: ${GEMINI_MODEL:}
+  plan:
+    # Hạn chung cho mọi lần nhờ AI chọn bài của một kế hoạch; quá hạn thì dùng bộ quy tắc. Cả lượt tối đa 45 giây.
+    ai-timeout: 40s
   mail:
     # Máy chủ phải hỗ trợ STARTTLS.
     host: ${MAIL_HOST:}

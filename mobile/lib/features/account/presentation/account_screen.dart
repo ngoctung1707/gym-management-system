@@ -58,6 +58,16 @@ class AccountScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         ListTile(
+                          leading: const Icon(Icons.event_note_outlined),
+                          title: const Text(
+                            'Kế hoạch của tôi',
+                            style: AppText.bodyL,
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () => context.push(Routes.memberPlan),
+                        ),
+                        const Divider(height: 1),
+                        ListTile(
                           leading: const Icon(Icons.fitness_center),
                           title: const Text(
                             'Thư viện bài tập',

@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -85,7 +86,7 @@ public abstract class TrainerTestSupport extends MembershipTestSupport {
         }
     }
 
-    /** Đóng vai module {@code plan}. */
+    /** Đóng vai module {@code plan}, để đặt ngày rảnh mà không cần hồ sơ tập. */
     public static class DeclaredAvailability implements TrainingAvailability {
 
         public final Map<Long, Preference> declared = new ConcurrentHashMap<>();
@@ -100,6 +101,7 @@ public abstract class TrainerTestSupport extends MembershipTestSupport {
     static class Configuration {
 
         @Bean
+        @Primary
         DeclaredAvailability declaredAvailability() {
             return new DeclaredAvailability();
         }

@@ -3,9 +3,11 @@ package com.gym.exercise.api;
 import com.gym.config.EndpointPermission;
 import com.gym.config.PageResponse;
 import com.gym.exercise.ExerciseCategory;
+import com.gym.exercise.ExerciseSummary;
 import com.gym.exercise.Level;
+import com.gym.exercise.MuscleGroupInfo;
 import com.gym.exercise.application.ExerciseService;
-import com.gym.exercise.application.ExerciseView.MuscleGroupView;
+import com.gym.exercise.application.ExerciseView;
 import com.gym.exercise.domain.ExerciseSearch.Filter;
 import com.gym.exercise.domain.ExerciseSearch.Viewer;
 import com.gym.exercise.domain.ExerciseStatus;
@@ -39,13 +41,13 @@ class ExerciseController {
 
     @GetMapping("/muscle-groups")
     @EndpointPermission(EndpointPermission.AUTH)
-    List<MuscleGroupView> listMuscleGroups() {
+    List<MuscleGroupInfo> listMuscleGroups() {
         return exercises.muscleGroups();
     }
 
     @GetMapping("/exercises")
     @EndpointPermission(ExerciseCaller.READ)
-    PageResponse<ExerciseSummaryResponse> searchExercises(
+    PageResponse<ExerciseSummary> searchExercises(
             @RequestParam(required = false)
             @Size(max = 160, message = "Tối đa 160 ký tự")
             @Pattern(regexp = "\\P{Cntrl}*", message = "Có ký tự không hợp lệ")
@@ -64,7 +66,7 @@ class ExerciseController {
         }
         Filter filter = new Filter(
                 normalized(q), ExerciseStatus.PUBLISHED, null, muscleGroup, category, difficulty, equipmentId);
-        return exercises.searchPublished(filter, page, size).map(ExerciseSummaryResponse::of);
+        return exercises.searchPublished(filter, page, size).map(ExerciseView::summary);
     }
 
     @GetMapping("/exercises/{id}")

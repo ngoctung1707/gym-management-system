@@ -16,8 +16,13 @@ class WorkoutPlanSummary {
     required this.maxSessionMinutes,
     this.startDate,
     this.endDate,
+
+    /// Từ 1. Rỗng khi kế hoạch chưa tới ngày bắt đầu, đã xong hoặc không đang áp dụng
     this.currentWeek,
     required this.totalWeeks,
+
+    /// Buổi sắp tới gần nhất, tính cả hôm nay; ngay sau khi áp dụng thì là buổi đầu tiên. Rỗng khi kế hoạch không đang áp dụng
+    this.nextSessionDate,
     this.reviewedAt,
     this.reviewerName,
     this.rejectReason,
@@ -44,6 +49,9 @@ class WorkoutPlanSummary {
             ? json["currentWeek"] as int?
             : null,
         totalWeeks: json["totalWeeks"] as int,
+        nextSessionDate: json.containsKey("nextSessionDate")
+            ? json["nextSessionDate"] as String?
+            : null,
         reviewedAt: json.containsKey("reviewedAt")
             ? json["reviewedAt"] == null
                   ? null
@@ -80,9 +88,13 @@ class WorkoutPlanSummary {
 
   final String? endDate;
 
+  /// Từ 1. Rỗng khi kế hoạch chưa tới ngày bắt đầu, đã xong hoặc không đang áp dụng
   final int? currentWeek;
 
   final int totalWeeks;
+
+  /// Buổi sắp tới gần nhất, tính cả hôm nay; ngay sau khi áp dụng thì là buổi đầu tiên. Rỗng khi kế hoạch không đang áp dụng
+  final String? nextSessionDate;
 
   final DateTime? reviewedAt;
 
@@ -104,6 +116,7 @@ class WorkoutPlanSummary {
     "endDate",
     "currentWeek",
     "totalWeeks",
+    "nextSessionDate",
     "reviewedAt",
     "reviewerName",
     "rejectReason",
@@ -126,6 +139,7 @@ class WorkoutPlanSummary {
     if (this.endDate != null) "endDate": this.endDate,
     if (this.currentWeek != null) "currentWeek": this.currentWeek,
     "totalWeeks": this.totalWeeks,
+    if (this.nextSessionDate != null) "nextSessionDate": this.nextSessionDate,
     if (this.reviewedAt != null)
       "reviewedAt": this.reviewedAt?.toUtc().toIso8601String(),
     if (this.reviewerName != null) "reviewerName": this.reviewerName,

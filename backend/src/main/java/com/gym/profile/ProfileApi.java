@@ -38,6 +38,13 @@ public interface ProfileApi {
     Optional<String> currentTrainerName(long memberId);
 
     /**
+     * Ghi việc hội viên xác nhận lưu ý an toàn trước khi áp dụng kế hoạch (NFR-04). Mỗi lần áp dụng một dòng.
+     *
+     * @param docVersion phiên bản của câu đã hiện
+     */
+    void recordPlanDisclaimer(long memberId, String docVersion);
+
+    /**
      * Nhận ra hội viên trong ảnh. Gọi Face Service nên không gọi khi đang mở transaction. Ảnh không được lưu.
      *
      * @throws com.gym.config.BusinessException {@code FACE_SERVICE_UNAVAILABLE}

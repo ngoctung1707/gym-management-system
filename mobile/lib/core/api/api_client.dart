@@ -324,6 +324,65 @@ class ApiClient {
     decode: objectOf(ExerciseDetail.fromJson),
   );
 
+  Future<List<TrainingGoalOption>> listTrainingGoals() => request(
+    'GET',
+    '/training-goals',
+    decode: listOf(TrainingGoalOption.fromJson),
+  );
+
+  Future<TrainingProfile> getTrainingProfile() => request(
+    'GET',
+    '/me/training-profile',
+    decode: objectOf(TrainingProfile.fromJson),
+  );
+
+  Future<TrainingProfile> saveTrainingProfile(TrainingProfileRequest profile) =>
+      request(
+        'PUT',
+        '/me/training-profile',
+        body: profile.toJson(),
+        decode: objectOf(TrainingProfile.fromJson),
+      );
+
+  Future<SplitOptions> getSplitOptions() => request(
+    'GET',
+    '/me/workout-plans/split-options',
+    decode: objectOf(SplitOptions.fromJson),
+  );
+
+  Future<PlanGeneration> requestWorkoutPlan(int splitId) => request(
+    'POST',
+    '/me/workout-plans/generations',
+    body: WorkoutGenerationRequest(splitId: splitId).toJson(),
+    decode: objectOf(PlanGeneration.fromJson),
+  );
+
+  Future<PlanGeneration> getPlanGeneration(int id) => request(
+    'GET',
+    '/me/plan-generations/$id',
+    decode: objectOf(PlanGeneration.fromJson),
+  );
+
+  Future<List<WorkoutPlanSummary>> listMyWorkoutPlans() => request(
+    'GET',
+    '/me/workout-plans',
+    decode: listOf(WorkoutPlanSummary.fromJson),
+  );
+
+  Future<WorkoutPlanDetail> getMyWorkoutPlan(int id) => request(
+    'GET',
+    '/me/workout-plans/$id',
+    decode: objectOf(WorkoutPlanDetail.fromJson),
+  );
+
+  /// Chỉ gọi khi hội viên đã đánh dấu ô xác nhận lưu ý an toàn (NFR-04).
+  Future<WorkoutPlanSummary> applyWorkoutPlan(int id) => request(
+    'POST',
+    '/me/workout-plans/$id/apply',
+    body: const ApplyPlanRequest(disclaimerAccepted: true).toJson(),
+    decode: objectOf(WorkoutPlanSummary.fromJson),
+  );
+
   bool get _signedOut => session.state.value is SignedOut;
 
   /// Gửi bằng access token hiện tại; bị từ chối vì token hết hạn thì đợi token mới rồi gửi lại đúng một lần. [exclusive]

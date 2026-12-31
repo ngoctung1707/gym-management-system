@@ -24,6 +24,11 @@ import '../../features/membership/presentation/checkout_screen.dart';
 import '../../features/membership/presentation/package_detail_screen.dart';
 import '../../features/membership/presentation/packages_screen.dart';
 import '../../features/payment/presentation/payment_screen.dart';
+import '../../features/plan/presentation/my_plans_screen.dart';
+import '../../features/plan/presentation/plan_generating_screen.dart';
+import '../../features/plan/presentation/plan_preview_screen.dart';
+import '../../features/plan/presentation/split_screen.dart';
+import '../../features/plan/presentation/training_profile_screen.dart';
 import '../api/api.dart';
 import '../session/session_providers.dart';
 import '../widgets/app_button.dart';
@@ -147,6 +152,37 @@ final routerProvider = Provider<GoRouter>((ref) {
           _ => const _NotFoundScreen(),
         },
       ),
+      GoRoute(
+        path: Routes.memberTrainingProfile,
+        builder: (_, state) => TrainingProfileScreen(
+          initialStep: int.tryParse(state.uri.queryParameters['step'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: Routes.memberPlan,
+        builder: (_, _) => const MyPlansScreen(),
+      ),
+      GoRoute(
+        path: Routes.memberPlanSplit,
+        builder: (_, _) => const SplitScreen(),
+      ),
+      GoRoute(
+        path: '${Routes.memberPlan}/generating/:id',
+        builder: (_, state) => switch (_idOf(state, 'id')) {
+          final id? => PlanGeneratingScreen(
+            key: ValueKey(id),
+            generationId: id,
+          ),
+          _ => const _NotFoundScreen(),
+        },
+      ),
+      GoRoute(
+        path: '${Routes.memberPlan}/:id/preview',
+        builder: (_, state) => switch (_idOf(state, 'id')) {
+          final id? => PlanPreviewScreen(key: ValueKey(id), planId: id),
+          _ => const _NotFoundScreen(),
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MemberShell(shell: shell),
         branches: [
@@ -156,6 +192,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             const ComingSoonTab(
               title: 'Lịch tập',
               description: 'Lịch tập trong tuần của bạn sẽ hiện ở đây.',
+              actionLabel: 'Kế hoạch của tôi',
+              actionRoute: Routes.memberPlan,
             ),
           ),
           _tab(Routes.memberCheckIn, const CheckInTab()),

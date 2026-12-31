@@ -27,6 +27,16 @@ abstract final class Routes {
       '/member/checkout/$membershipId';
   static String memberPayment(String transactionRef) =>
       '/member/payment/$transactionRef';
+  static const memberTrainingProfile = '/member/training-profile';
+
+  /// Mở thẳng một bước của hồ sơ tập, từ 1 đến 4.
+  static String memberTrainingProfileAt(int step) =>
+      '$memberTrainingProfile?step=$step';
+  static const memberPlan = '/member/plan';
+  static const memberPlanSplit = '$memberPlan/split';
+  static String memberPlanGenerating(int generationId) =>
+      '$memberPlan/generating/$generationId';
+  static String memberPlanPreview(int planId) => '$memberPlan/$planId/preview';
   static const trainerToday = '/trainer/today';
 }
 

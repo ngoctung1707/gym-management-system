@@ -39,6 +39,10 @@ class ConstraintErrorsTests {
                 .isEqualTo(ErrorCode.UPCOMING_MEMBERSHIP_EXISTS);
         assertThat(ConstraintErrors.codeOf(violation("body_metric_member_id_measured_at_key")))
                 .isEqualTo(ErrorCode.DUPLICATE_MEASUREMENT);
+        assertThat(ConstraintErrors.codeOf(violation("ux_plan_generation_running")))
+                .isEqualTo(ErrorCode.GENERATION_IN_PROGRESS);
+        assertThat(ConstraintErrors.codeOf(violation("ux_workout_plan_pending")))
+                .isEqualTo(ErrorCode.REVIEW_IN_PROGRESS);
         assertThat(ConstraintErrors.codeOf(violation("rang_buoc_la"))).isEqualTo(ErrorCode.INTERNAL_ERROR);
         assertThat(ConstraintErrors.codeOf(violation(null))).isEqualTo(ErrorCode.INTERNAL_ERROR);
         assertThat(ConstraintErrors.codeOf(new DataIntegrityViolationException("a"))).isEqualTo(ErrorCode.INTERNAL_ERROR);

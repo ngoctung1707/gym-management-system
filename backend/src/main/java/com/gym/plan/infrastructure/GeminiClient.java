@@ -60,6 +60,10 @@ class GeminiClient {
         this.retryDelay = retryDelay;
     }
 
+    String model() {
+        return model;
+    }
+
     /** Google bận (429, 503) thì thử lại một lần, nên lâu nhất khoảng hai lần hạn chờ cộng 2 giây. */
     JsonNode generate(String systemInstruction, String input, Map<String, Object> schema) {
         ExternalCalls.requireNoTransaction("Gemini");

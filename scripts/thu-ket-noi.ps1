@@ -69,7 +69,8 @@ function Test-Email {
 function Test-Gemini {
     Write-Host "== Gemini =="
     if (-not (Test-Configured "Gemini" @("GEMINI_API_KEY", "GEMINI_MODEL"))) { return }
-    if (-not (Invoke-LiveTest "GeminiClientLiveTests")) { $script:ok = $false }
+    Write-Host "Goi thu mot lan, roi do 8 lan voi du lieu co that. Thuong mat vai phut, dung tat cua so..."
+    if (-not (Invoke-LiveTest "GeminiClientLiveTests,GeminiAiPlanAdapterLiveTests")) { $script:ok = $false }
 }
 
 function Test-Vnpay {
