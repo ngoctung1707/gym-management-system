@@ -171,6 +171,7 @@ export 'models/plan_exercise_item.dart';
 export 'models/plan_generation.dart';
 export 'models/plan_impact.dart';
 export 'models/plan_issue.dart';
+export 'models/plan_issue_code.dart';
 export 'models/plan_proposal.dart';
 export 'models/plan_review_item.dart';
 export 'models/plan_session_detail.dart';

@@ -46,7 +46,8 @@ class PlanChecker {
 
     /**
      * Bản nháp không còn áp dụng được: hồ sơ đã đổi, hoặc có bài nay chống chỉ định, vượt mức va đập, đã ẩn hay thiếu
-     * thiết bị. Mức va đập được nới thì nháp vẫn dùng được.
+     * thiết bị. Mức va đập được nới thì nháp vẫn dùng được. Lý do PT ghi không có tác dụng ở đây: nháp quay về từ lúc chờ
+     * duyệt thì không còn PT chịu trách nhiệm.
      */
     boolean isOutdated(WorkoutPlan draft, TrainingPreferences preferences) {
         List<ExerciseInfo> used = exercisesOf(draft);
@@ -58,8 +59,6 @@ class PlanChecker {
 
     private Change compare(
             WorkoutPlan plan, TrainingPreferences preferences, List<ExerciseInfo> used, ImpactLevel maxImpact) {
-        Set<BodyRegion> contraindications = used.stream()
-                .flatMap(exercise -> exercise.contraindications().stream()).collect(Collectors.toSet());
         List<WorkoutPlanSession> sessions = plan.sessions();
         CurrentPlan current = new CurrentPlan(
                 plan.goal().code(),
@@ -68,7 +67,9 @@ class PlanChecker {
                 sessions.stream().map(WorkoutPlanSession::dayOfWeek).toList(),
                 plan.availableDays(),
                 sessions.stream().mapToInt(WorkoutPlanSession::estimatedMinutes).max().orElse(0),
-                contraindications);
+                plan.maxSessionMinutes(),
+                contraindicationsOf(plan, used),
+                plan.isReviewed());
         Wishes wishes = new Wishes(
                 goals.findById(preferences.goalId()).map(TrainingGoal::code).orElseThrow(),
                 preferences.level(),
@@ -76,6 +77,22 @@ class PlanChecker {
                 preferences.maxSessionMinutes(),
                 preferences.injuredRegions());
         return PlanImpactCalculator.compare(current, wishes, () -> reader.read(preferences, maxImpact).options());
+    }
+
+    /** Bài PT giữ có lý do: chỉ tính vùng hội viên khai sau lúc duyệt. */
+    private static Set<BodyRegion> contraindicationsOf(WorkoutPlan plan, List<ExerciseInfo> used) {
+        Set<Long> kept = plan.isReviewed()
+                ? plan.sessions().stream()
+                        .flatMap(session -> session.exercises().stream())
+                        .filter(exercise -> exercise.overrideReason() != null)
+                        .map(WorkoutPlanExercise::exerciseId)
+                        .collect(Collectors.toSet())
+                : Set.of();
+        Set<BodyRegion> known = plan.injuredRegions();
+        return used.stream()
+                .flatMap(exercise -> exercise.contraindications().stream()
+                        .filter(region -> !kept.contains(exercise.id()) || !known.contains(region)))
+                .collect(Collectors.toSet());
     }
 
     private List<ExerciseInfo> exercisesOf(WorkoutPlan plan) {

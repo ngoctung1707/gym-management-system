@@ -1,4 +1,4 @@
-package com.gym.body.domain;
+package com.gym.body;
 
 public enum FindingBasis {
     MEASURED,

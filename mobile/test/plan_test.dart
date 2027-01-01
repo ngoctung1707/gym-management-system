@@ -111,6 +111,7 @@ Map<String, Object?> summary(
   int? week,
   String? next,
   String? reviewer,
+  String? rejected,
 }) => {
   'id': id,
   'goal': {'id': 1, 'code': 'G1', 'name': 'Giảm mỡ'},
@@ -125,6 +126,7 @@ Map<String, Object?> summary(
   'totalWeeks': 8,
   'nextSessionDate': next,
   'reviewerName': reviewer,
+  'rejectReason': rejected,
   'createdAt': '2030-03-04T08:00:00+07:00',
 };
 
@@ -170,6 +172,7 @@ Map<String, Object?> detail(
   'sessions': [
     {
       'id': 1,
+      'templateId': 21,
       'order': 1,
       'dayOfWeek': 1,
       'name': 'Toàn thân A',
@@ -181,6 +184,7 @@ Map<String, Object?> detail(
     },
     {
       'id': 2,
+      'templateId': 22,
       'order': 2,
       'dayOfWeek': 4,
       'name': 'Toàn thân B',
@@ -1013,6 +1017,63 @@ void main() {
       expect(title('Hồ sơ tập luyện'), findsOneWidget);
     });
 
+    testWidgets('bị trả lại: thấy lý do, kế hoạch đang tập vẫn còn, tạo lại', (
+      tester,
+    ) async {
+      final returned = summary(
+        'ARCHIVED',
+        name: 'Trên – Dưới',
+        reviewer: 'Trần Minh',
+        rejected: 'Quá sức: giảm còn 3 buổi',
+      );
+      plans = [
+        returned,
+        summary('ACTIVE', id: 6, start: '2030-03-05', week: 2),
+      ];
+      planDetail = detail(returned);
+      backend.handlers['/me/workout-plans/6'] = (_) =>
+          json(200, detail(summary('ACTIVE', id: 6)));
+      await open(tester);
+      expect(find.text('Huấn luyện viên đã trả lại kế hoạch'), findsOneWidget);
+      expect(find.text('Trần Minh: Quá sức: giảm còn 3 buổi'), findsOneWidget);
+      expect(find.textContaining('Tuần 2/8'), findsOneWidget);
+      expect(find.text('Yêu cầu kế hoạch mới'), findsNothing);
+
+      await tap(tester, 'Xem kế hoạch bị trả lại');
+      expect(find.textContaining('Quá sức: giảm còn 3 buổi'), findsOneWidget);
+      expect(find.textContaining('Chưa từng áp dụng'), findsOneWidget);
+      expect(find.text('Áp dụng kế hoạch'), findsNothing);
+      await back(tester);
+
+      await tap(tester, 'Tạo lại kế hoạch');
+      expect(title('Hồ sơ tập luyện'), findsOneWidget);
+    });
+
+    testWidgets('chỉ có kế hoạch bị trả lại thì vẫn hiện, không báo trống', (
+      tester,
+    ) async {
+      plans = [summary('ARCHIVED', rejected: 'Chỉ số đã cũ')];
+      planDetail = detail(summary('ARCHIVED', rejected: 'Chỉ số đã cũ'));
+      await open(tester);
+      expect(find.text('Huấn luyện viên: Chỉ số đã cũ'), findsOneWidget);
+      expect(find.text('Chưa có kế hoạch tập'), findsNothing);
+      expect(find.text(_disclaimer), findsOneWidget);
+    });
+
+    testWidgets('đã tạo kế hoạch mới thì thôi nhắc kế hoạch bị trả lại', (
+      tester,
+    ) async {
+      plans = [
+        summary('DRAFT', id: 8),
+        summary('ARCHIVED', id: 7, rejected: 'Quá sức'),
+      ];
+      backend.handlers['/me/workout-plans/8'] = (_) =>
+          json(200, detail(summary('DRAFT', id: 8)));
+      await open(tester);
+      expect(find.text('Huấn luyện viên đã trả lại kế hoạch'), findsNothing);
+      expect(find.text('Xem và áp dụng'), findsOneWidget);
+    });
+
     testWidgets('đã áp dụng nhưng chưa tới ngày bắt đầu', (tester) async {
       plans = [
         summary(
@@ -1048,11 +1109,21 @@ void main() {
     }
 
     saved = profile();
-    plans = [
-      summary('ACTIVE', start: '2030-03-05', week: 2, next: '2030-03-14'),
-    ];
+    final returned = summary(
+      'ARCHIVED',
+      reviewer: 'Trần Minh',
+      rejected: 'Chỉ số đã cũ: em đo lại giúp anh',
+    );
+    plans = [returned, summary('ACTIVE', id: 6, start: '2030-03-05', week: 2)];
+    backend.handlers['/me/workout-plans/6'] = (_) =>
+        json(200, detail(summary('ACTIVE', id: 6)));
+    planDetail = detail(returned);
     await open(tester, textScale: 2, size: const Size(360, 740));
     await check();
+    await tap(tester, 'Xem kế hoạch bị trả lại');
+    await check();
+    await back(tester);
+    planDetail = detail(summary('DRAFT'));
     await tap(tester, 'Hồ sơ tập luyện');
     for (var step = 1; step < 4; step++) {
       await check();

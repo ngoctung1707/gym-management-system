@@ -5,6 +5,7 @@ import com.gym.plan.domain.GeneratedSession;
 import com.gym.plan.domain.PlanStatus;
 import com.gym.plan.domain.SessionStatus;
 import com.gym.plan.domain.SessionStatusReason;
+import com.gym.plan.domain.SplitSessionTemplate;
 import com.gym.plan.domain.TrainingProfile;
 import com.gym.plan.domain.TrainingProfileRepository;
 import com.gym.plan.domain.WeekScheduleGenerator;
@@ -117,7 +118,11 @@ class WorkoutSessionService {
 
     /** Thuật toán chỉ xét trùng hay không, nên dùng mã số thay cho mã chữ. */
     private static Set<String> musclesOf(WorkoutPlanSession session) {
-        return session.template().muscleGroupIds().stream().map(String::valueOf).collect(Collectors.toSet());
+        return musclesOf(session.template());
+    }
+
+    static Set<String> musclesOf(SplitSessionTemplate template) {
+        return template.muscleGroupIds().stream().map(String::valueOf).collect(Collectors.toSet());
     }
 
     /** Buổi chưa tập của kế hoạch bị thay, từ ngày kế hoạch mới bắt đầu. Buổi trước đó giữ nguyên. */

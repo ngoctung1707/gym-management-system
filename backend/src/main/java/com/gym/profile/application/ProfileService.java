@@ -69,7 +69,11 @@ class ProfileService implements ProfileApi {
     @Transactional(readOnly = true)
     public Optional<MemberInfo> findMember(long memberId) {
         return members.findById(memberId).map(member -> new MemberInfo(
-                member.id(), member.userId(), member.gender(), member.isAppEligible(calendar.today())));
+                member.id(),
+                member.userId(),
+                member.gender(),
+                member.ageOn(calendar.today()),
+                member.isAppEligible(calendar.today())));
     }
 
     @Override
@@ -92,6 +96,12 @@ class ProfileService implements ProfileApi {
     @Transactional(propagation = Propagation.MANDATORY)
     public void lockMember(long memberId) {
         members.lockById(memberId).orElseThrow();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Long> findTrainerId(long userId) {
+        return trainers.findByUserId(userId).map(Trainer::id);
     }
 
     @Override

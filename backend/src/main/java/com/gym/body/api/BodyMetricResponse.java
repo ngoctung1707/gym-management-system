@@ -3,6 +3,7 @@ package com.gym.body.api;
 import com.gym.body.BodyFatMethod;
 import com.gym.body.BodyMeasurement;
 import com.gym.body.application.BodyMetricView;
+import com.gym.body.application.PlainNumber;
 import com.gym.body.domain.MetricSource;
 import java.math.BigDecimal;
 import java.time.Instant;

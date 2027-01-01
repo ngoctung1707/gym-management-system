@@ -1,5 +1,7 @@
 package com.gym.body.domain;
 
+import com.gym.body.FindingBasis;
+import com.gym.body.FindingType;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

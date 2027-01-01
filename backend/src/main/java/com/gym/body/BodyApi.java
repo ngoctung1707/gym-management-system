@@ -10,6 +10,9 @@ public interface BodyApi {
     /** Đánh giá đang có giá trị, là đánh giá lưu sau cùng. Trống khi chưa nhập chỉ số. */
     Optional<AssessmentInfo> currentAssessment(long memberId);
 
+    /** Đánh giá đang có giá trị kèm số liệu sức khỏe. Nơi gọi phải kiểm tra người xem có quyền. */
+    Optional<BodyAssessmentDetails> assessmentDetails(long memberId);
+
     /** Đánh giá mà một kế hoạch đã dùng. */
     Optional<AssessmentInfo> findAssessment(long assessmentId);
 

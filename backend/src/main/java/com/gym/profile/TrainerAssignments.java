@@ -1,5 +1,6 @@
 package com.gym.profile;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -13,6 +14,9 @@ public interface TrainerAssignments {
 
     /** Id huấn luyện viên đang phụ trách hội viên này. */
     Optional<Long> currentTrainer(long memberId);
+
+    /** Id các hội viên do huấn luyện viên này phụ trách. */
+    List<Long> membersOf(long trainerId);
 
     /** Số học viên theo id huấn luyện viên; người chưa có học viên thì không có dòng. */
     Map<Long, Integer> memberCounts();

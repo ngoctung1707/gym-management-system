@@ -47,7 +47,8 @@ public class WorkoutPlanExercise {
     protected WorkoutPlanExercise() {
     }
 
-    WorkoutPlanExercise(WorkoutPlanSession planSession, int orderInSession, SelectedExercise item) {
+    WorkoutPlanExercise(
+            WorkoutPlanSession planSession, int orderInSession, SelectedExercise item, String overrideReason) {
         this.planSession = planSession;
         this.exerciseId = item.exerciseId();
         this.orderInSession = orderInSession;
@@ -56,6 +57,7 @@ public class WorkoutPlanExercise {
         this.repMax = item.repMax();
         this.durationSeconds = item.durationSeconds();
         this.restSeconds = item.restSeconds();
+        this.overrideReason = overrideReason;
     }
 
     public Long id() {

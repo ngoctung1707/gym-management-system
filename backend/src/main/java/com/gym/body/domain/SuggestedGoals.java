@@ -1,5 +1,6 @@
 package com.gym.body.domain;
 
+import com.gym.body.FindingType;
 import com.gym.exercise.ImpactLevel;
 import java.util.List;
 import java.util.Map;

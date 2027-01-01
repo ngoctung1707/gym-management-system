@@ -17,7 +17,9 @@ class WorkoutPlan {
   level : Level
   availableDays : Set<DayOfWeek>
   maxSessionMinutes : int
+  injuredRegions : Set<BodyRegion>
   status : PlanStatus
+  statusChangedAt : Instant
   generatedBy : PlanSource
   rejectReason : String
   startDate : LocalDate
@@ -25,8 +27,10 @@ class WorkoutPlan {
   missedStreak : int
   --
   submitForReview()
+  returnToDraft()
+  edit(sessions, minutes, preferences)
   activate(start, weeks)
-  approve(reviewer, start, weeks)
+  approve(reviewer, preferences, start, weeks)
   moveTrainingDays(days, availableDays)
   reject(trainer, reason)
   archive()

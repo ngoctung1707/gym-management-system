@@ -72,6 +72,7 @@ export const errorMessages = {
   REST_DAY_LOCKED: "Không xếp buổi vào ngày nghỉ cố định của hội viên",
   RECOVERY_CONFLICT: "Hai buổi cùng nhóm cơ nằm ở hai ngày liền kề",
   OVERRIDE_REASON_REQUIRED: "Cần ghi lý do khi giữ bài chống chỉ định hoặc vượt mức va đập",
+  EXERCISE_UNAVAILABLE: "Có bài tập không còn dùng được, hãy chọn bài khác",
   PLAN_NOT_EDITABLE: "Kế hoạch không còn sửa được",
   PLAN_NOT_PENDING_REVIEW: "Kế hoạch không còn chờ duyệt",
   NOT_ENOUGH_EXERCISES: "Không đủ bài phù hợp cho buổi này",

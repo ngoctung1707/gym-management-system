@@ -1,6 +1,7 @@
 package com.gym.appointment.application;
 
 import com.gym.appointment.AppointmentApi;
+import com.gym.appointment.TrainerAssignmentEnded;
 import com.gym.appointment.TrainingAvailability;
 import com.gym.appointment.TrainingAvailability.Preference;
 import com.gym.appointment.domain.TrainerAssignment;
@@ -29,6 +30,7 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -48,6 +50,7 @@ public class TrainerAssignmentService implements AppointmentApi {
     private final ObjectProvider<TrainingAvailability> availability;
     private final AuditService audit;
     private final GymCalendar calendar;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     TrainerAssignmentService(
@@ -59,6 +62,7 @@ public class TrainerAssignmentService implements AppointmentApi {
             ObjectProvider<TrainingAvailability> availability,
             AuditService audit,
             GymCalendar calendar,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.assignments = assignments;
         this.schedules = schedules;
@@ -68,6 +72,7 @@ public class TrainerAssignmentService implements AppointmentApi {
         this.availability = availability;
         this.audit = audit;
         this.calendar = calendar;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -149,7 +154,7 @@ public class TrainerAssignmentService implements AppointmentApi {
             throw new BusinessException(ErrorCode.TRAINER_FULL);
         }
         if (current != null) {
-            current.end(today);
+            end(current, today);
             // ux_assignment_active kiểm tra từng câu lệnh: phân công cũ phải rời ACTIVE trong CSDL trước.
             assignments.flush();
         }
@@ -172,7 +177,7 @@ public class TrainerAssignmentService implements AppointmentApi {
     public void onMembershipEnded(MembershipEnded event) {
         assignments.lockActive(event.memberId())
                 .filter(assignment -> assignment.membershipId() == event.membershipId())
-                .ifPresent(assignment -> assignment.end(event.endDate()));
+                .ifPresent(assignment -> end(assignment, event.endDate()));
     }
 
     @Override
@@ -188,9 +193,14 @@ public class TrainerAssignmentService implements AppointmentApi {
         return assignments.lockActive(memberId)
                 .filter(assignment -> !assignment.isEffectiveOn(date))
                 .map(assignment -> {
-                    assignment.end(date);
+                    end(assignment, date);
                     return true;
                 })
                 .orElse(false);
+    }
+
+    private void end(TrainerAssignment assignment, LocalDate date) {
+        assignment.end(date);
+        events.publishEvent(new TrainerAssignmentEnded(assignment.memberId(), assignment.trainerId()));
     }
 }

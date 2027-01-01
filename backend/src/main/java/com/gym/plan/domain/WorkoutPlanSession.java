@@ -42,7 +42,7 @@ public class WorkoutPlanSession {
     @JdbcTypeCode(SqlTypes.SMALLINT)
     private int estimatedMinutes;
 
-    @OneToMany(mappedBy = "planSession", cascade = CascadeType.PERSIST)
+    @OneToMany(mappedBy = "planSession", cascade = CascadeType.PERSIST, orphanRemoval = true)
     @OrderBy("orderInSession")
     @BatchSize(size = 50)
     private List<WorkoutPlanExercise> exercises = new ArrayList<>();
@@ -63,7 +63,19 @@ public class WorkoutPlanSession {
         this.dayOfWeek = dayOfWeek;
         this.estimatedMinutes = estimatedMinutes;
         for (SelectedExercise item : selected) {
-            exercises.add(new WorkoutPlanExercise(this, exercises.size() + 1, item));
+            exercises.add(new WorkoutPlanExercise(this, exercises.size() + 1, item, null));
+        }
+    }
+
+    void clearExercises() {
+        exercises.clear();
+    }
+
+    void edit(EditedSession edited, int newEstimatedMinutes) {
+        dayOfWeek = edited.dayOfWeek();
+        estimatedMinutes = newEstimatedMinutes;
+        for (EditedExercise item : edited.exercises()) {
+            exercises.add(new WorkoutPlanExercise(this, exercises.size() + 1, item.target(), item.overrideReason()));
         }
     }
 

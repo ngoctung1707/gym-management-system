@@ -87,7 +87,11 @@ public class TrainingProfileService {
     /** @throws BusinessException {@code NOT_FOUND} khi chưa khai */
     @Transactional(readOnly = true)
     public TrainingProfileView get(long userId) {
-        long memberId = memberOf(userId);
+        return of(memberOf(userId));
+    }
+
+    /** Nơi gọi phải kiểm tra người xem có quyền. */
+    TrainingProfileView of(long memberId) {
         TrainingProfile profile = trainingProfiles.findByMemberId(memberId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
         return view(profile, activePlan(memberId)

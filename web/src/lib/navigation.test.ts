@@ -34,6 +34,13 @@ test("mục Bài tập của Admin cần quyền duyệt, Trainer chỉ cần qu
   expect(visibleNav(trainerNav, trainer, false).map(({ label }) => label)).toEqual(["Thư viện bài tập"]);
 });
 
+test("mục Kế hoạch chờ duyệt cần quyền duyệt và sáng cả khi đang mở một kế hoạch", () => {
+  const trainer = user({ role: "TRAINER", permissions: ["plan:approve:assigned"] });
+  expect(visibleNav(trainerNav, trainer, false).map(({ label }) => label)).toEqual(["Kế hoạch chờ duyệt"]);
+  expect(activeHref(trainerNav, "/trainer/plans/7")).toBe("/trainer/reviews");
+  expect(activeHref(trainerNav, "/trainer/exercises")).toBe("/trainer/exercises");
+});
+
 test("mỗi lúc chỉ một mục đang mở", () => {
   expect(activeHref(adminNav, "/admin")).toBe("/admin");
   expect(activeHref(adminNav, "/admin/demo")).toBe("/admin/demo");

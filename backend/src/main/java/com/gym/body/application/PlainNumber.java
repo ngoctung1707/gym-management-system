@@ -1,14 +1,14 @@
-package com.gym.body.api;
+package com.gym.body.application;
 
 import java.math.BigDecimal;
 
-final class PlainNumber {
+public final class PlainNumber {
 
     private PlainNumber() {
     }
 
     /** Bỏ số 0 thừa của cột CSDL: {@code 62.40} thành {@code 62.4}, {@code 30.00} thành {@code 30}. */
-    static BigDecimal of(BigDecimal value) {
+    public static BigDecimal of(BigDecimal value) {
         if (value == null) {
             return null;
         }

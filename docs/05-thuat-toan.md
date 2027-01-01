@@ -140,6 +140,12 @@ Xét theo thứ tự, dừng ở dòng đầu tiên đúng:
 | `DAYS_CHANGED_NEXT_WEEK` | Dãy ngày xếp được khác. Đổi `day_of_week` của buổi mẫu và ảnh chụp; tuần này giữ nguyên, tuần sau đã sinh thì sinh lại |
 | `NONE` | Dãy ngày không đổi. Cập nhật ảnh chụp |
 
+**Kế hoạch PT đã duyệt** (`reviewed_by_id` có giá trị). Lúc PT lưu và lúc duyệt đều chụp lại `available_days`, `max_session_minutes`, `injured_regions` theo hồ sơ khi đó. Bảng trên đổi ba chỗ, để không báo lại điều PT đã cố ý chọn:
+
+- Buổi dài hơn thời lượng mới chỉ tính khi hội viên giảm thời lượng so với ảnh chụp.
+- Bài PT giữ có lý do (`override_reason`) chỉ tính khi chống chỉ định với vùng chưa có trong `injured_regions`.
+- Kiểu lịch và số buổi vẫn hợp lệ, mọi ngày tập vẫn còn rảnh thì là `NONE`, không tự dời ngày PT xếp. Có ngày không còn rảnh thì theo bảng trên.
+
 Khi áp dụng bản nháp cũng so bằng hàm này: khác `NONE`, hoặc có bài nay chống chỉ định, vượt mức va đập, đã ẩn hay thiếu thiết bị, hoặc nháp quá `plan.draft_ttl_hours`, thì trả `PLAN_OUTDATED`.
 
 ## 6. Đánh giá thể trạng – `BodyAssessmentService`
@@ -175,6 +181,17 @@ Phụ lục I.2, BR-27, 28, 33. Phần phân đoạn đã bỏ.
 | `impactLevel` ≤ mức tối đa (BR-28) | Bắt buộc | Bắt buộc | Cảnh báo, cần lý do |
 | Đúng loại buổi, nhóm cơ chính nằm trọn trong buổi (BR-53) | Bắt buộc | Không xét | Không xét |
 | Không giao bài `ADVANCED` cho `BEGINNER` (BR-52) | Bắt buộc | Không xét | Không xét |
+
+**Trainer soạn, sửa và duyệt** dùng chung `TrainerPlanChecker`, luôn so với hồ sơ hiện tại. Danh sách chờ duyệt và màn duyệt lấy cảnh báo từ cùng hàm này.
+
+| Mức | Mã | Khi |
+|---|---|---|
+| `BLOCKING` | `REST_DAY_LOCKED` | Buổi rơi vào ngày nghỉ cố định |
+| `BLOCKING` | `RECOVERY_CONFLICT` | Hai buổi mẫu chung nhóm cơ ở hai ngày liền kề, tính cả Chủ nhật – thứ Hai (BR-22) |
+| `BLOCKING` | `EXERCISE_UNAVAILABLE` | Bài không còn `PUBLISHED` hoặc thiếu thiết bị |
+| `NEEDS_REASON`, ghi lý do thì thành `WARNING` | `CONTRAINDICATED`, `IMPACT_TOO_HIGH` | Bài chống chỉ định, hoặc vượt mức va đập |
+| `WARNING` | `DURATION_EXCEEDED`, `EXERCISE_COUNT`, `MUSCLE_OVERLAP` | Buổi quá thời lượng; ngoài 3–10 bài; bài PT thêm làm trùng nhóm cơ chính ở hai ngày liền kề |
+| `WARNING` | `PROFILE_CHANGED`, `MEASUREMENT_STALE` | Đổi mục tiêu, trình độ sau khi gửi; chỉ số quá hạn |
 
 Loại buổi → loại bài: `STRENGTH` nhận `STRENGTH`, `HYBRID`; `CARDIO` nhận `CARDIO`, `HYBRID`; `RECOVERY` chỉ nhận `RECOVERY`; `HYBRID` nhận cả ba loại trừ `RECOVERY`.
 

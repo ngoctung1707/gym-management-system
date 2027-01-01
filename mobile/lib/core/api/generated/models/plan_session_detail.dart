@@ -6,6 +6,9 @@ import 'plan_exercise_item.dart';
 class PlanSessionDetail {
   const PlanSessionDetail({
     required this.id,
+
+    /// Buổi mẫu trong danh mục kiểu lịch
+    required this.templateId,
     required this.order,
     required this.dayOfWeek,
     required this.name,
@@ -17,6 +20,7 @@ class PlanSessionDetail {
   factory PlanSessionDetail.fromJson(Map<String, Object?> json) =>
       PlanSessionDetail(
         id: json["id"] as int,
+        templateId: json["templateId"] as int,
         order: json["order"] as int,
         dayOfWeek: json["dayOfWeek"] as int,
         name: json["name"] as String,
@@ -34,6 +38,9 @@ class PlanSessionDetail {
 
   final int id;
 
+  /// Buổi mẫu trong danh mục kiểu lịch
+  final int templateId;
+
   final int order;
 
   final int dayOfWeek;
@@ -46,6 +53,7 @@ class PlanSessionDetail {
 
   static const _knownKeys = <String>{
     "id",
+    "templateId",
     "order",
     "dayOfWeek",
     "name",
@@ -59,6 +67,7 @@ class PlanSessionDetail {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "id": this.id,
+    "templateId": this.templateId,
     "order": this.order,
     "dayOfWeek": this.dayOfWeek,
     "name": this.name,

@@ -3,7 +3,6 @@ package com.gym.plan;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.gym.TestAccounts;
@@ -19,6 +18,7 @@ import com.jayway.jsonpath.JsonPath;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,6 +32,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 /** Phần chung của kiểm thử kế hoạch tập: AI giả, luồng nền và CSDL thật. Hôm nay là thứ Hai 04/03/2030. */
 @Import(PlanTestSupport.Configuration.class)
@@ -115,7 +116,7 @@ public abstract class PlanTestSupport extends MembershipTestSupport {
     }
 
     protected ResultActions save(Person person, Map<String, Object> profile) throws Exception {
-        return mockMvc.perform(put("/api/me/training-profile").header("Authorization", person.bearer())
+        return mockMvc.perform(MockMvcRequestBuilders.put("/api/me/training-profile").header("Authorization", person.bearer())
                 .contentType(MediaType.APPLICATION_JSON).content(TestAccounts.json(profile)));
     }
 
@@ -160,6 +161,63 @@ public abstract class PlanTestSupport extends MembershipTestSupport {
             }
             Thread.sleep(20);
         }
+    }
+
+    /** Hội viên có PT Minh và một kế hoạch đang chờ Minh duyệt. Trả về mã kế hoạch. */
+    protected long submitted(Person person) throws Exception {
+        long planId = draft(person);
+        apply(person, planId).andExpect(status().isOk());
+        assertThat(planStatus(planId)).isEqualTo("PENDING_REVIEW");
+        return planId;
+    }
+
+    /** Bản sửa giống hệt kế hoạch đang lưu, ở dạng gửi lên API. */
+    protected Map<String, Object> editOf(String trainerBearer, long planId) throws Exception {
+        Map<String, Object> detail = JsonPath.read(mockMvc.perform(
+                        get("/api/trainer/workout-plans/{id}", planId).header("Authorization", trainerBearer))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString(), "$");
+        List<Map<String, Object>> sessions = JsonPath.read(detail, "$.plan.sessions");
+        return new HashMap<>(Map.of("splitId", detail.get("splitId"), "sessions", new ArrayList<>(sessions.stream()
+                .map(session -> new HashMap<>(Map.of(
+                        "templateId", session.get("templateId"),
+                        "dayOfWeek", session.get("dayOfWeek"),
+                        "exercises", new ArrayList<>(JsonPath.<List<Map<String, Object>>>read(session, "$.exercises")
+                                .stream().map(PlanTestSupport::editOfExercise).toList()))))
+                .toList())));
+    }
+
+    private static Map<String, Object> editOfExercise(Map<String, Object> item) {
+        Map<String, Object> edited = new HashMap<>();
+        edited.put("exerciseId", JsonPath.<Object>read(item, "$.exercise.id"));
+        for (String field : List.of("sets", "repMin", "repMax", "durationSeconds", "restSeconds", "overrideReason")) {
+            edited.put(field, item.get(field));
+        }
+        return edited;
+    }
+
+    @SuppressWarnings("unchecked")
+    protected static List<Map<String, Object>> sessionsIn(Map<String, Object> edit) {
+        return (List<Map<String, Object>>) edit.get("sessions");
+    }
+
+    @SuppressWarnings("unchecked")
+    protected static List<Map<String, Object>> exercisesIn(Map<String, Object> edit, int session) {
+        return (List<Map<String, Object>>) sessionsIn(edit).get(session).get("exercises");
+    }
+
+    protected ResultActions put(String bearer, long planId, Map<String, Object> edit) throws Exception {
+        return mockMvc.perform(MockMvcRequestBuilders.put("/api/trainer/workout-plans/{id}", planId)
+                .header("Authorization", bearer)
+                .contentType(MediaType.APPLICATION_JSON).content(TestAccounts.json(edit)));
+    }
+
+    protected ResultActions approve(String bearer, long planId) throws Exception {
+        return mockMvc.perform(post("/api/trainer/workout-plans/{id}/approve", planId).header("Authorization", bearer));
+    }
+
+    protected ResultActions reject(String bearer, long planId, String reason) throws Exception {
+        return mockMvc.perform(post("/api/trainer/workout-plans/{id}/reject", planId).header("Authorization", bearer)
+                .contentType(MediaType.APPLICATION_JSON).content(TestAccounts.json(Map.of("reason", reason))));
     }
 
     private void awaitIdle() {

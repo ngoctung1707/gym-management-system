@@ -1573,7 +1573,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Duyệt kế hoạch. Nhận xét gửi kèm trong thông báo cho học viên */
+        /** Duyệt kế hoạch. Nhận xét gửi kèm trong thông báo cho học viên. Kiểm tra lại với hồ sơ hiện tại của học viên */
         post: operations["approvePlan"];
         delete?: never;
         options?: never;
@@ -3639,6 +3639,11 @@ export interface components {
         PlanSessionDetail: {
             /** Format: int64 */
             id: number;
+            /**
+             * Format: int64
+             * @description Buổi mẫu trong danh mục kiểu lịch
+             */
+            templateId: number;
             order: number;
             dayOfWeek: number;
             name: string;
@@ -3888,6 +3893,8 @@ export interface components {
         };
         TrainerPlanDetail: {
             plan: components["schemas"]["WorkoutPlanDetail"];
+            /** Format: int64 */
+            splitId: number;
             member: components["schemas"]["MemberRef"];
             gender: components["schemas"]["Gender"];
             age: number;
@@ -3931,7 +3938,8 @@ export interface components {
         };
         PlanIssue: {
             severity: components["schemas"]["IssueSeverity"];
-            code: string;
+            /** @enum {string} */
+            code: "REST_DAY_LOCKED" | "RECOVERY_CONFLICT" | "EXERCISE_UNAVAILABLE" | "CONTRAINDICATED" | "IMPACT_TOO_HIGH" | "DURATION_EXCEEDED" | "EXERCISE_COUNT" | "MUSCLE_OVERLAP" | "PROFILE_CHANGED" | "MEASUREMENT_STALE";
             sessionOrder?: number | null;
             /** Format: int64 */
             exerciseId?: number | null;
@@ -7693,7 +7701,7 @@ export interface operations {
             };
             /** @description Mã lỗi: UNAUTHENTICATED */
             401: components["responses"]["Problem"];
-            /** @description Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED */
+            /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: NOT_FOUND */
             404: components["responses"]["Problem"];
@@ -7727,13 +7735,13 @@ export interface operations {
             400: components["responses"]["Problem"];
             /** @description Mã lỗi: UNAUTHENTICATED */
             401: components["responses"]["Problem"];
-            /** @description Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED */
+            /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: NOT_FOUND */
             404: components["responses"]["Problem"];
             /** @description Mã lỗi: PLAN_NOT_EDITABLE */
             409: components["responses"]["Problem"];
-            /** @description Mã lỗi: REST_DAY_LOCKED, RECOVERY_CONFLICT, OVERRIDE_REASON_REQUIRED */
+            /** @description Mã lỗi: REST_DAY_LOCKED, RECOVERY_CONFLICT, EXERCISE_UNAVAILABLE, OVERRIDE_REASON_REQUIRED. Danh sách PlanIssue ở meta.issues */
             422: components["responses"]["Problem"];
         };
     };
@@ -7765,6 +7773,8 @@ export interface operations {
             401: components["responses"]["Problem"];
             /** @description Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED */
             403: components["responses"]["Problem"];
+            /** @description Mã lỗi: TRAINING_PROFILE_REQUIRED */
+            422: components["responses"]["Problem"];
         };
     };
     approvePlan: {
@@ -7795,12 +7805,14 @@ export interface operations {
             400: components["responses"]["Problem"];
             /** @description Mã lỗi: UNAUTHENTICATED */
             401: components["responses"]["Problem"];
-            /** @description Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED */
+            /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: NOT_FOUND */
             404: components["responses"]["Problem"];
             /** @description Mã lỗi: PLAN_NOT_PENDING_REVIEW */
             409: components["responses"]["Problem"];
+            /** @description Mã lỗi: REST_DAY_LOCKED, RECOVERY_CONFLICT, EXERCISE_UNAVAILABLE, OVERRIDE_REASON_REQUIRED. Danh sách PlanIssue ở meta.issues */
+            422: components["responses"]["Problem"];
         };
     };
     rejectPlan: {
@@ -7831,7 +7843,7 @@ export interface operations {
             400: components["responses"]["Problem"];
             /** @description Mã lỗi: UNAUTHENTICATED */
             401: components["responses"]["Problem"];
-            /** @description Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED */
+            /** @description Mã lỗi: FORBIDDEN */
             403: components["responses"]["Problem"];
             /** @description Mã lỗi: NOT_FOUND */
             404: components["responses"]["Problem"];
