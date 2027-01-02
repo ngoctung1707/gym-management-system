@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getApi, type Schemas } from "@/lib/api";
 import type { ExerciseSummary } from "@/lib/exercises";
+import { formatNumber } from "@/lib/format";
 
 export type PlanReviewItem = Schemas["PlanReviewItem"];
 export type TrainerPlanDetail = Schemas["TrainerPlanDetail"];
@@ -164,6 +165,26 @@ export const shortDay = (day: number) => SHORT_DAYS[day - 1];
 export const longDay = (day: number) => LONG_DAYS[day - 1];
 
 export const genderText: Record<Schemas["Gender"], string> = { MALE: "Nam", FEMALE: "Nữ" };
+
+/** Tên trung tính như trên ứng dụng, chỉ nói số nào đã tới ngưỡng nào (NFR-04). */
+export function findingTitle({ type, thresholdValue }: Schemas["BodyFinding"]): string {
+  const threshold = formatNumber(thresholdValue);
+  switch (type) {
+    case "HIGH_BMI":
+      return `BMI từ ngưỡng ${threshold}`;
+    case "HIGH_BODY_FAT":
+      return `% mỡ từ ngưỡng ${threshold}`;
+    case "HIGH_VISCERAL_FAT":
+      return `Mỡ nội tạng từ ngưỡng ${threshold}`;
+    case "LOW_MUSCLE_MASS":
+      return `Khối cơ xương dưới ${threshold} % chuẩn`;
+  }
+}
+
+export function findingValue({ type, measuredValue }: Schemas["BodyFinding"]): string {
+  const percent = type === "HIGH_BODY_FAT" || type === "LOW_MUSCLE_MASS";
+  return formatNumber(measuredValue) + (percent ? " %" : "");
+}
 
 /** Hai cảnh báo mà PT được giữ bài nếu ghi lý do. */
 export const needsReason = ({ code }: PlanIssue) => code === "CONTRAINDICATED" || code === "IMPACT_TOO_HIGH";

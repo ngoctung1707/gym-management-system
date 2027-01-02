@@ -105,6 +105,20 @@ test("danh sách trống và lỗi tải", async () => {
 
 // ------------------------------------------------------------- TP-02
 
+test("phát hiện thể trạng có chỉ số gốc, ngưỡng, ngày đo; số ước lượng có nhãn", async () => {
+  stored = trainerPlan();
+  stored.assessment!.findings = [
+    { type: "HIGH_BMI", measuredValue: 31.2, thresholdValue: 30, basis: "MEASURED", measuredAt: "2030-03-01T01:00:00Z", effect: "Tránh bài va đập cao." },
+    { type: "HIGH_BODY_FAT", measuredValue: 27.5, thresholdValue: 25, basis: "ESTIMATED", measuredAt: "2030-02-20T18:00:00Z", effect: "Nên giảm mỡ." },
+  ];
+  await openPlan();
+  const item = (title: string) => screen.getByText(title).closest("li")!.textContent;
+  expect(item("BMI từ ngưỡng 30")).toContain("31,2, đo ngày 01/03/2030");
+  expect(item("BMI từ ngưỡng 30")).not.toContain("ước lượng");
+  // 18 giờ UTC đã sang ngày hôm sau ở Việt Nam
+  expect(item("% mỡ từ ngưỡng 25")).toContain("27,5 %, đo ngày 21/02/2030ước lượng");
+});
+
 test("chi tiết có hồ sơ, tuyên bố miễn trừ; ngày nghỉ cố định bị khóa; chưa có ô nhận xét", async () => {
   await openPlan();
   expect(screen.getByRole("heading", { level: 1 })).toHaveProperty("textContent", expect.stringContaining("Kế hoạch của Phạm An"));
@@ -243,16 +257,80 @@ test("sửa số hiệp, đổi bài, thêm bài, bỏ bài, đổi thứ tự",
   expect(sent.sessions[0].exercises.map(({ exerciseId }) => exerciseId)).toEqual([110, 109]);
 });
 
-test("backend từ chối duyệt vì hồ sơ vừa đổi: báo lỗi và hiện cảnh báo mới", async () => {
+test("hồ sơ đổi đúng lúc gọi duyệt, backend từ chối: báo lỗi và hiện cảnh báo mới", async () => {
   await openPlan();
   const blocked = issue({ severity: "BLOCKING", code: "REST_DAY_LOCKED", sessionOrder: 2, message: "Buổi 2 rơi vào thứ Năm, ngày nghỉ cố định của học viên" });
-  stored = trainerPlan({ lockedDays: [3, 4, 5, 7], check: { ...okCheck, canSave: false, issues: [blocked] } });
-  backend.replies[APPROVE] = () => problem(422, "REST_DAY_LOCKED", { meta: { issues: [blocked] } });
+  backend.replies[APPROVE] = () => {
+    stored = trainerPlan({ lockedDays: [3, 4, 5, 7], check: { ...okCheck, canSave: false, issues: [blocked] } });
+    return problem(422, "REST_DAY_LOCKED", { meta: { issues: [blocked] } });
+  };
   click("Duyệt và gửi");
   expect(await screen.findByText(blocked.message)).toBeTruthy();
   expect(screen.getByRole("alert")).toBeTruthy();
+  expect(backend.count(APPROVE)).toBe(1);
   expect(button("Duyệt và gửi")).toHaveProperty("disabled", true);
   expect(router.url).toBe("/trainer/plans/31");
+});
+
+const contraindicated = (regions: string) =>
+  issue({
+    code: "CONTRAINDICATED",
+    sessionOrder: 1,
+    exerciseId: 101,
+    message: `Buổi 1: Bench Press chống chỉ định với vùng đang đau: ${regions}`,
+  });
+const profileChanged = issue({ code: "PROFILE_CHANGED", message: "Học viên đã đổi mục tiêu hoặc trình độ sau khi gửi kế hoạch" });
+
+test.each([
+  ["hội viên khai thêm vùng đau của bài đã ghi lý do", contraindicated("vai, gối")],
+  ["hội viên đổi mục tiêu hoặc trình độ", profileChanged],
+])("duyệt: %s thì dừng, hiện cảnh báo mới, bấm lại mới duyệt", async (_, added) => {
+  const known = contraindicated("vai");
+  stored = trainerPlan({ check: { ...okCheck, issues: [known] } });
+  await openPlan();
+  const issues = added.code === "CONTRAINDICATED" ? [added] : [added, known];
+  stored = trainerPlan({ check: { ...okCheck, issues } });
+
+  click("Duyệt và gửi");
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain("Chưa duyệt:");
+  expect(within(alert).getAllByRole("listitem").map(({ textContent }) => textContent)).toEqual([added.message]);
+  expect(backend.count(APPROVE)).toBe(0);
+  expect(router.url).toBe("/trainer/plans/31");
+
+  await enabled("Duyệt và gửi");
+  click("Duyệt và gửi");
+  await waitFor(() => expect(router.url).toBe("/trainer/reviews"));
+  expect(backend.count(APPROVE)).toBe(1);
+});
+
+test("duyệt bản vừa sửa: cảnh báo sau khi lưu khác bản đang xem thì đã lưu nhưng chưa duyệt", async () => {
+  await openPlan();
+  click("Thứ Ba");
+  await enabled("Duyệt và gửi");
+  const after = trainerPlan({ check: { ...okCheck, issues: [profileChanged] } });
+  after.plan.sessions[0].dayOfWeek = 2;
+  stored = after;
+  click("Duyệt và gửi");
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toContain("Đã lưu thay đổi nhưng chưa duyệt");
+  expect(alert.textContent).toContain(profileChanged.message);
+  expect(backend.count(SAVE)).toBe(1);
+  expect(backend.count(APPROVE)).toBe(0);
+  expect(screen.queryByRole("button", { name: "Lưu thay đổi" })).toBeNull();
+  // Sửa tiếp thì lời nhắc cũ không còn đúng
+  click("Thứ Bảy");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("duyệt: nội dung kế hoạch đã bị sửa ở thẻ khác thì cũng dừng", async () => {
+  await openPlan();
+  stored = trainerPlan();
+  stored.plan.sessions[0].dayOfWeek = 6;
+  click("Duyệt và gửi");
+  expect((await screen.findByRole("alert")).textContent).toContain("Chưa duyệt:");
+  expect(button("Thứ Bảy").getAttribute("aria-pressed")).toBe("true");
+  expect(backend.count(APPROVE)).toBe(0);
 });
 
 test("kế hoạch đã được xử lý ở nơi khác: chỉ còn xem", async () => {

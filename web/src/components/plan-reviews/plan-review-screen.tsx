@@ -18,6 +18,7 @@ import {
   editedSessionsOf,
   moveSession,
   planCheckQuery,
+  type PlanIssue,
   planReviewsQuery,
   shortDay,
   toPlanRequest,
@@ -74,6 +75,8 @@ function Review({ detail }: { detail: TrainerPlanDetail }) {
   const [working, setWorking] = useState<"save" | "approve" | null>(null);
   const running = useRef(false);
   const [failure, setFailure] = useState<unknown>(null);
+  /** Có giá trị khi lần bấm duyệt vừa rồi dừng lại vì kế hoạch hoặc cảnh báo khác bản PT đang xem. */
+  const [changed, setChanged] = useState<{ saved: boolean; issues: PlanIssue[] } | null>(null);
 
   const saved = editedSessionsOf(detail);
   const sessions = draft ?? saved;
@@ -84,9 +87,13 @@ function Review({ detail }: { detail: TrainerPlanDetail }) {
   useLeaveWarning(dirty && editable);
 
   const session = sessions.find(({ order }) => String(order) === current) ?? sessions[0];
-  const change = (next: EditedSession) => {
+  const edit = (next: EditedSession[] | null) => {
     setFailure(null);
-    setDraft(sessions.map((item) => (item.order === next.order ? next : item)));
+    setChanged(null);
+    setDraft(next);
+  };
+  const change = (next: EditedSession) => {
+    edit(sessions.map((item) => (item.order === next.order ? next : item)));
   };
   const reload = () => {
     void queryClient.invalidateQueries({ queryKey: trainerPlanQuery(planId).queryKey });
@@ -101,16 +108,31 @@ function Review({ detail }: { detail: TrainerPlanDetail }) {
     running.current = true;
     setWorking(action);
     setFailure(null);
+    setChanged(null);
     try {
+      let latest: TrainerPlanDetail | null = null;
       if (dirty) {
-        const next = await getApi().request("put", "/trainer/workout-plans/{id}", {
+        latest = await getApi().request("put", "/trainer/workout-plans/{id}", {
           path: { id: planId },
           body: request,
         });
-        queryClient.setQueryData(trainerPlanQuery(planId).queryKey, next);
+        queryClient.setQueryData(trainerPlanQuery(planId).queryKey, latest);
         setDraft(null);
       }
       if (action === "approve") {
+        // Bài đã ghi lý do thì backend không chặn nữa, nên PT phải thấy cảnh báo mới nhất trước khi duyệt.
+        latest ??= await queryClient.fetchQuery({ ...trainerPlanQuery(planId), staleTime: 0 });
+        if (latest.plan.summary.status !== "PENDING_REVIEW") {
+          return;
+        }
+        const samePlan = dirty || isSame(request, toPlanRequest(latest.splitId, editedSessionsOf(latest)));
+        if (!samePlan || !isSame(check.issues, latest.check.issues)) {
+          setChanged({
+            saved: dirty,
+            issues: latest.check.issues.filter((issue) => !check.issues.some((known) => isSame(known, issue))),
+          });
+          return;
+        }
         await getApi().request("post", "/trainer/workout-plans/{id}/approve", { path: { id: planId }, body: {} });
         leave(`Đã duyệt kế hoạch của ${member.fullName}. Lịch mới chạy từ ngày mai.`);
       } else {
@@ -173,13 +195,27 @@ function Review({ detail }: { detail: TrainerPlanDetail }) {
           issues={check.issues.filter(({ sessionOrder }) => sessionOrder === session.order)}
           editable={editable && working === null}
           onChange={change}
-          onMove={(day) => {
-            setFailure(null);
-            setDraft(moveSession(sessions, session.order, day));
-          }}
+          onMove={(day) => edit(moveSession(sessions, session.order, day))}
         />
         <p className="rounded-md bg-status-upcoming-bg px-4 py-3 text-status-upcoming-fg">{plan.disclaimer}</p>
         {failure !== null && <FormError message={describeError(failure)} />}
+        {changed && editable && (
+          <div role="alert" className="flex flex-col gap-1 rounded-md bg-status-pending-bg px-4 py-3">
+            <p className="type-body-m-strong">
+              {`${changed.saved ? "Đã lưu thay đổi nhưng chưa duyệt" : "Chưa duyệt"}: kế hoạch hoặc hồ sơ của học viên vừa thay đổi.`}
+            </p>
+            {changed.issues.length > 0 && (
+              <ul className="list-disc pl-5">
+                {changed.issues.map((issue) => (
+                  <li key={JSON.stringify(issue)} className="break-words">
+                    {issue.message}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p>Hãy xem lại rồi bấm Duyệt và gửi lần nữa.</p>
+          </div>
+        )}
         {editable && (
           <div className="flex flex-col-reverse gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <Button variant="secondary" disabled={working !== null} onClick={() => setRejecting(true)}>
@@ -190,10 +226,7 @@ function Review({ detail }: { detail: TrainerPlanDetail }) {
                 <Button
                   variant="ghost"
                   disabled={working !== null}
-                  onClick={() => {
-                    setDraft(null);
-                    setFailure(null);
-                  }}
+                  onClick={() => edit(null)}
                 >
                   Bỏ thay đổi
                 </Button>
@@ -229,6 +262,8 @@ function Review({ detail }: { detail: TrainerPlanDetail }) {
     </div>
   );
 }
+
+const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Kiểm tra bản đang sửa sau khi ngừng sửa nửa giây. Chưa sửa thì dùng kết quả đi kèm kế hoạch. */
 function usePlanCheck(detail: TrainerPlanDetail, request: ReturnType<typeof toPlanRequest>, active: boolean) {

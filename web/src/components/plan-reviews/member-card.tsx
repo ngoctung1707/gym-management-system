@@ -1,15 +1,8 @@
 import { Card } from "@/components/ui/card";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { formatDate, formatNumber } from "@/lib/format";
 import { impactText, levelText, regionText } from "@/lib/exercises";
-import { genderText, shortDay, type TrainerPlanDetail } from "@/lib/plan-reviews";
-import type { Schemas } from "@/lib/api";
-
-const findingText: Record<Schemas["FindingType"], string> = {
-  HIGH_BMI: "BMI cao",
-  HIGH_BODY_FAT: "Tỷ lệ mỡ cao",
-  HIGH_VISCERAL_FAT: "Mỡ nội tạng cao",
-  LOW_MUSCLE_MASS: "Khối cơ xương thấp",
-};
+import { findingTitle, findingValue, genderText, shortDay, type TrainerPlanDetail } from "@/lib/plan-reviews";
 
 /** Hồ sơ hiện tại của học viên, có thể đã đổi sau khi gửi kế hoạch. */
 export function MemberCard({ detail }: { detail: TrainerPlanDetail }) {
@@ -48,9 +41,16 @@ export function MemberCard({ detail }: { detail: TrainerPlanDetail }) {
             {`BMI ${formatNumber(assessment.bmi)} · Mức va đập tối đa: ${impactText[assessment.maxImpactLevel].toLowerCase()}`}
           </p>
           {assessment.findings.length > 0 && (
-            <ul className="flex flex-col gap-1">
-              {assessment.findings.map(({ type, measuredValue, effect }) => (
-                <li key={type}>{`${findingText[type]} (${formatNumber(measuredValue)}): ${effect}`}</li>
+            <ul className="flex flex-col gap-2">
+              {assessment.findings.map((finding) => (
+                <li key={finding.type}>
+                  <p className="type-body-m-strong">{findingTitle(finding)}</p>
+                  <p className="flex flex-wrap items-center gap-x-2">
+                    {`${findingValue(finding)}, đo ngày ${formatDate(new Date(finding.measuredAt))}`}
+                    {finding.basis === "ESTIMATED" && <StatusBadge status="neutral">ước lượng</StatusBadge>}
+                  </p>
+                  <p className="text-text-secondary">{finding.effect}</p>
+                </li>
               ))}
             </ul>
           )}

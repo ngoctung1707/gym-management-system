@@ -355,6 +355,26 @@ class TrainerPlanApiTests extends PlanTestSupport {
         }
     }
 
+    /** Không chặn được nữa vì đã có lý do, nên câu cảnh báo phải đổi để web biết mà dừng cho PT xem lại. */
+    @Test
+    void khaiThemVungDauThiCanhBaoCuaBaiDaCoLyDoDoiTheo() throws Exception {
+        keepShoulderExercise();
+        String message = "$.check.issues[?(@.code == 'CONTRAINDICATED')].message";
+        List<String> before = JsonPath.read(body(trainerGet(minh, "/workout-plans/" + planId)), message);
+        long exerciseId = shoulderExercise();
+        String other = unusedRegion();
+        jdbc.update("INSERT INTO exercise_contraindication(exercise_id, body_region) VALUES (?, ?)", exerciseId, other);
+        try {
+            save(ha, profile("injuredRegions", List.of("SHOULDER", other))).andExpect(status().isOk());
+
+            String latest = body(trainerGet(minh, "/workout-plans/" + planId));
+            assertThat(JsonPath.<Boolean>read(latest, "$.check.canSave")).isTrue();
+            assertThat(JsonPath.<List<String>>read(latest, message)).hasSize(1).isNotEqualTo(before);
+        } finally {
+            jdbc.update("DELETE FROM exercise_contraindication WHERE exercise_id = ? AND body_region = ?", exerciseId, other);
+        }
+    }
+
     // ------------------------------------------------------------- Sau khi duyệt
 
     /** Hồ sơ đổi sau lần sửa cuối của PT, PT duyệt thẳng: cả ba mục phải được chụp lại. */
