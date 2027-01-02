@@ -201,6 +201,7 @@ Các mũi tên đều đi xuống, không có vòng. Mọi module được dùng
 | `MembershipActivated`, `MembershipEnded` | membership | plan (BR-42), appointment (kết thúc phân công), notification |
 | `PaymentSucceeded`, `RefundRequired` | payment | notification |
 | `CheckInRecorded`, `CheckInRejected` | checkin | nhật ký Admin (WebSocket) |
+| `TrainerAssignmentEnded` | appointment | plan: kế hoạch đang chờ PT cũ duyệt về nháp, cùng transaction. Phát ở cả ba chỗ kết thúc phân công: đổi PT, hết gói, quá ngày |
 | `AppointmentRequested` | appointment | notification |
 | `AppointmentConfirmed` / `Cancelled` / `Completed` / `NoShow` | appointment | plan, notification |
 | `PlanPendingReview`, `PlanReviewed`, `WeekRescheduled`, `ProposalCreated` | plan | notification |
@@ -461,6 +462,8 @@ Tên từng tác vụ dùng trong mã: xem phần mô tả đầu file `04-api.y
 | Hai tài khoản cùng lúc đăng ký một khuôn mặt | `pg_advisory_xact_lock` chung cho mọi lần đăng ký khuôn mặt, lấy sau khi khóa `member`, rồi mới tìm khuôn mặt trùng và ghi. Người đến sau nhận `FACE_ALREADY_REGISTERED` |
 | Bấm tạo kế hoạch hai lần | Khóa dòng `member` rồi mới tìm yêu cầu chưa xong; người đến sau nhận `GENERATION_IN_PROGRESS` kèm mã yêu cầu đang chạy. `ux_plan_generation_running` chặn lần cuối |
 | Áp dụng kế hoạch hai lần, hoặc cùng lúc với tác vụ dọn nháp | Khóa dòng `member` rồi mới đọc kế hoạch. Kế hoạch cũ ghi `ARCHIVED` xuống CSDL (flush) trước khi kế hoạch mới thành `ACTIVE`, vì `ux_workout_plan_active` kiểm tra từng câu lệnh |
+| PT duyệt hai lần, hoặc cùng lúc Admin đổi PT | Khóa dòng `member` rồi mới đọc phân công và kế hoạch. Duyệt trước thì kế hoạch chạy; đổi PT trước thì PT cũ nhận 404 |
+| PT thay hoặc đảo bài trong một buổi | Xóa bài cũ xuống CSDL (flush) rồi mới thêm bài mới, vì ràng buộc trùng bài, trùng thứ tự kiểm tra từng câu lệnh |
 | Đổi ngày rảnh làm hai buổi mẫu tạm trùng thứ | V6 đổi ràng buộc `UNIQUE (plan_id, day_of_week)` thành kiểm tra khi kết thúc transaction |
 | Lùi lịch làm hai buổi tạm trùng ngày | Ràng buộc `ex_session_one_per_day` chỉ kiểm tra khi kết thúc transaction |
 | Tác vụ cuối ngày lỗi ở một Member | Mỗi Member một transaction riêng; ghi lỗi, đi tiếp, `job_run = PARTIAL` |

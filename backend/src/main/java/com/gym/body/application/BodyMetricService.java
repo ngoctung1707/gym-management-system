@@ -2,7 +2,10 @@ package com.gym.body.application;
 
 import com.gym.body.AssessmentInfo;
 import com.gym.body.BodyApi;
+import com.gym.body.BodyAssessmentDetails;
 import com.gym.body.BodyMeasurement;
+import com.gym.body.FindingBasis;
+import com.gym.body.FindingType;
 import com.gym.body.GoalCatalog;
 import com.gym.body.ImpactChangeHandler;
 import com.gym.body.domain.AssessmentThresholds;
@@ -13,8 +16,6 @@ import com.gym.body.domain.BodyAssessmentResult;
 import com.gym.body.domain.BodyAssessmentService;
 import com.gym.body.domain.BodyMetric;
 import com.gym.body.domain.BodyMetricRepository;
-import com.gym.body.domain.FindingBasis;
-import com.gym.body.domain.FindingType;
 import com.gym.body.domain.MetricSource;
 import com.gym.body.domain.SuggestedGoals;
 import com.gym.config.BusinessException;
@@ -22,6 +23,7 @@ import com.gym.config.ErrorCode;
 import com.gym.config.GymCalendar;
 import com.gym.config.SettingKey;
 import com.gym.config.SettingService;
+import com.gym.exercise.ImpactLevel;
 import com.gym.profile.ProfileApi;
 import java.time.Clock;
 import java.time.Instant;
@@ -93,14 +95,19 @@ public class BodyMetricService implements BodyApi {
 
     /** @throws BusinessException {@code NOT_FOUND} khi chưa có lần đo nào */
     @Transactional(readOnly = true)
-    public BodyAssessmentView latestAssessment(long userId) {
-        long memberId = memberOf(userId);
-        BodyAssessment assessment = assessments.findFirstByMemberIdOrderByIdDesc(memberId)
-                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
-        List<BodyMetric> all = metrics.findByMemberIdOrderByMeasuredAtDesc(memberId);
-        List<BodyMetric> known = upToNow(all, clock.instant());
-        boolean suggestMeasure = !known.isEmpty() && assess(memberId, known).suggestMeasure();
-        return view(assessment, all, suggestMeasure);
+    public BodyAssessmentDetails latestAssessment(long userId) {
+        return assessmentDetails(memberOf(userId)).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<BodyAssessmentDetails> assessmentDetails(long memberId) {
+        return assessments.findFirstByMemberIdOrderByIdDesc(memberId).map(assessment -> {
+            List<BodyMetric> all = metrics.findByMemberIdOrderByMeasuredAtDesc(memberId);
+            List<BodyMetric> known = upToNow(all, clock.instant());
+            boolean suggestMeasure = !known.isEmpty() && assess(memberId, known).suggestMeasure();
+            return detailsOf(assessment, all, suggestMeasure);
+        });
     }
 
     @Override
@@ -166,7 +173,7 @@ public class BodyMetricService implements BodyApi {
         ImpactChangeHandler handler = impactChanges.getIfAvailable();
         boolean proposalCreated =
                 handler != null && handler.onAssessed(memberId, assessment.id(), result.maxImpactLevel());
-        return new Saved(BodyMetricView.of(metric), view(assessment, known, result.suggestMeasure()), proposalCreated);
+        return new Saved(BodyMetricView.of(metric), detailsOf(assessment, known, result.suggestMeasure()), proposalCreated);
     }
 
     private BodyAssessmentResult assess(long memberId, List<BodyMetric> known) {
@@ -184,16 +191,35 @@ public class BodyMetricService implements BodyApi {
                 .assess(known.stream().map(BodyMetric::measurement).toList());
     }
 
-    private BodyAssessmentView view(BodyAssessment assessment, List<BodyMetric> metrics, boolean suggestMeasure) {
+    private BodyAssessmentDetails detailsOf(
+            BodyAssessment assessment, List<BodyMetric> metrics, boolean suggestMeasure) {
         List<BodyAssessmentFinding> findings = assessment.findings();
-        return new BodyAssessmentView(
+        return new BodyAssessmentDetails(
                 assessment.id(),
                 assessment.assessedAt(),
-                assessment.newestSeen(metrics).measurement().bmi(),
+                PlainNumber.of(assessment.newestSeen(metrics).measurement().bmi()),
                 assessment.maxImpactLevel(),
-                findings,
+                findings.stream().map(finding -> new BodyAssessmentDetails.Finding(
+                        finding.type(),
+                        PlainNumber.of(finding.measuredValue()),
+                        PlainNumber.of(finding.thresholdValue()),
+                        finding.basis(),
+                        finding.measuredAt(),
+                        effectOf(finding.type(), assessment.maxImpactLevel()))).toList(),
                 goals.findActive(SuggestedGoals.of(assessment.maxImpactLevel(), findings)),
-                suggestMeasure || findings.stream().anyMatch(finding -> finding.basis() == FindingBasis.ESTIMATED));
+                suggestMeasure || findings.stream().anyMatch(finding -> finding.basis() == FindingBasis.ESTIMATED),
+                BodyAssessmentDetails.DISCLAIMER);
+    }
+
+    private static String effectOf(FindingType type, ImpactLevel maxImpactLevel) {
+        return switch (type) {
+            case HIGH_BMI -> "Kế hoạch tập chỉ dùng bài va đập thấp";
+            // % mỡ cao mà BMI dưới ngưỡng vừa thì không hạ mức va đập.
+            case HIGH_BODY_FAT -> maxImpactLevel == ImpactLevel.HIGH
+                    ? "Không hạn chế bài tập"
+                    : "Kế hoạch tập không dùng bài va đập cao";
+            case HIGH_VISCERAL_FAT, LOW_MUSCLE_MASS -> "Không hạn chế bài tập";
+        };
     }
 
     /** Đồng hồ demo lùi lại thì có lần đo nằm ở tương lai: coi như chưa có. */
@@ -205,6 +231,6 @@ public class BodyMetricService implements BodyApi {
         return profiles.findMemberId(userId).orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND));
     }
 
-    public record Saved(BodyMetricView metric, BodyAssessmentView assessment, boolean proposalCreated) {
+    public record Saved(BodyMetricView metric, BodyAssessmentDetails assessment, boolean proposalCreated) {
     }
 }

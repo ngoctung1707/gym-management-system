@@ -2,6 +2,7 @@ package com.gym.body.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.gym.body.FindingType;
 import com.gym.body.BodyFatMethod;
 import com.gym.body.BodyMeasurement;
 import com.gym.exercise.ImpactLevel;

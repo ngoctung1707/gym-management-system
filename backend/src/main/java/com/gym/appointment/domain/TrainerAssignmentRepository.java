@@ -26,6 +26,11 @@ public interface TrainerAssignmentRepository extends Repository<TrainerAssignmen
             where a.memberId = :memberId and a.endDate >= :date and a.status =\s""" + ACTIVE)
     Optional<Long> findTrainerOn(Long memberId, LocalDate date);
 
+    @Query("""
+            select a.memberId from TrainerAssignment a
+            where a.trainerId = :trainerId and a.endDate >= :date and a.status =\s""" + ACTIVE + " order by a.memberId")
+    List<Long> findMembersOn(Long trainerId, LocalDate date);
+
     @Query("select count(a) from TrainerAssignment a where a.trainerId = :trainerId and a.endDate >= :date and a.status = "
             + ACTIVE)
     int countMembersOn(Long trainerId, LocalDate date);

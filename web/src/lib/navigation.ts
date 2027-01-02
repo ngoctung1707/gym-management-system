@@ -2,6 +2,7 @@ import {
   Banknote,
   BicepsFlexed,
   CalendarClock,
+  ClipboardCheck,
   Dumbbell,
   LayoutDashboard,
   type LucideIcon,
@@ -18,6 +19,8 @@ export interface NavItem {
   permission?: string;
   /** Chỉ hiện khi backend bật cấu hình `demo`. */
   demoOnly?: boolean;
+  /** Các màn khác thuộc mục này. */
+  within?: readonly string[];
 }
 
 /** Menu theo thứ tự của Figma. Chỉ thêm mục khi màn đã làm xong (06 mục 1). */
@@ -38,6 +41,13 @@ export const adminNav: readonly NavItem[] = [
 ];
 
 export const trainerNav: readonly NavItem[] = [
+  {
+    href: "/trainer/reviews",
+    label: "Kế hoạch chờ duyệt",
+    icon: ClipboardCheck,
+    permission: "plan:approve:assigned",
+    within: ["/trainer/plans"],
+  },
   { href: "/trainer/exercises", label: "Thư viện bài tập", icon: BicepsFlexed, permission: "exercise:create" },
 ];
 
@@ -51,7 +61,7 @@ export function visibleNav(items: readonly NavItem[], user: Schemas["Me"], demoE
 /** Mục đang mở là mục khớp dài nhất, nên `/admin` không sáng cùng lúc với `/admin/demo`. */
 export function activeHref(items: readonly NavItem[], pathname: string) {
   return items
-    .map(({ href }) => href)
-    .filter((href) => pathname === href || pathname.startsWith(`${href}/`))
-    .sort((a, b) => b.length - a.length)[0];
+    .flatMap(({ href, within = [] }) => [href, ...within].map((path) => ({ href, path })))
+    .filter(({ path }) => pathname === path || pathname.startsWith(`${path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.href;
 }

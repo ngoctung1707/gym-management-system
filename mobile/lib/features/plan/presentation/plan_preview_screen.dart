@@ -88,6 +88,11 @@ class _PlanPreviewScreenState extends ConsumerState<PlanPreviewScreen> {
           const PlanCallout(
             'Kế hoạch đang chờ huấn luyện viên duyệt. Duyệt xong bạn mới bắt đầu tập theo kế hoạch này.',
           ),
+        if (plan.summary.rejectReason != null)
+          PlanCallout(
+            'Kế hoạch này đã bị trả lại nên không áp dụng được.\n${returnedText(plan.summary)}',
+            warning: true,
+          ),
         if (plan.basedOnMeasuredAt case final measuredAt?)
           PlanCallout(
             'Dựa trên chỉ số đo ngày ${formatDay(measuredAt)}.'
@@ -168,6 +173,8 @@ class _SummaryCard extends StatelessWidget {
                   'Từ ${formatDate(start)} đến ${formatDate(end)}',
                 _ when plan.status == PlanStatus.pendingReview =>
                   'Bắt đầu từ ngày kế tiếp sau khi được duyệt',
+                _ when plan.status == PlanStatus.archived =>
+                  'Chưa từng áp dụng',
                 _ => 'Bắt đầu từ ngày kế tiếp sau khi áp dụng',
               },
               if (plan.status == PlanStatus.active)

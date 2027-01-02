@@ -122,6 +122,7 @@ class PlanOverview {
     this.active,
     this.pending,
     this.drafts = const [],
+    this.returned,
     this.past = const [],
     this.disclaimer,
   });
@@ -129,6 +130,9 @@ class PlanOverview {
   final WorkoutPlanSummary? active;
   final WorkoutPlanSummary? pending;
   final List<WorkoutPlanSummary> drafts;
+
+  /// Kế hoạch huấn luyện viên vừa trả lại, chỉ khi chưa có kế hoạch nào mới hơn.
+  final WorkoutPlanSummary? returned;
 
   /// Kế hoạch từng tập. Bản nháp bị bỏ cũng được lưu trữ nhưng không đáng xem lại.
   final List<WorkoutPlanSummary> past;
@@ -150,11 +154,15 @@ final planOverviewProvider = FutureProvider.autoDispose<PlanOverview>((
   final past = of(PlanStatus.archived)
       .where((plan) => plan.startDate != null)
       .toList();
-  final first = [?active, ?pending, ...drafts, ...past].firstOrNull;
+  // Danh sách xếp mới nhất trước.
+  final newest = plans.firstOrNull;
+  final returned = newest?.rejectReason == null ? null : newest;
+  final first = [?active, ?pending, ...drafts, ?returned, ...past].firstOrNull;
   return PlanOverview(
     active: active,
     pending: pending,
     drafts: drafts,
+    returned: returned,
     past: past,
     disclaimer: first == null
         ? null

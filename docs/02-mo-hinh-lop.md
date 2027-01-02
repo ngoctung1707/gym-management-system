@@ -329,7 +329,9 @@ class WorkoutPlan {
   level : Level
   availableDays : Set<DayOfWeek>
   maxSessionMinutes : int
+  injuredRegions : Set<BodyRegion>
   status : PlanStatus
+  statusChangedAt : Instant
   generatedBy : PlanSource
   rejectReason : String
   startDate : LocalDate
@@ -337,8 +339,10 @@ class WorkoutPlan {
   missedStreak : int
   --
   submitForReview()
+  returnToDraft()
+  edit(sessions, minutes, preferences)
   activate(start, weeks)
-  approve(reviewer, start, weeks)
+  approve(reviewer, preferences, start, weeks)
   moveTrainingDays(days, availableDays)
   reject(trainer, reason)
   archive()
@@ -618,6 +622,15 @@ class CandidateFilter <<Domain>> {
 class PlanValidator <<Domain>> {
   validate(selection, candidates, profile) : ValidationResult
 }
+class TrainerPlanService <<Service>> {
+  check(member, split, sessions) : PlanCheck
+  update(plan, split, sessions)
+  approve(plan, comment)
+  reject(plan, reason)
+}
+class TrainerPlanChecker <<Domain>> {
+  check(sessions, limits, exercises) : Result
+}
 class SessionDurationEstimator <<Domain>> {
   estimateMinutes(exercises) : int
 }
@@ -647,6 +660,9 @@ PlanGenerationWorker --> AiPlanPort
 PlanGenerationWorker --> RuleBasedExerciseSelector
 PlanGenerationWorker --> PlanValidator
 PlanValidator --> SessionDurationEstimator
+TrainerPlanService --> TrainerPlanChecker
+TrainerPlanService --> WorkoutSessionService
+TrainerPlanChecker --> SessionDurationEstimator
 AttendanceService --> WeekShiftCalculator
 WeekScheduleGenerator --> WeekShiftCalculator
 AttendanceService --> WorkoutSessionService

@@ -658,7 +658,9 @@ Table "workout_plan" {
   "level" varchar(20) [not null, check: `level IN ('BEGINNER','INTERMEDIATE','ADVANCED')`]
   "available_days" "integer[]" [not null]
   "max_session_minutes" smallint [not null]
+  "injured_regions" "varchar(20)[]" [not null, default: `'{}'`, note: 'Ảnh chụp lúc soạn hoặc lúc PT duyệt (V7)']
   "status" varchar(20) [not null, check: `status IN ('DRAFT','PENDING_REVIEW','ACTIVE','ARCHIVED')`]
+  "status_changed_at" timestamptz [not null, note: 'Lúc vào trạng thái hiện tại; mốc của hạn bản nháp (V7)']
   "generated_by" varchar(10) [not null, check: `generated_by IN ('AI','RULE','TRAINER')`]
   "created_by_id" bigint [not null]
   "reviewed_by_id" bigint

@@ -1,4 +1,4 @@
-package com.gym.body.domain;
+package com.gym.body;
 
 /** Theo thứ tự hiển thị. */
 public enum FindingType {

@@ -70,6 +70,20 @@ class PlanDrafts {
         return plans.save(plan);
     }
 
+    /**
+     * Hết phân công PT khi còn chờ duyệt (UC-PLAN-07, E1). Trong lúc chờ mà hội viên đã tạo nháp khác thì giữ bản tạo sau
+     * đó, vì mỗi hội viên chỉ giữ một bản nháp.
+     */
+    void takeBackPending(long memberId) {
+        boolean hasNewerDraft = !plans.findByMemberIdAndStatus(memberId, PlanStatus.DRAFT).isEmpty();
+        plans.findByMemberIdAndStatus(memberId, PlanStatus.PENDING_REVIEW).forEach(plan -> {
+            plan.returnToDraft(clock.instant());
+            if (hasNewerDraft) {
+                plan.archive(clock.instant());
+            }
+        });
+    }
+
     boolean isExpired(WorkoutPlan draft) {
         return draft.isExpiredDraft(timeToLive(), clock.instant());
     }

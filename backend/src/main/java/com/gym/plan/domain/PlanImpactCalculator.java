@@ -21,7 +21,7 @@ public final class PlanImpactCalculator {
     public static Change compare(CurrentPlan plan, Wishes wishes, Supplier<SplitOptions> options) {
         if (!plan.goal().equals(wishes.goal())
                 || plan.level() != wishes.level()
-                || plan.longestSessionMinutes() > wishes.maxSessionMinutes()
+                || isTooLong(plan, wishes)
                 || !Collections.disjoint(plan.contraindications(), wishes.injuredRegions())) {
             return Change.of(PlanImpact.NEW_PLAN_NEEDED);
         }
@@ -36,16 +36,28 @@ public final class PlanImpactCalculator {
         if (days.isEmpty() || days.get().size() != plan.days().size()) {
             return Change.of(PlanImpact.NEW_PLAN_NEEDED);
         }
+        // Ngày do PT xếp thì giữ, miễn là vẫn còn rảnh
+        if (plan.reviewed() && wishes.availableDays().containsAll(plan.days())) {
+            return Change.of(PlanImpact.NONE);
+        }
         return days.get().equals(plan.days())
                 ? Change.of(PlanImpact.NONE)
                 : new Change(PlanImpact.DAYS_CHANGED_NEXT_WEEK, days.get());
+    }
+
+    /** PT được cố ý xếp buổi dài hơn, nên kế hoạch PT đã duyệt chỉ bị tính khi hội viên giảm thời lượng. */
+    private static boolean isTooLong(CurrentPlan plan, Wishes wishes) {
+        return plan.longestSessionMinutes() > wishes.maxSessionMinutes()
+                && !(plan.reviewed() && wishes.maxSessionMinutes() >= plan.maxSessionMinutes());
     }
 
     /**
      * @param split mã kiểu lịch
      * @param days ngày tập theo thứ tự buổi, 1 = thứ Hai … 7 = Chủ nhật
      * @param availableDays ảnh chụp ngày rảnh lúc soạn
-     * @param contraindications vùng chống chỉ định của mọi bài trong kế hoạch
+     * @param maxSessionMinutes ảnh chụp thời lượng lúc soạn hoặc lúc PT duyệt
+     * @param contraindications vùng chống chỉ định của mọi bài, trừ những vùng PT đã biết khi cố ý giữ bài
+     * @param reviewed PT đã duyệt
      */
     public record CurrentPlan(
             String goal,
@@ -54,7 +66,9 @@ public final class PlanImpactCalculator {
             List<Integer> days,
             Set<Integer> availableDays,
             int longestSessionMinutes,
-            Set<BodyRegion> contraindications) {
+            int maxSessionMinutes,
+            Set<BodyRegion> contraindications,
+            boolean reviewed) {
     }
 
     /** Phần của hồ sơ tập quyết định kế hoạch có còn hợp không. Đổi riêng nhóm cơ cần cải thiện thì vẫn hợp. */

@@ -50,7 +50,7 @@ public final class PlanValidator {
             ExerciseFacts exercise = allowed.get(item.exerciseId());
             if (exercise == null) {
                 violations.add(PlanViolation.ofExercise(Code.EXERCISE_NOT_ALLOWED, number, item.exerciseId()));
-            } else if (!hasValidTarget(item, exercise.measurementType())) {
+            } else if (!isValidTarget(item, exercise.measurementType())) {
                 violations.add(PlanViolation.ofExercise(Code.INVALID_TARGET, number, item.exerciseId()));
             }
         }
@@ -69,7 +69,7 @@ public final class PlanValidator {
     }
 
     /** Cùng miền giá trị với {@code ck_plan_exercise_target} và các ràng buộc của {@code workout_plan_exercise}. */
-    private static boolean hasValidTarget(SelectedExercise item, MeasurementType measurement) {
+    public static boolean isValidTarget(SelectedExercise item, MeasurementType measurement) {
         boolean target = switch (measurement) {
             case DURATION -> item.repMin() == null && item.repMax() == null
                     && isBetween(item.durationSeconds(), 5, 7200);

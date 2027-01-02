@@ -4,6 +4,7 @@ import com.gym.appointment.domain.TrainerAssignmentRepository;
 import com.gym.appointment.domain.TrainerAssignmentRepository.TrainerLoad;
 import com.gym.config.GymCalendar;
 import com.gym.profile.TrainerAssignments;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -25,6 +26,12 @@ class CurrentAssignments implements TrainerAssignments {
     @Transactional(readOnly = true)
     public Optional<Long> currentTrainer(long memberId) {
         return assignments.findTrainerOn(memberId, calendar.today());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Long> membersOf(long trainerId) {
+        return assignments.findMembersOn(trainerId, calendar.today());
     }
 
     @Override

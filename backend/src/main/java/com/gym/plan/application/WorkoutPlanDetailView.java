@@ -14,7 +14,13 @@ public record WorkoutPlanDetailView(
 
     /** Schema {@code PlanSessionDetail}. */
     public record Session(
-            long id, int order, int dayOfWeek, String name, int estimatedMinutes, List<Exercise> exercises) {
+            long id,
+            long templateId,
+            int order,
+            int dayOfWeek,
+            String name,
+            int estimatedMinutes,
+            List<Exercise> exercises) {
     }
 
     /** Schema {@code PlanExerciseItem}. */

@@ -25,7 +25,7 @@ class PlanImpactCalculatorTests {
 
     /** Toàn thân 3 buổi thứ 2, 4, 6; có bài chống chỉ định với gối; buổi dài nhất 55 phút. */
     private static final CurrentPlan PLAN = new CurrentPlan("FAT_LOSS", Level.BEGINNER, "FULL_BODY",
-            List.of(1, 3, 5), Set.of(1, 3, 5), 55, Set.of(BodyRegion.KNEE));
+            List.of(1, 3, 5), Set.of(1, 3, 5), 55, 60, Set.of(BodyRegion.KNEE), false);
 
     static Stream<Arguments> changes() {
         return Stream.of(
@@ -71,7 +71,7 @@ class PlanImpactCalculatorTests {
     @Test
     void themNgayRanhNhungDayNgayKhongDoi() {
         CurrentPlan mobility = new CurrentPlan(
-                "MOBILITY", Level.BEGINNER, "MOBILITY", List.of(1), Set.of(1), 40, Set.of());
+                "MOBILITY", Level.BEGINNER, "MOBILITY", List.of(1), Set.of(1), 40, 60, Set.of(), false);
         Wishes sameBest = new Wishes("MOBILITY", Level.BEGINNER, Set.of(1, 2), 60, Set.of());
 
         SplitOptions options = SCHEDULING.determineSplitOptions("MOBILITY", Level.BEGINNER, Set.of(1, 2), null);
@@ -85,7 +85,7 @@ class PlanImpactCalculatorTests {
     @Test
     void kieuLichKhongConPhuHopThiPhaiTaoMoi() {
         CurrentPlan other = new CurrentPlan("FAT_LOSS", Level.BEGINNER, "MOBILITY",
-                List.of(1, 3, 5), Set.of(1, 3, 5), 55, Set.of());
+                List.of(1, 3, 5), Set.of(1, 3, 5), 55, 60, Set.of(), false);
 
         assertThat(compare(other, wishes(Set.of(2, 4, 6))).impact()).isEqualTo(PlanImpact.NEW_PLAN_NEEDED);
     }
@@ -93,10 +93,54 @@ class PlanImpactCalculatorTests {
     @Test
     void mucTieuDoHuanLuyenVienSoanThiKhongTuDoiNgay() {
         CurrentPlan competition = new CurrentPlan("COMPETITION", Level.ADVANCED, "UPPER_LOWER",
-                List.of(1, 2, 4, 5), Set.of(1, 2, 4, 5), 60, Set.of());
+                List.of(1, 2, 4, 5), Set.of(1, 2, 4, 5), 60, 60, Set.of(), false);
 
         assertThat(compare(competition, new Wishes("COMPETITION", Level.ADVANCED, Set.of(1, 2, 4, 6), 60, Set.of()))
                 .impact()).isEqualTo(PlanImpact.NEW_PLAN_NEEDED);
+    }
+
+    /** PT xếp buổi vào thứ Ba; thuật toán tự xếp thì chọn thứ Hai. */
+    @Test
+    void ngayDoPtXepDuocGiuKhiVanConRanh() {
+        CurrentPlan byTrainer = new CurrentPlan(
+                "MOBILITY", Level.BEGINNER, "MOBILITY", List.of(2), Set.of(2), 40, 60, Set.of(), true);
+        CurrentPlan bySystem = new CurrentPlan(
+                "MOBILITY", Level.BEGINNER, "MOBILITY", List.of(2), Set.of(2), 40, 60, Set.of(), false);
+        Wishes moreDays = new Wishes("MOBILITY", Level.BEGINNER, Set.of(1, 2), 60, Set.of());
+        Wishes otherDay = new Wishes("MOBILITY", Level.BEGINNER, Set.of(1), 60, Set.of());
+
+        assertThat(compare(byTrainer, moreDays)).isEqualTo(new Change(PlanImpact.NONE, null));
+        assertThat(compare(bySystem, moreDays))
+                .isEqualTo(new Change(PlanImpact.DAYS_CHANGED_NEXT_WEEK, List.of(1)));
+        assertThat(compare(byTrainer, otherDay))
+                .isEqualTo(new Change(PlanImpact.DAYS_CHANGED_NEXT_WEEK, List.of(1)));
+    }
+
+    /** Số buổi tập được nhiều hơn thì vẫn theo quy tắc chung, kể cả khi PT đã duyệt. */
+    @Test
+    void ptDaDuyetNhungTapDuocNhieuBuoiHon() {
+        CurrentPlan plan = new CurrentPlan("FAT_LOSS", Level.BEGINNER, "FULL_BODY",
+                List.of(1, 3, 5), Set.of(1, 3, 5), 55, 60, Set.of(), true);
+
+        assertThat(compare(plan, wishes(Set.of(1, 2, 3, 4, 5))).impact()).isEqualTo(PlanImpact.NEW_PLAN_NEEDED);
+    }
+
+    /** PT cố ý để buổi 70 phút trong khi hội viên khai 60. */
+    @Test
+    void buoiDaiDoPtChiBiTinhKhiGiamThoiLuong() {
+        CurrentPlan plan = new CurrentPlan("FAT_LOSS", Level.BEGINNER, "FULL_BODY",
+                List.of(1, 3, 5), Set.of(1, 3, 5), 70, 60, Set.of(), true);
+        CurrentPlan notReviewed = new CurrentPlan("FAT_LOSS", Level.BEGINNER, "FULL_BODY",
+                List.of(1, 3, 5), Set.of(1, 3, 5), 70, 60, Set.of(), false);
+
+        assertThat(compare(plan, minutes(60)).impact()).isEqualTo(PlanImpact.NONE);
+        assertThat(compare(plan, minutes(65)).impact()).isEqualTo(PlanImpact.NONE);
+        assertThat(compare(plan, minutes(59)).impact()).isEqualTo(PlanImpact.NEW_PLAN_NEEDED);
+        assertThat(compare(notReviewed, minutes(60)).impact()).isEqualTo(PlanImpact.NEW_PLAN_NEEDED);
+    }
+
+    private static Wishes minutes(int max) {
+        return new Wishes("FAT_LOSS", Level.BEGINNER, Set.of(1, 3, 5), max, Set.of());
     }
 
     private static Wishes wishes(Set<Integer> days) {

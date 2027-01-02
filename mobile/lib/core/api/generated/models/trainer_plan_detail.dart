@@ -11,6 +11,7 @@ import 'workout_plan_detail.dart';
 class TrainerPlanDetail {
   const TrainerPlanDetail({
     required this.plan,
+    required this.splitId,
     required this.member,
     required this.gender,
     required this.age,
@@ -24,6 +25,7 @@ class TrainerPlanDetail {
   factory TrainerPlanDetail.fromJson(Map<String, Object?> json) =>
       TrainerPlanDetail(
         plan: WorkoutPlanDetail.fromJson(json["plan"] as Map<String, Object?>),
+        splitId: json["splitId"] as int,
         member: MemberRef.fromJson(json["member"] as Map<String, Object?>),
         gender: Gender.fromJson(json["gender"]),
         age: json["age"] as int,
@@ -49,6 +51,8 @@ class TrainerPlanDetail {
 
   final WorkoutPlanDetail plan;
 
+  final int splitId;
+
   final MemberRef member;
 
   final Gender gender;
@@ -65,6 +69,7 @@ class TrainerPlanDetail {
 
   static const _knownKeys = <String>{
     "plan",
+    "splitId",
     "member",
     "gender",
     "age",
@@ -80,6 +85,7 @@ class TrainerPlanDetail {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "plan": this.plan.toJson(),
+    "splitId": this.splitId,
     "member": this.member.toJson(),
     "gender": this.gender.toJson(),
     "age": this.age,

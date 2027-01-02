@@ -4,6 +4,7 @@ import com.gym.config.GymCalendar;
 import com.gym.config.SettingKey;
 import com.gym.config.SettingService;
 import com.gym.plan.domain.PlanStatus;
+import com.gym.plan.domain.TrainingPreferences;
 import com.gym.plan.domain.WorkoutPlan;
 import com.gym.plan.domain.WorkoutPlanRepository;
 import java.time.Clock;
@@ -40,14 +41,18 @@ class PlanActivation {
     /** @param start ngày đầu tiên của kế hoạch, thường là ngày mai */
     void activate(WorkoutPlan plan, LocalDate start) {
         replaceCurrent(plan.memberId(), start);
-        plan.activate(start, weeks());
+        plan.activate(start, weeks(), clock.instant());
         begin(plan);
     }
 
-    /** @param reviewerUserId tài khoản của PT duyệt */
-    void approve(WorkoutPlan plan, long reviewerUserId, LocalDate start, Instant reviewedAt) {
+    /**
+     * @param reviewerUserId tài khoản của PT duyệt
+     * @param preferences hồ sơ tập hiện tại
+     */
+    void approve(WorkoutPlan plan, long reviewerUserId, TrainingPreferences preferences, LocalDate start,
+            Instant reviewedAt) {
         replaceCurrent(plan.memberId(), start);
-        plan.approve(reviewerUserId, start, weeks(), reviewedAt);
+        plan.approve(reviewerUserId, preferences, start, weeks(), reviewedAt);
         begin(plan);
     }
 

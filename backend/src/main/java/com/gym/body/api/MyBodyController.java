@@ -1,5 +1,6 @@
 package com.gym.body.api;
 
+import com.gym.body.BodyAssessmentDetails;
 import com.gym.body.application.BodyMetricService;
 import com.gym.config.EndpointPermission;
 import com.gym.identity.CurrentUser;
@@ -49,7 +50,7 @@ class MyBodyController {
 
     @GetMapping("/body-assessment")
     @EndpointPermission("body:read:own")
-    BodyAssessmentResponse getMyBodyAssessment(@AuthenticationPrincipal CurrentUser current) {
-        return BodyAssessmentResponse.of(body.latestAssessment(current.userId()));
+    BodyAssessmentDetails getMyBodyAssessment(@AuthenticationPrincipal CurrentUser current) {
+        return body.latestAssessment(current.userId());
     }
 }

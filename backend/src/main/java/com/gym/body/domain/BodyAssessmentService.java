@@ -2,6 +2,8 @@ package com.gym.body.domain;
 
 import com.gym.body.BodyFatMethod;
 import com.gym.body.BodyMeasurement;
+import com.gym.body.FindingBasis;
+import com.gym.body.FindingType;
 import com.gym.exercise.ImpactLevel;
 import com.gym.identity.Gender;
 import java.math.BigDecimal;

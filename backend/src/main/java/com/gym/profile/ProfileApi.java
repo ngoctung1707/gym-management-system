@@ -23,6 +23,9 @@ public interface ProfileApi {
      */
     void lockMember(long memberId);
 
+    /** Trống khi tài khoản không phải huấn luyện viên. */
+    Optional<Long> findTrainerId(long userId);
+
     Optional<TrainerInfo> findTrainer(long trainerId);
 
     /**

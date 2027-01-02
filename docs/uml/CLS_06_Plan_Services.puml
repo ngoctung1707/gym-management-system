@@ -54,6 +54,15 @@ class CandidateFilter <<Domain>> {
 class PlanValidator <<Domain>> {
   validate(selection, candidates, profile) : ValidationResult
 }
+class TrainerPlanService <<Service>> {
+  check(member, split, sessions) : PlanCheck
+  update(plan, split, sessions)
+  approve(plan, comment)
+  reject(plan, reason)
+}
+class TrainerPlanChecker <<Domain>> {
+  check(sessions, limits, exercises) : Result
+}
 class SessionDurationEstimator <<Domain>> {
   estimateMinutes(exercises) : int
 }
@@ -83,6 +92,9 @@ PlanGenerationWorker --> AiPlanPort
 PlanGenerationWorker --> RuleBasedExerciseSelector
 PlanGenerationWorker --> PlanValidator
 PlanValidator --> SessionDurationEstimator
+TrainerPlanService --> TrainerPlanChecker
+TrainerPlanService --> WorkoutSessionService
+TrainerPlanChecker --> SessionDurationEstimator
 AttendanceService --> WeekShiftCalculator
 WeekScheduleGenerator --> WeekShiftCalculator
 AttendanceService --> WorkoutSessionService

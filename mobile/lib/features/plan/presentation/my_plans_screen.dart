@@ -41,8 +41,14 @@ class MyPlansScreen extends ConsumerWidget {
   }
 
   Widget _content(PlanOverview overview, {required bool generating}) {
-    final PlanOverview(:active, :pending, :drafts, :past, :disclaimer) =
-        overview;
+    final PlanOverview(
+      :active,
+      :pending,
+      :drafts,
+      :returned,
+      :past,
+      :disclaimer,
+    ) = overview;
     // Chỉ `null` khi không có kế hoạch nào.
     if (disclaimer == null) {
       return generating
@@ -55,6 +61,7 @@ class MyPlansScreen extends ConsumerWidget {
     }
     return PlanColumn(
       children: [
+        if (returned != null) _ReturnedCard(returned, showCreate: !generating),
         if (active != null) _PlanCard(active),
         if (pending != null) _PlanCard(pending),
         for (final draft in drafts) _PlanCard(draft),
@@ -64,7 +71,8 @@ class MyPlansScreen extends ConsumerWidget {
           const PlanNote(
             'Bạn tạo được kế hoạch mới sau khi huấn luyện viên xử lý kế hoạch đang chờ.',
           )
-        else if (!generating) ...[
+        // Thẻ kế hoạch bị trả lại đã có nút tạo lại.
+        else if (!generating && returned == null) ...[
           const CreatePlanButton(
             label: 'Yêu cầu kế hoạch mới',
             style: AppButtonStyle.secondary,
@@ -81,6 +89,37 @@ class MyPlansScreen extends ConsumerWidget {
       ],
     );
   }
+}
+
+class _ReturnedCard extends StatelessWidget {
+  const _ReturnedCard(this.plan, {required this.showCreate});
+
+  final WorkoutPlanSummary plan;
+  final bool showCreate;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+    child: PlanColumn(
+      spacing: 12,
+      children: [
+        Semantics(
+          header: true,
+          child: const Text(
+            'Huấn luyện viên đã trả lại kế hoạch',
+            style: AppText.mobileH3,
+          ),
+        ),
+        PlanNote('${planTitle(plan)}\nMục tiêu: ${plan.goal.name}'),
+        PlanCallout(returnedText(plan), warning: true),
+        if (showCreate) const CreatePlanButton(label: 'Tạo lại kế hoạch'),
+        AppButton(
+          label: 'Xem kế hoạch bị trả lại',
+          style: AppButtonStyle.ghost,
+          onPressed: () => context.push(Routes.memberPlanPreview(plan.id)),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PlanCard extends StatelessWidget {

@@ -112,12 +112,12 @@ class PlanFacade implements PlanApi {
             activation.activate(plan, setup.startDate() == null ? calendar.today().plusDays(1) : setup.startDate());
             return;
         }
-        plan.submitForReview();
+        plan.submitForReview(preparedAt);
         if (setup.startDate() == null) {
             events.publishEvent(new PlanPendingReview(plan.id(), memberId, trainerId.get()));
         } else {
             activation.approve(plan, profiles.findTrainer(trainerId.get()).orElseThrow().userId(),
-                    setup.startDate(), preparedAt);
+                    preferences, setup.startDate(), preparedAt);
         }
     }
 

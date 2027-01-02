@@ -74,6 +74,7 @@ public enum ErrorCode {
     REST_DAY_LOCKED(422, "Không xếp buổi vào ngày nghỉ cố định của hội viên"),
     RECOVERY_CONFLICT(422, "Hai buổi cùng nhóm cơ nằm ở hai ngày liền kề"),
     OVERRIDE_REASON_REQUIRED(422, "Cần ghi lý do khi giữ bài chống chỉ định hoặc vượt mức va đập"),
+    EXERCISE_UNAVAILABLE(422, "Có bài tập không còn dùng được, hãy chọn bài khác"),
     PLAN_NOT_EDITABLE(409, "Kế hoạch không còn sửa được"),
     PLAN_NOT_PENDING_REVIEW(409, "Kế hoạch không còn chờ duyệt"),
     NOT_ENOUGH_EXERCISES(422, "Không đủ bài phù hợp cho buổi này"),

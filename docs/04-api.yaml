@@ -2396,7 +2396,7 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/TrainerPlanDetail'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
-        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED'}
+        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
     put:
       tags: [Trainer Portal]
@@ -2423,10 +2423,10 @@ paths:
               schema: {$ref: '#/components/schemas/TrainerPlanDetail'}
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
-        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED'}
+        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
         '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PLAN_NOT_EDITABLE'}
-        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: REST_DAY_LOCKED, RECOVERY_CONFLICT, OVERRIDE_REASON_REQUIRED'}
+        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: REST_DAY_LOCKED, RECOVERY_CONFLICT, EXERCISE_UNAVAILABLE, OVERRIDE_REASON_REQUIRED. Danh sách PlanIssue ở meta.issues'}
   /trainer/workout-plans/check:
     post:
       tags: [Trainer Portal]
@@ -2449,11 +2449,12 @@ paths:
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
         '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED'}
+        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: TRAINING_PROFILE_REQUIRED'}
   /trainer/workout-plans/{id}/approve:
     post:
       tags: [Trainer Portal]
       operationId: approvePlan
-      summary: Duyệt kế hoạch. Nhận xét gửi kèm trong thông báo cho học viên
+      summary: Duyệt kế hoạch. Nhận xét gửi kèm trong thông báo cho học viên. Kiểm tra lại với hồ sơ hiện tại của học viên
       x-use-cases: [UC-PLAN-07]
       x-wave: 1
       x-permission: plan:approve:assigned
@@ -2475,9 +2476,10 @@ paths:
               schema: {$ref: '#/components/schemas/WorkoutPlanSummary'}
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
-        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED'}
+        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
         '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PLAN_NOT_PENDING_REVIEW'}
+        '422': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: REST_DAY_LOCKED, RECOVERY_CONFLICT, EXERCISE_UNAVAILABLE, OVERRIDE_REASON_REQUIRED. Danh sách PlanIssue ở meta.issues'}
   /trainer/workout-plans/{id}/reject:
     post:
       tags: [Trainer Portal]
@@ -2504,7 +2506,7 @@ paths:
               schema: {$ref: '#/components/schemas/WorkoutPlanSummary'}
         '400': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: VALIDATION_FAILED'}
         '401': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: UNAUTHENTICATED'}
-        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN, MEMBER_NOT_ASSIGNED'}
+        '403': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: FORBIDDEN'}
         '404': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: NOT_FOUND'}
         '409': {$ref: '#/components/responses/Problem', description: 'Mã lỗi: PLAN_NOT_PENDING_REVIEW'}
   /trainer/members/{memberId}/workout-plans:
@@ -5796,9 +5798,10 @@ components:
           items: {$ref: '#/components/schemas/PlanSessionDetail'}
     PlanSessionDetail:
       type: object
-      required: [id, order, dayOfWeek, name, estimatedMinutes, exercises]
+      required: [id, templateId, order, dayOfWeek, name, estimatedMinutes, exercises]
       properties:
         id: {type: integer, format: int64}
+        templateId: {type: integer, format: int64, description: Buổi mẫu trong danh mục kiểu lịch}
         order: {type: integer}
         dayOfWeek: {type: integer}
         name: {type: string}
@@ -6192,9 +6195,10 @@ components:
           items: {type: string}
     TrainerPlanDetail:
       type: object
-      required: [plan, member, gender, age, trainingProfile, lockedDays, check]
+      required: [plan, splitId, member, gender, age, trainingProfile, lockedDays, check]
       properties:
         plan: {$ref: '#/components/schemas/WorkoutPlanDetail'}
+        splitId: {type: integer, format: int64}
         member: {$ref: '#/components/schemas/MemberRef'}
         gender: {$ref: '#/components/schemas/Gender'}
         age: {type: integer}
@@ -6214,15 +6218,19 @@ components:
         splitId: {type: integer, format: int64}
         sessions:
           type: array
+          minItems: 1
+          maxItems: 7
           items: {$ref: '#/components/schemas/TrainerPlanSession'}
     TrainerPlanSession:
       type: object
       required: [templateId, dayOfWeek, exercises]
       properties:
         templateId: {type: integer, format: int64}
-        dayOfWeek: {type: integer}
+        dayOfWeek: {type: integer, minimum: 1, maximum: 7}
         exercises:
           type: array
+          minItems: 1
+          maxItems: 30
           items: {$ref: '#/components/schemas/TrainerPlanExercise'}
     TrainerPlanExercise:
       type: object
@@ -6254,6 +6262,8 @@ components:
         splitId: {type: integer, format: int64}
         sessions:
           type: array
+          minItems: 1
+          maxItems: 7
           items: {$ref: '#/components/schemas/TrainerPlanSession'}
     PlanCheck:
       type: object
@@ -6271,7 +6281,9 @@ components:
       required: [severity, code, message]
       properties:
         severity: {$ref: '#/components/schemas/IssueSeverity'}
-        code: {type: string}
+        code:
+          type: string
+          enum: [REST_DAY_LOCKED, RECOVERY_CONFLICT, EXERCISE_UNAVAILABLE, CONTRAINDICATED, IMPACT_TOO_HIGH, DURATION_EXCEEDED, EXERCISE_COUNT, MUSCLE_OVERLAP, PROFILE_CHANGED, MEASUREMENT_STALE]
         sessionOrder:
           type: [integer, 'null']
         exerciseId:
@@ -6283,6 +6295,7 @@ components:
       properties:
         comment:
           type: [string, 'null']
+          maxLength: 500
     ReasonRequest:
       type: object
       required: [reason]
@@ -7490,6 +7503,7 @@ x-error-codes:
   REST_DAY_LOCKED: {status: 422, message: Không xếp buổi vào ngày nghỉ cố định của hội viên}
   RECOVERY_CONFLICT: {status: 422, message: Hai buổi cùng nhóm cơ nằm ở hai ngày liền kề}
   OVERRIDE_REASON_REQUIRED: {status: 422, message: Cần ghi lý do khi giữ bài chống chỉ định hoặc vượt mức va đập}
+  EXERCISE_UNAVAILABLE: {status: 422, message: 'Có bài tập không còn dùng được, hãy chọn bài khác'}
   PLAN_NOT_EDITABLE: {status: 409, message: Kế hoạch không còn sửa được}
   PLAN_NOT_PENDING_REVIEW: {status: 409, message: Kế hoạch không còn chờ duyệt}
   NOT_ENOUGH_EXERCISES: {status: 422, message: Không đủ bài phù hợp cho buổi này}

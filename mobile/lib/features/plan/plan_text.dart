@@ -42,6 +42,10 @@ String planImpactText(PlanImpact impact) => switch (impact) {
         'Nếu vừa khai thêm chỗ đau, bạn nên tạo kế hoạch mới trước khi tập tiếp.',
 };
 
+/// Lý do huấn luyện viên trả lại kế hoạch.
+String returnedText(WorkoutPlanSummary plan) =>
+    '${plan.reviewerName ?? 'Huấn luyện viên'}: ${plan.rejectReason}';
+
 /// Câu báo lỗi khi tạo kế hoạch.
 String describePlanError(Object error) => switch (error) {
   // Giới hạn này tính theo ngày, câu chung lại hẹn vài phút.
